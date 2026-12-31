@@ -12,7 +12,8 @@ Checked against pi 1.12.0: its documentation (`session-format.md`, `message-type
 - Text after the last newline is not a line until its newline arrives. It makes nothing and is not malformed.
 - A blank line is ignored. A line that is not a JSON object is counted in `diagnostics.malformedLines` and otherwise ignored.
 - The first valid line must have `type: "session"` and a string `id`. If not, the file is not a session and is not listed.
-- `version` 2 and 3 are supported. A missing version, or 1, gives an empty ledger and `diagnostics.unsupportedVersion`.
+- `version` 2 and 3 are supported. Any other version, or none, gives an empty ledger with `cost` `null`. `diagnostics.unsupportedVersion` is the version, or 1 when it is missing.
+- A missing `type` or `role` has the name `undefined` in `diagnostics`, for example `message.undefined`.
 - A later line with `type: "session"` is ignored and counted in `diagnostics.extraHeaders`.
 - Every other line is an **entry** `{type, id, parentId, timestamp, ...}`. An entry without a string `id` is counted in `diagnostics.missingFields["<type>.id"]` and ignored.
 - When two entries have the same `id`, the later line replaces the earlier one everywhere except in cost (section 11). The entry has the position, the `parentId` and the content of the later line. Entries that name the id as their parent are its children, also those between the two lines. Count each replaced line in `diagnostics.duplicateIds`.
@@ -114,7 +115,7 @@ Step 2 does not run on the rest of step 1.
 
 ### 4.4 Skill read by the model
 
-A tool result is a `skill.body` when its call is on the path, the call is named `read`, `isError` is not true, and the string argument `path` (or `file_path`, when `path` is missing) ends with `/SKILL.md`. `meta.skill` is the name of the folder that holds the file. All text items of that result get this type. A `bash` command that names a `SKILL.md` is a normal tool result.
+A tool result is a `skill.body` when its call is on the path and not in a failed reply, the call is named `read`, `isError` is not true, and the string argument `path` (or `file_path`, when `path` is missing) ends with `/SKILL.md`. `meta.skill` is the name of the folder that holds the file. All text items of that result get this type. A `bash` command that names a `SKILL.md` is a normal tool result.
 
 ### 4.5 Bash execution
 
@@ -164,7 +165,7 @@ pcv always treats a later system message as a replacement. pi does this for Bedr
    - From the kept entries before `C`, drop every system message and every older `compaction`.
 2. **Prompt state.** With `C`, start from `C.systemMessage`, or from an empty state when it is absent. Without `C`, start empty. Replay the system messages that are left in the range.
 3. **Edits.** For each target, only the last `context_edit` in the range applies. The blocks of an earlier edit of the same target are not in the context. The ledger still lists them (section 9).
-   - `replacement: null`: the target's blocks are left out.
+   - `replacement: null`: the target's blocks are left out, prompt blocks included. The prompt still counts as recorded (section 8).
    - Another replacement: only for user, assistant, toolResult and `custom_message` targets. The target's blocks are left out and the items of `replacement.content` make new blocks, with the target's role and the edit's ids (4.1). Sections 4.3 and 4.4 apply to them. They have the turn, the status and the `meta` of the target.
    - An edit whose target is not in the range does nothing in the context. When its target is not on the active path at all, it makes no blocks.
    - A replacement other than `null` for any other target, such as a `system` message, a bash run or a summary, does nothing, as in pi: the target keeps its blocks and the edit makes none. It still counts as the last edit, so an earlier edit of the same target does not apply either.
@@ -187,8 +188,8 @@ Each request makes one usage point:
 | Field | Value |
 |---|---|
 | `promptTokens` (P) | `input + cacheRead + cacheWrite`. `null` when the sum is 0 or `usage` is missing |
-| `outputTokens` | `usage.output` |
-| `cacheRead`, `cacheWrite` | as stored |
+| `outputTokens` | `usage.output`, or `null` when the reply has no `usage` |
+| `cacheRead`, `cacheWrite` | as stored, or `null` when the reply has no `usage` |
 | `provider`, `model` | as stored on the reply. `responseModel` is not used |
 | `thinkingLevel` | `message.thinkingLevel`, else the last `thinking_level_change` before it on the path, else `off` |
 | `epoch` | the number of `compaction` entries on the path before `a` |
@@ -292,7 +293,7 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 - `startedAt` is the timestamp of the user entry. `model` and `thinkingLevel` are those of its last request, or absent.
 - `contextPct` is the `usagePercentage` of its last request, or `null`.
 
-**Tool status.** Match a result to a call by `toolCallId` on the active path. The first result wins.
+**Tool status.** Match a result to a call by `toolCallId` on the active path. A provider can use an id again, so a result belongs to the last call with its id before it. The first such result decides the status of the call. A later result of the same call has the status of the call, not that of its own `isError`.
 
 | Case | Status of the call and of its result blocks |
 |---|---|
@@ -310,7 +311,7 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 **Code mode.** Any tool result can have `nestedCalls`. pi writes it for `codemode`.
 
 - The first block of the result has `nested`: one item per record, in order: `{name, server?, status, argumentsBytes, durationMs?}`. `status` maps `ok` to `ok`, `error` to `failed`, and `unfinished` to `missing`. `argumentsBytes` is the stored value, else the UTF-8 length of `json(arguments)`, else 0.
-- `meta.nestedComplete` is `nestedCalls.complete`.
+- `meta.nestedComplete` is `nestedCalls.complete`. The replacement blocks of an edited result do not have it, and have no `nested`.
 - When the result makes no block, the call block has these fields.
 - Nested calls take no tokens in this window. Only the script and its output do.
 - A nested call counts as a use of that tool in "never used" checks. It does not count in the tool counts of the turn. `nestedCalls` of a turn is their number.
@@ -319,7 +320,7 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 
 Cost is in USD, from `usage.cost`. pi computes it from list prices, so it is `estimated`. It is `reported` when `cost.totalFromProvider` is true.
 
-- A cost with `total` 0, where the same `usage` has a token count above 0, is **not recorded**: `null`, never 0. A `usage` with no tokens costs 0. An assistant reply without `usage` is also not recorded: its cost is `null`.
+- A cost with `total` 0, where the same `usage` has a token count above 0 (`totalTokens` included), is **not recorded**: `null`, never 0. A `usage` with no tokens costs 0. An assistant reply without `usage` is also not recorded: its cost is `null`.
 - Request cost: that of its reply.
 - Session cost has three parts, over every line of the file, all branches, duplicate ids included (as pi):
 
@@ -332,7 +333,7 @@ Cost is in USD, from `usage.cost`. pi computes it from list prices, so it is `es
 - `total` is the sum over the entries of all three parts.
 - Each part, `total` and each turn cost is a sum over entries, by the same rule:
   - With no entries, the sum is 0.
-  - When at least one entry is `null` and every other entry has no tokens, the sum is `null`.
+  - When at least one entry is `null`, and no entry with a cost has tokens, the sum is `null`.
   - Else the sum leaves out the `null` entries.
 - `partial` is true when at least one entry of the session cost is `null`.
 - A line that a later line with the same id replaced (section 1) counts in `otherBranches`, or in `extra`.
@@ -341,7 +342,7 @@ Cost is in USD, from `usage.cost`. pi computes it from list prices, so it is `es
 
 ## 12. Session header and liveness
 
-- `title`: the trimmed `name` of the last `session_info` in the file. When it is empty or there is none, the first line that is not blank of the first `user.prompt` block on the active path (after 4.3), masked by `src/core/redact`, at most 120 characters. With no such block, the name of the first skill that the user started. Else the id.
+- `title`: the trimmed `name` of the last `session_info` in the file. When it is empty or there is none, the first line that is not blank of the first `user.prompt` block on the active path (after 4.3), masked by `src/core/redact`, at most 120 characters: a longer title is cut to 119 and `…`. With no such block, the name of the first skill that the user started. Else the id.
 - `model`, `provider`: the last of `model_change` and assistant entries on the active path (as pi), else `""`.
 - `thinkingLevel`: the last `thinking_level_change` on the active path, else `off`.
 - `workspace`: `cwd` of the header. `createdAt`: `timestamp` of the header. `lastActivity`: the timestamp of the last entry.
@@ -370,7 +371,7 @@ pi has no sub-agents. Extensions add them, each with its own format. pcv knows n
 - A child is linked to its session, not to a tool call: that link exists only in the data of the extension.
 - The parent's window and cost do not include the child's. The parent has only the call and the result as normal tool blocks.
 - `parentSession` in a header can mean a fork, a clone or a new session. It is shown and never makes a child.
-- Two session files with the same header id: the first in path order keeps the id. The others get `<id>-<8 hex>`, the start of the SHA-256 of the path relative to `sessions/`.
+- Two session files with the same header id: the first in path order keeps the id. The others get `<id>-<8 hex>`, the start of the SHA-256 of the path relative to `sessions/`. A header id that cannot be in a URL gives `session-<8 hex>` by the same hash.
 
 ## 14. Golden files
 
