@@ -6,6 +6,7 @@ import type { SessionHeader, SessionView } from "../../src/core/types.js";
 import { diff, remember, snapshotOf } from "../../src/server/delta.js";
 import { enqueue, getState } from "../../src/web/lib/store.js";
 import { viewOf, type FakeEntry } from "../helpers/fake-adapter.js";
+import { assertWithCoverage } from "../helpers/property.js";
 import { toText } from "../helpers/store.js";
 
 let frame: () => void = () => undefined;
@@ -27,7 +28,7 @@ const header = (v: SessionView): SessionHeader => ({ id: "s", live: "live", last
 it("AC-09 a snapshot plus deltas equals a fresh snapshot, for any session", async () => {
   let deltas = 0;
   let resyncs = 0;
-  await fc.assert(
+  await assertWithCoverage(
     fc.property(fc.array(fc.array(entry, { maxLength: 4 }), { minLength: 1, maxLength: 8 }), (steps) => {
       const all: FakeEntry[] = [];
       let v = viewOf("");
@@ -49,9 +50,11 @@ it("AC-09 a snapshot plus deltas equals a fresh snapshot, for any session", asyn
       expect(rest).toEqual(want);
       expect(got).toEqual(header(v));
     }),
-    { numRuns: 300 },
+    300,
+    // Both ways must have been taken, or the test shows little.
+    () => {
+      expect(deltas).toBeGreaterThan(50);
+      expect(resyncs).toBeGreaterThan(20);
+    },
   );
-  // Both ways must have been taken, or the test shows little.
-  expect(deltas).toBeGreaterThan(50);
-  expect(resyncs).toBeGreaterThan(20);
 });

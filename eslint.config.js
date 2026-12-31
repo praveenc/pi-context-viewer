@@ -26,7 +26,7 @@ export default tseslint.config(
     // fast-check 5 returns a promise from fc.assert; an unawaited assert passes every test.
     files: ["tests/**/*.ts"],
     rules: {
-      "no-restricted-syntax": ["error", { selector: "ExpressionStatement > CallExpression[callee.object.name='fc'][callee.property.name='assert']", message: "await fc.assert(...)" }],
+      "no-restricted-syntax": ["error", { selector: "ExpressionStatement > CallExpression[callee.object.name='fc'][callee.property.name='assert']", message: "await fc.assert(...)" }, { selector: "ExpressionStatement > CallExpression[callee.name='assertWithCoverage']", message: "await assertWithCoverage(...)" }],
     },
   },
   {
