@@ -4,6 +4,8 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
 ### Added
 
 - The `pcv` command starts a local, read-only web app on `127.0.0.1`, port 4681. Options: `--port`, `--pi-home`, `--session` and `--open`.
@@ -23,4 +25,5 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - The server listens on `127.0.0.1` only and rejects requests with an unknown host name.
 - The app reads only `.jsonl` files in the pi sessions folder, and never writes there.
 
-[Unreleased]: https://github.com/praveenc/pi-context-viewer/commits/main
+[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.1.0...main
+[0.1.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.0
