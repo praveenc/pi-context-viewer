@@ -1,0 +1,135 @@
+import { appendFileSync, readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, FIXTURES, golden, region, test, tokens } from "./harness.js";
+
+const GAP = "Not explained by the session file";
+const pct = (p: number) => `${p.toFixed(2)}%`;
+
+for (const fixture of ["f01-plain", "f12-scale", "f18-cost", "f24-last-unknown", "f25-no-size", "f26-cost-unknown"]) {
+  test(`AC-20 headline, waiting tokens and gap of ${fixture}`, async ({ page, pcv }) => {
+    const g = golden(fixture);
+    const w = g.window;
+    await pcv.open(page, fixture);
+    const head = region(page, "Context window");
+    await expect(head).toContainText(tokens(w.usedTokens, !w.usageKnown), { useInnerText: true });
+    if (w.sizeTokens === null) {
+      await expect(head).toContainText("window size unknown", { useInnerText: true });
+      await expect(head).not.toContainText("%", { useInnerText: true });
+    } else {
+      await expect(head).toContainText(tokens(w.sizeTokens), { useInnerText: true });
+      if (w.usagePercentage !== null) await expect(head).toContainText(pct(w.usagePercentage), { useInnerText: true });
+    }
+    await expect(head).toContainText("waiting for the next request", { useInnerText: true });
+    await expect(head).toContainText(tokens(w.waitingTokens), { useInnerText: true });
+    const gap = g.blocks.find((b) => b.type === "unattributed");
+    const row = region(page, "Blocks").getByRole("button", { name: GAP });
+    if (gap) {
+      await expect(head).toContainText(GAP, { useInnerText: true });
+      await expect(head).toContainText(tokens(gap.tokens), { useInnerText: true });
+      await expect(row).toHaveCount(1);
+    } else {
+      await expect(row).toHaveCount(0);
+      await expect(head).toContainText("not recorded", { useInnerText: true });
+    }
+  });
+}
+
+for (const fixture of ["f01-plain", "f24-last-unknown"]) {
+  test(`AC-20 the waiting blocks of ${fixture} are listed`, async ({ page, pcv }) => {
+    const waiting = golden(fixture).blocks.filter((b) => b.state === "waiting").length;
+    await pcv.open(page, fixture);
+    const blocks = region(page, "Blocks");
+    await blocks.getByRole("button", { name: `Waiting ${waiting}` }).click();
+    // The header row is one more.
+    await expect(blocks.getByRole("row")).toHaveCount(waiting + 1);
+    await expect(blocks.getByRole("row").filter({ hasText: "waiting" })).toHaveCount(waiting);
+  });
+}
+
+test("AC-20 an unrecorded cost reads not recorded", async ({ page, pcv }) => {
+  const g = golden("f26-cost-unknown");
+  expect(g.turns.filter((t) => t.cost === null).length).toBeGreaterThan(0);
+  await pcv.open(page, "f26-cost-unknown");
+  const turns = region(page, "Turns");
+  await expect(turns).toContainText("not recorded");
+  // Turn 3 has a recorded cost of 0. No other turn may show one.
+  expect((await turns.innerText()).match(/\$0(\.0+)?(?![\d.])/g) ?? []).toHaveLength(g.turns.filter((t) => t.cost === 0).length);
+});
+
+test("AC-20 a block opens and closes with the keyboard", async ({ page, pcv }) => {
+  await pcv.open(page, "f01-plain");
+  const row = region(page, "Blocks").getByRole("button", { name: GAP });
+  await row.focus();
+  await page.keyboard.press("Enter");
+  const details = page.getByRole("complementary", { name: "Block details" });
+  await expect(details).toBeVisible();
+  await expect(details).toContainText(GAP);
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
+  await expect(row).toBeFocused();
+});
+
+test("AC-20 an appended request updates the headline", async ({ page, ownPcv }) => {
+  await ownPcv.open(page, "f01-plain");
+  const head = region(page, "Context window");
+  await expect(head).toContainText(tokens(golden("f01-plain").window.usedTokens), { useInnerText: true });
+  const file = ownPcv.file("f01-plain");
+  const last = JSON.parse(readFileSync(file, "utf8").trimEnd().split("\n").at(-1)!) as { id: string };
+  const at = "2026-01-01T10:00:00.000Z";
+  const usage = { input: 5000, output: 10, cacheRead: 0, cacheWrite: 0, contextPercent: 2.5, cost: { input: 0.01, output: 0, cacheRead: 0, cacheWrite: 0, total: 0.01 } };
+  const lines = [
+    { type: "message", id: "b0000001", parentId: last.id, timestamp: at, message: { role: "user", content: "One more invented question." } },
+    { type: "message", id: "b0000002", parentId: "b0000001", timestamp: at, message: { role: "assistant", content: "Done.", provider: "provider-x", api: "api-x", model: "model-a", stopReason: "stop", usage } },
+  ];
+  appendFileSync(file, lines.map((l) => JSON.stringify(l) + "\n").join(""));
+  await expect(head).toContainText(tokens(5000), { useInnerText: true });
+  await expect(head).toContainText("2.50%", { useInnerText: true });
+});
+
+for (const fixture of FIXTURES) {
+  test(`AC-20 ${fixture} opens with no console error and no outside request`, async ({ page, pcv }) => {
+    await pcv.open(page, fixture);
+    for (const name of ["Requests", "Blocks", "Turns"] as const) await expect(region(page, name)).toBeVisible();
+  });
+}
+
+for (const width of [1280, 1920]) {
+  test(`AC-20 no horizontal page scroll at ${width} wide`, async ({ page, pcv }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await page.goto(pcv.url);
+    await expect(page.getByRole("region", { name: "Sessions" }).getByRole("row").nth(1)).toBeVisible();
+    expect(await fits(), "session list").toBeLessThanOrEqual(0);
+    for (const fixture of ["f01-plain", "f07-edits", "f17-skills-files", "f21-children"]) {
+      await pcv.open(page, fixture);
+      await expect(region(page, "Turns")).toBeVisible();
+      expect(await fits(), fixture).toBeLessThanOrEqual(0);
+    }
+    await region(page, "Blocks").getByRole("button", { name: GAP }).click();
+    await expect(page.getByRole("complementary", { name: "Block details" })).toBeVisible();
+    expect(await fits(), "with the inspector open").toBeLessThanOrEqual(0);
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`AC-20 no serious accessibility violation in ${colorScheme}`, async ({ page, pcv }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const check = async (what: string) => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect.soft(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 5).join(", ")}`), what).toEqual([]);
+    };
+    await page.goto(pcv.url);
+    await expect(page.getByRole("region", { name: "Sessions" }).getByRole("row").nth(1)).toBeVisible();
+    await check("session list");
+    for (const fixture of ["f01-plain", "f04-compaction", "f26-cost-unknown"]) {
+      await pcv.open(page, fixture);
+      await expect(region(page, "Turns")).toBeVisible();
+      await check(fixture);
+    }
+    await pcv.open(page, "f01-plain");
+    await region(page, "Blocks").getByRole("button", { name: GAP }).click();
+    await expect(page.getByRole("complementary", { name: "Block details" })).toBeVisible();
+    await check("inspector");
+  });
+}
