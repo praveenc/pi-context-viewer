@@ -11,7 +11,16 @@ These files come from kirocli-context-viewer, commit a79a45d. JSON files and fon
 | `package-lock.json` | `package-lock.json` | adapted: the same entries removed |
 | `package.json` | `package.json` | adapted: name, commands, no Playwright, axe or react-virtual |
 | `scripts/criteria.json` | `scripts/criteria.json` | adapted: criteria of pcv |
-| `scripts/verify.mjs` | `scripts/verify.mjs` | adapted: two parts, build and summary only |
+| `scripts/verify.mjs` | `scripts/verify.mjs` | adapted: three parts, build and summary only |
+| `playwright.config.ts` | `playwright.config.ts` | adapted: one project; installed Chromium only |
+| `src/web/components/BlocksTable.tsx` | `src/web/components/BlocksTable.tsx` | adapted: parts above the table; state filter; a scroll container; no groups |
+| `src/web/components/ContextChart.tsx` | `src/web/components/ContextChart.tsx` | adapted: tokens stacked by part, window size line, events of pi; no replay |
+| `src/web/components/Headline.tsx` | `src/web/components/Figures.tsx` | adapted: figures of the last request, the gap, cost and branches |
+| `src/web/components/Turns.tsx` | `src/web/components/Turns.tsx` | adapted: one table with the window, tools, nested calls and cost; no matrix |
+| `src/web/lib/chart.ts` | `src/web/lib/chart.ts` | adapted: axis and columns only |
+| `src/web/lib/moment.ts` | `src/web/lib/moment.tsx` | adapted: pure functions for the blocks of a request and the events |
+| `src/web/lib/parts.ts` | `src/web/lib/parts.ts` | adapted: parts and texts of pcv; new colors |
+| `tests/e2e/harness.ts` | `tests/e2e/harness.ts` | adapted: the built CLI over the pi fixtures |
 | `src/cli/pcv.ts` | `src/cli/kcv.ts` | adapted: one command; pi home and port 4681 |
 | `src/core/manifest/builtin.ts` | `src/core/manifest/builtin.ts` | adapted: neutral types and texts only |
 | `src/core/manifest/index.ts` | `src/core/manifest/index.ts` | adapted: no category; `aspect` is required |
@@ -31,15 +40,22 @@ These files come from kirocli-context-viewer, commit a79a45d. JSON files and fon
 | `src/server/registry.ts` | `src/server/registry.ts` | adapted: works on the adapter interface; confined file access; snapshot when a delta cannot express a change |
 | `src/server/serve.ts` | `src/server/serve.ts` | adapted: takes an adapter |
 | `src/server/static.ts` | `src/server/static.ts` | adapted: small changes for pcv |
-| `src/web/App.tsx` | `src/web/App.tsx` | adapted: shell and placeholder only |
+| `src/web/App.tsx` | `src/web/App.tsx` | adapted: views of pcv; no replay or sub-agent view |
 | `src/web/components/Footer.tsx` | `src/web/components/Footer.tsx` | adapted: name and text |
 | `src/web/components/Icon.tsx` | `src/web/components/Icon.tsx` | adapted: fewer icons |
 | `src/web/components/ModelIcon.tsx` | `src/web/components/ModelIcon.tsx` | copied |
 | `src/web/components/SessionBrowser.tsx` | `src/web/components/SessionBrowser.tsx` | adapted: provider, thinking level, context and cost columns |
 | `src/web/components/Tooltip.tsx` | `src/web/components/Tooltip.tsx` | copied |
 | `src/web/components/TopBar.tsx` | `src/web/components/TopBar.tsx` | adapted: new header fields; no ledger controls |
-| `src/web/components/common.tsx` | `src/web/components/common.tsx` | adapted: only `Seg` |
+| `src/web/components/common.tsx` | `src/web/components/common.tsx` | adapted: marks, status and numbers of pcv |
 | `src/web/components/sessions.css` | `src/web/components/sessions.css` | adapted: rules in use only |
+| `src/web/components/Content.tsx` | `src/web/components/Content.tsx` | adapted: pi blocks; reveal in component state; no spill files |
+| `src/web/components/Inspector.tsx` | `src/web/components/Inspector.tsx` | adapted: one block; no breadcrumbs, turns or sub-agents |
+| `src/web/components/InspectorBlock.tsx` | `src/web/components/InspectorBlock.tsx` | adapted: states, spans, nested calls and pi meta |
+| `src/web/components/JsonView.tsx` | `src/web/components/JsonView.tsx` | adapted: long strings are cut |
+| `src/web/components/LongText.tsx` | `src/web/components/LongText.tsx` | adapted: cuts by characters; no heaviest part |
+| `src/web/components/Markdown.tsx` | `src/web/components/Markdown.tsx` | adapted: comment only |
+| `src/web/components/inspector.css` | `src/web/components/inspector.css` | adapted: rules of the inspector from `src/web/styles.css` |
 | `src/web/env.d.ts` | `src/web/env.d.ts` | copied |
 | `src/web/fonts/Inter-LICENSE.txt` | `src/web/fonts/Inter-LICENSE.txt` | copied |
 | `src/web/fonts/InterVariable.woff2` | `src/web/fonts/InterVariable.woff2` | copied |
@@ -48,11 +64,11 @@ These files come from kirocli-context-viewer, commit a79a45d. JSON files and fon
 | `src/web/index.html` | `src/web/index.html` | adapted: name |
 | `src/web/lib/api.ts` | `src/web/lib/api.ts` | adapted: new stream events; fewer requests |
 | `src/web/lib/format.ts` | `src/web/lib/format.ts` | adapted: cost in USD; fewer functions |
-| `src/web/lib/nav.ts` | `src/web/lib/nav.ts` | adapted: session address only |
+| `src/web/lib/nav.ts` | `src/web/lib/nav.ts` | adapted: session and block address only |
 | `src/web/lib/sessions.ts` | `src/web/lib/sessions.ts` | adapted: new facets and sort keys |
-| `src/web/lib/store.ts` | `src/web/lib/store.ts` | adapted: state of the shell only |
+| `src/web/lib/store.ts` | `src/web/lib/store.ts` | adapted: state of pcv |
 | `src/web/main.tsx` | `src/web/main.tsx` | copied |
-| `src/web/styles.css` | `src/web/styles.css` | adapted: rules of the shell only |
+| `src/web/styles.css` | `src/web/styles.css` | adapted: rules in use only |
 | `src/web/tsconfig.json` | `src/web/tsconfig.json` | copied |
 | `tests/helpers/http.ts` | `tests/helpers/http.ts` | adapted: starts the server with a test adapter |
 | `tests/helpers/store.ts` | `tests/helpers/live-writer.ts` | adapted: temporary folders and `sleep`; the rest is new |

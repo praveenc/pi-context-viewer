@@ -1,23 +1,68 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
-// The app shell. With no session open, the session list. With one open, its header and stream state.
-import { useEffect, type JSX } from "react";
+// The app shell. With no session open, the session list. With one open, one column: the headline, the
+// chart, the turns and the blocks, with the inspector over it.
+import { useEffect, useMemo, useRef, type JSX } from "react";
 import { follow, goHome, loadManifest } from "./lib/api.js";
-import { readRoute } from "./lib/nav.js";
-import { getState, useStore } from "./lib/store.js";
+import { eventsOf, partsByType } from "./lib/moment.js";
+import { closeBlock, openBlock, readRoute } from "./lib/nav.js";
+import { getState, setState, useStore, type SessionData } from "./lib/store.js";
+import { BlocksTable } from "./components/BlocksTable.js";
+import { ContextChart } from "./components/ContextChart.js";
+import { Diagnostics } from "./components/Diagnostics.js";
 import { Footer } from "./components/Footer.js";
+import { Headline } from "./components/Headline.js";
+import { Inspector } from "./components/Inspector.js";
 import { SessionBrowser } from "./components/SessionBrowser.js";
 import { Tooltip } from "./components/Tooltip.js";
 import { TopBar } from "./components/TopBar.js";
+import { Turns } from "./components/Turns.js";
 
 function syncRoute(): void {
-  const id = readRoute();
-  if (id && id !== getState().currentId) follow(id);
-  if (!id && getState().currentId) goHome();
+  const { session, block } = readRoute();
+  if (session && session !== getState().currentId) follow(session);
+  if (!session && getState().currentId) goHome();
+  if (getState().openId !== block) setState({ openId: block });
+}
+
+/** The details give the focus back to where it was. When that place is gone, it goes to the row, or to the table. */
+function useFocusBack(openId: string | undefined): void {
+  const last = useRef<string>(undefined);
+  useEffect(() => {
+    const closed = last.current;
+    last.current = openId;
+    if (openId !== undefined || closed === undefined || document.activeElement !== document.body) return;
+    const row = [...document.querySelectorAll<HTMLElement>("[data-open]")].find((e) => e.dataset.open === closed);
+    (row ?? document.getElementById("h-blocks"))?.focus({ preventScroll: true });
+  }, [openId]);
+}
+
+function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element {
+  const chosen = useStore((s) => s.at);
+  const openId = useStore((s) => s.openId);
+  const { blocks, usage, header } = data;
+  const parts = useMemo(() => partsByType(blocks), [blocks]);
+  const events = useMemo(() => eventsOf(usage, blocks), [usage, blocks]);
+  const at = chosen !== undefined && chosen < usage.length ? chosen : undefined;
+  const view = useMemo(() => ({ ...data, session: header }), [data, header]);
+  const block = useMemo(() => (openId === undefined ? undefined : blocks.find((b) => b.id === openId)), [blocks, openId]);
+  useFocusBack(block && openId);
+  return (
+    <>
+      <main className="wrap page" data-testid="dashboard">
+        <Headline window={data.window} cost={data.cost} branches={data.branches} requests={usage.length} blocks={blocks} />
+        <Diagnostics d={data.diagnostics} />
+        <ContextChart usage={usage} parts={parts} events={events} at={at ?? usage.length} />
+        <Turns turns={data.turns} usage={usage} parts={parts} />
+        <BlocksTable blocks={blocks} usage={usage} at={at} />
+      </main>
+      {block && <Inspector sessionId={id} view={view} block={block} onClose={closeBlock} onSelect={openBlock} />}
+    </>
+  );
 }
 
 export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
-  const loaded = useStore((s) => s.data !== undefined);
+  const data = useStore((s) => s.data);
   const pickerOpen = useStore((s) => s.pickerOpen);
   const missing = useStore((s) => s.stream === "missing");
   useEffect(() => {
@@ -31,13 +76,13 @@ export function App(): JSX.Element {
       <div className={current ? "shell" : "shell home"} inert={Boolean(current && pickerOpen)}>
         <TopBar />
         {!current && <main className="home-main"><SessionBrowser mode="page" /></main>}
-        {current && !loaded && !missing && <p className="empty" role="status" data-testid="loading">Loading the session…</p>}
-        {current && !loaded && missing && (
+        {current && !data && !missing && <p className="empty" role="status" data-testid="loading">Loading the session…</p>}
+        {current && !data && missing && (
           <p className="empty" role="alert" data-testid="missing">
             This session does not exist. <button type="button" className="lnk" onClick={goHome}>Show all sessions</button>
           </p>
         )}
-        {current && loaded && <main className="empty" data-testid="placeholder">The pi ledger is not built yet</main>}
+        {current && data && <Dashboard key={current} id={current} data={data} />}
         <Footer />
       </div>
       {current && pickerOpen && <SessionBrowser mode="dialog" />}

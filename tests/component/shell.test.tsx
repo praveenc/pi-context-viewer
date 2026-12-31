@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The page around the ledger: the session list, the header, the stream state and the placeholder.
+// The page around the ledger: the session list, the header, the stream state and the open session.
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ICONS } from "../../src/core/manifest/builtin.js";
@@ -65,7 +65,7 @@ describe("the shell", () => {
     expect(await screen.findByText(/No pi sessions were found/)).toBeTruthy();
   });
 
-  it("opens a session from the list: loading, live, stale, and the placeholder", async () => {
+  it("opens a session from the list: loading, live, stale, and the views", async () => {
     render(<App />);
     fireEvent.click(await screen.findByText("Demo session"));
     expect(FakeSource.last.url).toBe("/api/sessions/demo.session-1/stream");
@@ -75,7 +75,7 @@ describe("the shell", () => {
     expect(status()).toBe("Loading 50%");
     send({ kind: "snapshot", data: snapshotOf(header, view, "m", 1) });
     expect(status()).toBe("Live");
-    expect(screen.getByTestId("placeholder").textContent).toBe("The pi ledger is not built yet");
+    for (const name of ["Context window", "Requests", "Blocks", "Turns"]) expect(screen.getByRole("region", { name })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Demo session");
     expect(screen.getByTestId("session-meta").textContent).toMatch(/1 turn, 1 request.*100 tokens \(10\.00%\).*\$0\.250/);
     send({ kind: "heartbeat", data: { live: "idle", loading: false } });
