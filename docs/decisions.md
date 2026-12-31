@@ -41,3 +41,8 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-26: An assistant reply without `usage` has a cost that is not recorded: `null`, and the session total is partial. Zero would hide the missing data.
 - D-27: Turn 0 is a row in the turn list when it holds an assistant entry, so the cost of requests before the first user message is in a turn.
 - D-28: An edit that pi ignores does nothing here too: text for a bash run, a summary or a system message, or a target that is not on the path.
+- D-29: A result belongs to the last call with its id before it, because providers use a call id again. This replaces "the first result wins" for every call with that id.
+- D-30: Token and cache counts of a reply without `usage` are `null`, as its cost is (D-26).
+- D-31: Rare shapes take the literal reading. A reply without `stopReason` is a request and ends its turn. A `null` edit of a system message removes its prompt blocks. An empty section text makes a block of 0 tokens. A missing version is not supported.
+- D-32: A result of a call in a failed reply is a plain `tool.result`, also for a `SKILL.md`. Replacement blocks of an edited result have no nested calls. `totalTokens` counts when we decide if a cost is recorded (D-15).
+- D-33: A session whose header id cannot be in a URL is listed as `session-<8 hex>`, with the hash of contract section 13. A title is at most 120 characters, the last one `…` when it is cut.
