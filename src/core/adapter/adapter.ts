@@ -23,7 +23,7 @@ export interface SessionReader {
 }
 
 /** The content of one block before redaction: a text, or a parsed JSON value. */
-type RawContent = { text: string } | { json: unknown };
+export type RawContent = { text: string } | { json: unknown };
 
 export interface Adapter {
   /** Every session in the store. Ids match SESSION_ID_RE and titles are redacted. */
