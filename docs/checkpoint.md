@@ -20,7 +20,8 @@ npm run build
 
 ## Next step
 
-1. Prepare the first release, `0.1.0`.
+1. After the merge of the release pull request, tag that commit on `main` as `v0.1.0`. Ask the owner first.
+2. Then take the next item from the known gaps with the owner.
 
 ## Known gaps
 
