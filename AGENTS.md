@@ -1,0 +1,40 @@
+# Pi context viewer: agent instructions
+
+pcv is a local, read-only web app that shows what fills the context window of a pi coding agent session, request by request, and what each part costs. TypeScript, Node 22, React 19, Vite. No runtime dependencies. It started from the neutral parts of KCV (`THIRD_PARTY.md`).
+
+## Start
+
+- Read `docs/checkpoint.md`: the current state and the next step. If `context/implementation-notes.md` exists, read it too.
+- Do not read long docs whole. Find the heading with `grep -n`, then read that part:
+  - `docs/ledger-contract.md`: how entries become blocks, tokens and cost. It wins over the spec.
+  - `docs/spec.md`: scope, constraints, routes, acceptance criteria (AC-nn).
+  - `docs/decisions.md`: why things are as they are, one line per decision (D-nn).
+
+## Hard limits
+
+- Never write below `~/.pi` or `~/.kiro`. Never contact a network host. The server binds to 127.0.0.1 only.
+- Read pi session files only: the `.jsonl` files below `~/.pi/agent/sessions`. Never open `auth.json`, `mcp-auth.json`, settings or model caches: they can hold credentials. `.claude/settings.json` denies them.
+- Never put session content in the repo, a fixture, a doc or a log. Fixtures are invented. When you look at the real store, print only types, field names, counts and sizes.
+- Never commit local store counts or anything from `context/` or `evidence/`.
+- Add no runtime dependency. `src/core` and `src/server` use the Node standard library only.
+- Keep the copyright notice on files from KCV, and keep `THIRD_PARTY.md` current.
+
+## Work
+
+- Make the smallest change that does the job.
+- Ask before you decide something that the docs do not settle, above all when two readings of the contract give different numbers.
+- Record a new decision as the next D-nn line.
+- The author of a golden file does not read the ledger code, and the author of the ledger does not read the golden files.
+
+## Done
+
+- These must exit 0: `node scripts/verify.mjs --part static`, `node scripts/verify.mjs --part unit` and `npm run build`.
+- For a quick loop: `npm run typecheck`, `npm run lint`, `npx vitest run <file>`.
+- There are no browser tests yet. Say so when you change the page.
+
+## Git
+
+- Run all git and GitHub commands in the container: `docker exec my-git-workspace git -C /workspace/repos/pi-context-viewer ...`. Check the identity with `git-test` first.
+- Never commit to `main`. Work on a branch named `feat/<name>`, `fix/<name>` or `refactor/<name>`. Changes reach `main` only through a pull request.
+- Ask before you commit. Do not push unless the owner says so.
+- Conventional Commits, imperative, subject up to 50 characters. No AI signature and no co-author line.

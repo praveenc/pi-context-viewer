@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(~/.pi/agent/auth.json)",
+      "Read(~/.pi/agent/mcp-auth.json)",
+      "Read(~/.pi/agent/*auth*)",
+      "Read(~/.pi/agent/settings*.json)",
+      "Read(~/.pi/agent/mcp*.json)",
+      "Read(~/.pi/agent/models*.json)",
+      "Read(~/.pi/agent/*cache*.json)",
+      "Bash(*.pi/agent/auth.json*)",
+      "Bash(*.pi/agent/mcp-auth.json*)",
+      "Bash(*.pi/agent/settings*.json*)",
+      "Bash(*.pi/agent/models*.json*)",
+      "Bash(*.pi/agent/*cache*.json*)",
+      "Edit(~/.pi/**)",
+      "Edit(~/.kiro/**)",
+      "Edit(//**/kirocli-context-viewer/**)",
+      "Bash(git push*)",
+      "Bash(docker exec * git * push*)"
+    ]
+  }
+}
