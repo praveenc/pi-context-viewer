@@ -30,4 +30,6 @@ description: Run the pcv gate (static, unit, build) and the smoke test of the bu
    ```
 
    Expect 200, 403, `127.0.0.1:4699` only, and 0 files.
-4. Report what you did not check. There are no browser tests yet.
+4. When the page, the server or the adapter changed, run `node scripts/verify.mjs --part e2e` after the build, not at the same time: both use `dist`.
+5. When the look changed, take screenshots of fixture sessions in light and dark and look at them. Never take a screenshot of a real session.
+6. Report what you did not check.
