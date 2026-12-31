@@ -3,6 +3,7 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { HEAD, linesOf, open, usage } from "../helpers/pi.js";
+import { assertWithCoverage } from "../helpers/property.js";
 
 type Json = Record<string, unknown>;
 interface Line extends Json {
@@ -125,7 +126,7 @@ const sorted = (ids: Iterable<string>): string[] => [...ids].sort();
 
 it("AC-14 the blocks of each request add up to its total, no size is negative, and each context follows the rules", async () => {
   const seen = { requests: 0, gaps: 0, compacted: 0, edited: 0, returned: 0 };
-  await fc.assert(
+  await assertWithCoverage(
     fc.property(fc.array(step, { minLength: 1, maxLength: 40, size: "max" }), (steps) => {
       const lines = build(steps);
       const v = load(lines);
@@ -160,16 +161,18 @@ it("AC-14 the blocks of each request add up to its total, no size is negative, a
       seen.edited += Number(own.some((b) => b.reason === "edit"));
       seen.returned += Number(own.some((b) => b.spans.length > 1));
     }),
-    { numRuns: 1000 },
+    1000,
+    // The generator must reach the cases, or the test shows little.
+    () => {
+      expect(seen.requests).toBeGreaterThan(2000);
+      for (const k of ["gaps", "compacted", "edited", "returned"] as const) expect(seen[k], k).toBeGreaterThan(20);
+    },
   );
-  // The generator must reach the cases, or the test shows little.
-  expect(seen.requests).toBeGreaterThan(2000);
-  for (const k of ["gaps", "compacted", "edited", "returned"] as const) expect(seen[k], k).toBeGreaterThan(20);
 });
 
 it("AC-15 appending line by line equals a fresh load, also when the leaf moves to another branch", async () => {
   let moves = 0;
-  await fc.assert(
+  await assertWithCoverage(
     fc.property(fc.array(step, { minLength: 1, maxLength: 25, size: "max" }), (steps) => {
       const lines = build(steps);
       const all = linesOf(text(lines));
@@ -187,7 +190,7 @@ it("AC-15 appending line by line equals a fresh load, also when the leaf moves t
         before = path;
       }
     }),
-    { numRuns: 200 },
+    200,
+    () => expect(moves).toBeGreaterThan(100),
   );
-  expect(moves).toBeGreaterThan(100);
 });
