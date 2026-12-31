@@ -8,5 +8,14 @@
   { "id": "AC-07", "text": "A user manifest adds a type, and a bad one is rejected with a reason" },
   { "id": "AC-08", "text": "A stub estimator changes token values with no UI change" },
   { "id": "AC-09", "text": "A snapshot plus deltas equals a fresh snapshot, with heartbeat and resume" },
-  { "id": "AC-10", "text": "File access is confined to .jsonl files under the sessions folder" }
+  { "id": "AC-10", "text": "File access is confined to .jsonl files under the sessions folder" },
+  { "id": "AC-11", "text": "The active path, compactions, edits, failed replies and last copies match the golden files" },
+  { "id": "AC-12", "text": "Items, skills, files, prompt sections and tools match the golden files" },
+  { "id": "AC-13", "text": "Totals, window sizes, provenance, scaling and the gap match the golden files" },
+  { "id": "AC-14", "text": "For generated sessions, the blocks of each request add up to its total within 1 token, and no size is negative" },
+  { "id": "AC-15", "text": "For generated sessions, appending line by line equals a fresh load, also when the leaf moves to another branch" },
+  { "id": "AC-16", "text": "Turns, tool status, nested calls and cost match the golden files" },
+  { "id": "AC-17", "text": "A child session is listed under its parent and changes no number of the parent" },
+  { "id": "AC-18", "text": "Liveness follows the last message and the age of the file" },
+  { "id": "AC-19", "text": "A malformed line, an unknown type and a missing field are counted and shown" }
 ]

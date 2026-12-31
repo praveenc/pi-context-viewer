@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } fro
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Adapter } from "../../src/core/adapter/adapter.js";
-import { stubAdapter } from "../../src/core/adapter/stub.js";
+import { piAdapter } from "../../src/core/adapter/pi.js";
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import type { Block, BlockContent, Delta, SessionHeader, Snapshot } from "../../src/core/types.js";
 import { BIND_ADDRESS } from "../../src/server/guards.js";
@@ -194,11 +194,22 @@ describe("the session list", () => {
     expect(JSON.stringify(await list())).not.toContain(home);
   });
 
-  it("the stub adapter serves an empty list and no session", async () => {
-    await restart({ adapter: stubAdapter });
-    expect(JSON.parse((await get(s.port, "/api/sessions")).body)).toEqual({ sessions: [] });
+  it("the pi adapter lists, opens and reads a session, and skips a file of another format", async () => {
+    const at = "2026-03-01T10:00:00.000Z";
+    const usage = { input: 50, output: 2, cacheRead: 0, cacheWrite: 0, cost: { total: 0.5 } };
+    writeSession(home, "pi", [
+      { type: "session", version: 3, id: "pi-demo", timestamp: at, cwd: "/work/demo" },
+      { type: "message", id: "a1", parentId: null, timestamp: at, message: { role: "user", content: "Hello there" } },
+      { type: "message", id: "a2", parentId: "a1", timestamp: at, message: { role: "assistant", content: [{ type: "text", text: "Hi" }], provider: "provider-x", api: "api-x", model: "model-a", stopReason: "stop", usage } },
+    ]);
+    await restart({ adapter: piAdapter });
+    const { sessions } = JSON.parse((await get(s.port, "/api/sessions")).body) as { sessions: SessionHeader[] };
+    expect(sessions).toMatchObject([{ id: "pi-demo", title: "Hello there", contextTokens: 50, cost: { total: 0.5 } }]);
+    const snap = await snapshot("pi-demo");
+    expect(snap.session).toEqual(sessions[0]);
+    expect(snap.blocks.map((b) => [b.id, b.state])).toEqual([["unattributed", "in"], ["a1:0", "in"], ["a2:0", "waiting"]]);
+    expect(JSON.parse((await get(s.port, blockUrl({ id: "a1:0" }, "", "pi-demo"))).body)).toMatchObject({ content: "Hello there" });
     expect((await get(s.port, `/api/sessions/${ID}/stream`)).status).toBe(404);
-    expect(stubAdapter.open({ header: {} as SessionHeader, path: file }, BUILTIN).view()).toMatchObject({ blocks: [], turns: [], usage: [], cost: null });
   });
 });
 
