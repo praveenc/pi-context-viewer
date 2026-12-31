@@ -1,5 +1,9 @@
 # Third-party code
 
+## @earendil-works/pi-ai
+
+`src/core/manifest/window-sizes.ts` holds the context windows from the model catalog of `@earendil-works/pi-ai` 1.12.0 (https://github.com/earendil-works/pi, author Mario Zechner, MIT License). `scripts/window-sizes.mjs` writes it. The MIT text is at the end of this file.
+
 ## kirocli-context-viewer
 
 These files come from kirocli-context-viewer, commit a79a45d. JSON files and fonts cannot hold a header comment, so only this table names them.

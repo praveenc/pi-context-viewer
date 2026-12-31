@@ -89,7 +89,15 @@ describe("manifest", () => {
 
   it("AC-07 a user manifest names the window size of a model", () => {
     const r = tryManifest({ schema: 1, types: [], windowSizes: { "demo-model": 1000 } });
-    expect(r.ok && r.compiled.manifest.windowSizes).toEqual({ "demo-model": 1000 });
+    expect(r.ok && r.compiled.manifest.windowSizes).toMatchObject({ "demo-model": 1000 });
+  });
+
+  it("AC-07 the built-in manifest has window sizes, and a user size wins for the same key", () => {
+    const sizes = BUILTIN.manifest.windowSizes ?? {};
+    const key = Object.keys(sizes)[0]!;
+    expect(Object.values(sizes).every((v) => Number.isInteger(v) && v > 0)).toBe(true);
+    const r = tryManifest({ schema: 1, types: [], windowSizes: { [key]: 1234 } });
+    expect(r.ok && r.compiled.manifest.windowSizes).toEqual({ ...sizes, [key]: 1234 });
   });
 
   it("AC-07 a user list of last-copy types replaces the built-in one, and a bad one is rejected", () => {

@@ -48,3 +48,4 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-33: A session whose header id cannot be in a URL is listed as `session-<8 hex>`, with the hash of contract section 13. A title is at most 120 characters, the last one `…` when it is cut.
 - D-34: Browser tests run in the full verify, with Playwright and axe as development packages. This replaces the part of D-20 about browser tests.
 - D-35: The block table uses `@tanstack/react-virtual`, built into the page, because a session can have thousands of blocks. It is a development package, so pcv still has no runtime dependency.
+- D-36: The built-in `windowSizes` come from the model catalog that the `@earendil-works/pi-ai` package ships, written by `scripts/window-sizes.mjs`. The app does not read the package. A model id with different sizes per provider has only `<provider>/<model>` keys, so an unlisted provider of such a model stays unknown.

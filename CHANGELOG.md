@@ -12,6 +12,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - A chart of the context over the requests, with marks for compactions, edits, model changes and failed calls.
 - A list of turns with their requests, tool results, nested calls and cost.
 - A table of every block in the context, and a panel that shows the content of one block. Secrets are masked until you reveal them.
+- The size of the context window for the models that pi knows, so that a session shows the share of the window in use.
 - A live data stream that keeps the page current while a session file grows.
 - Redaction of secrets in the text that the page shows.
 - A manifest for extension data, such as window sizes and messages where only the last copy counts.

@@ -56,7 +56,7 @@ Block types are data. A built-in manifest ships with pcv. A user manifest at `~/
 |---|---|
 | `schema` | 1 |
 | `types` | `id`, `group`, `aspect` (harness part), `label`, `icon`, `color`, `match`, `description` |
-| `windowSizes` | Tokens per `<provider>/<model>` or `<model>`. Merged by key |
+| `windowSizes` | Tokens per `<provider>/<model>` or `<model>`. Merged by key. The built-in sizes come from the model catalog of pi. A `<provider>/<model>` key wins over a `<model>` key |
 | `lastCopyOnly` | Extension message types of which only the last copy counts. A user list replaces the built-in one |
 
 ## 6. Requirements
