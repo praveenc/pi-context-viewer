@@ -50,13 +50,13 @@ export const Headline = memo(function Headline({ window: w, cost, branches, requ
         {gap && <button type="button" className="lnk" onClick={() => openBlock(gap.id)}>What this is</button>}
         {!gap && <p>{w.usageKnown ? "The blocks explain every token" : "It needs the token total of the last request"}</p>}
       </Figure>
-      <Figure label="Session cost" value={cost && cost.total !== null ? <CostText usd={cost.total} partial={cost.partial} /> : <span className="words">not recorded</span>}>
-        {cost && <p>This branch: <CostText usd={cost.activePath} /></p>}
-        {cost && cost.extra !== 0 && <p>Tools and summaries: <CostText usd={cost.extra} /></p>}
+      <Figure label="Session cost" value={cost && cost.total !== null ? <CostText usd={cost.total} provenance={cost.provenance.total} partial={cost.partial} /> : <span className="words">not recorded</span>}>
+        {cost && <p>This branch: <CostText usd={cost.activePath} provenance={cost.provenance.activePath} /></p>}
+        {cost && cost.extra !== 0 && <p>Tools and summaries: <CostText usd={cost.extra} provenance={cost.provenance.extra} /></p>}
         {cost?.partial && <p>Some usage has no recorded cost, so the total is too low</p>}
       </Figure>
       <Figure label="Other branches" value={branches.other ? branches.other.toLocaleString("en-US") : <span className="words">None</span>}>
-        {(branches.other > 0 || Boolean(cost?.otherBranches)) && <p>Their cost: <CostText usd={cost?.otherBranches} /></p>}
+        {(branches.other > 0 || Boolean(cost?.otherBranches)) && <p>Their cost: <CostText usd={cost?.otherBranches} provenance={cost?.provenance.otherBranches} /></p>}
         {branches.other > 0 && <p>The page shows only the active branch</p>}
       </Figure>
     </section>

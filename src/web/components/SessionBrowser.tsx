@@ -76,7 +76,7 @@ function Row({ s, depth, current, pick }: { s: SessionHeader; depth: number; cur
         {s.workspace ? shortPath(s.workspace) : "not recorded"}
       </td>
       <td className="r nowrap">{s.contextPct !== null ? fmtPct(s.contextPct) : s.contextTokens !== null ? `${fmtTokens(s.contextTokens)} tokens` : <span className="hint">not recorded</span>}</td>
-      <td className="r nowrap"><CostText usd={s.cost?.total} partial={s.cost?.partial} /></td>
+      <td className="r nowrap"><CostText usd={s.cost?.total} provenance={s.cost?.provenance.total} partial={s.cost?.partial} /></td>
     </tr>
   );
 }

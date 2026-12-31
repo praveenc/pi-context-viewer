@@ -336,6 +336,7 @@ Cost is in USD, from `usage.cost`. pi computes it from list prices, so it is `es
   - When at least one entry is `null`, and no entry with a cost has tokens, the sum is `null`.
   - Else the sum leaves out the `null` entries.
 - `partial` is true when at least one entry of the session cost is `null`.
+- Each cost has a provenance, `reported` or `estimated`. It is about the total, not about its input, output and cache parts. The provenance of a sum is `estimated` when at least one entry in it has a cost above 0 that is `estimated`. Else it is `reported`, also for a sum of 0. An entry with a `null` cost does not change it. A `null` sum has the provenance `null`.
 - A line that a later line with the same id replaced (section 1) counts in `otherBranches`, or in `extra`.
 - Turn cost: its assistant entries, failed attempts included, plus `usage` on its tool results.
 - A forked session repeats the entries of its parent. Do not add costs over sessions.
@@ -392,13 +393,14 @@ One file per fixture: `fixtures/golden/<fixture>.json`. The list of fixtures is 
   "requests": [
     { "request": 1, "entryId": "", "turnIndex": 1, "provider": "", "model": "", "thinkingLevel": "off", "epoch": 0,
       "promptTokens": 0, "promptProvenance": "reported", "outputTokens": 0, "cacheRead": 0, "cacheWrite": 0,
-      "sizeTokens": 200000, "used": 0, "cost": 0, "byType": {} }
+      "sizeTokens": 200000, "used": 0, "cost": 0, "costProvenance": "estimated", "byType": {} }
   ],
   "turns": [
     { "index": 1, "requests": 1, "failedAttempts": 0, "nestedCalls": 0, "model": "", "stopReason": "stop", "ended": true,
-      "cost": 0, "contextPct": 0, "tools": { "total": 0, "ok": 0, "failed": 0, "missing": 0, "pending": 0 } }
+      "cost": 0, "costProvenance": "estimated", "contextPct": 0, "tools": { "total": 0, "ok": 0, "failed": 0, "missing": 0, "pending": 0 } }
   ],
-  "cost": { "activePath": 0, "otherBranches": 0, "extra": 0, "total": 0, "partial": false },
+  "cost": { "activePath": 0, "otherBranches": 0, "extra": 0, "total": 0, "partial": false,
+            "provenance": { "activePath": "estimated", "otherBranches": "reported", "extra": "reported", "total": "estimated" } },
   "diagnostics": { "malformedLines": 0, "extraHeaders": 0, "duplicateIds": 0, "missingParents": 0, "unknownTypes": {}, "missingFields": {} }
 }
 ```
@@ -407,7 +409,7 @@ One file per fixture: `fixtures/golden/<fixture>.json`. The list of fixtures is 
 - `blocks` lists every block of section 9. A block that is not in the golden file must not be in the ledger. Order does not matter.
 - `meta` is that of section 4.2, `{}` when empty. `nested` and `reason` are fields of the block, listed where they apply.
 - `byType` has the tokens of the request per block type, the gap included. A type with 0 tokens is absent.
-- The costs in `requests`, `turns` and `cost` are totals.
+- The costs in `requests`, `turns` and `cost` are totals. `costProvenance` is `null` when the cost is `null`. For the cost of one entry it is that of the entry, by the first rule of section 11, also when the cost is 0.
 - Omit `status`, `turnIndex`, `reason`, `stopReason` and `model` where this file gives none.
 - chars exact. Tokens within 0.01. Percentages within 0.0001. Cost within 0.000001. Write decimals rounded to 6 places.
 - `session.title` is compared. Use text in fixtures that the masking leaves alone.

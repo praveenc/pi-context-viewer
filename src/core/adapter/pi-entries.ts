@@ -182,8 +182,8 @@ function usageOf(v: unknown): Usage | undefined {
   if (isNumber(v.contextPercent) && v.contextPercent > 0) u.percent = v.contextPercent;
   if (isObj(v.cost)) {
     const c = v.cost;
-    const usd = (k: keyof Cost): number => (isNumber(c[k]) ? c[k] : 0);
-    u.cost = { input: usd("input"), output: usd("output"), cacheRead: usd("cacheRead"), cacheWrite: usd("cacheWrite"), total: usd("total") };
+    const usd = (k: Exclude<keyof Cost, "provenance">): number => (isNumber(c[k]) ? c[k] : 0);
+    u.cost = { input: usd("input"), output: usd("output"), cacheRead: usd("cacheRead"), cacheWrite: usd("cacheWrite"), total: usd("total"), provenance: c.totalFromProvider === true ? "reported" : "estimated" };
   }
   return u;
 }

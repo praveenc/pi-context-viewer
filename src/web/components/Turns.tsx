@@ -42,7 +42,7 @@ function Requests({ points, before }: { points: UsagePoint[]; before: UsagePoint
               <td className="r">{num(u.outputTokens, u.promptProvenance === "derived")}</td>
               <td className="r">{num(u.cacheRead)}</td>
               <td className="r">{num(u.cacheWrite)}</td>
-              <td className="r"><CostText usd={u.cost?.total} /></td>
+              <td className="r"><CostText usd={u.cost?.total} provenance={u.cost?.provenance} /></td>
             </tr>
           ))}
         </tbody>
@@ -79,7 +79,7 @@ const TurnRow = memo(function TurnRow({ t, last, scale, before, parts, open, tog
         {ok > 0 && <Status status="ok" count={ok} />}{failed > 0 && <Status status="failed" count={failed} />}{missing > 0 && <Status status="missing" count={missing} />}{pending > 0 && <Status status="pending" count={pending} />}
         {t.nestedCalls > 0 && <small data-tip="Tools that a script called. They take no tokens in the window">{plural(t.nestedCalls, "nested call")}</small>}
       </td>
-      <td className="r"><CostText usd={t.cost?.total} /></td>
+      <td className="r"><CostText usd={t.cost?.total} provenance={t.cost?.provenance} /></td>
     </tr>
   );
 });

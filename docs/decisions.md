@@ -49,3 +49,4 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-34: Browser tests run in the full verify, with Playwright and axe as development packages. This replaces the part of D-20 about browser tests.
 - D-35: The block table uses `@tanstack/react-virtual`, built into the page, because a session can have thousands of blocks. It is a development package, so pcv still has no runtime dependency.
 - D-36: The built-in `windowSizes` come from the model catalog that the `@earendil-works/pi-ai` package ships, written by `scripts/window-sizes.mjs`. The app does not read the package. A model id with different sizes per provider has only `<provider>/<model>` keys, so an unlisted provider of such a model stays unknown.
+- D-37: A cost has a provenance. A sum of costs is `estimated` when one part above 0 is, else `reported`. The page puts "~" before an estimated cost only.

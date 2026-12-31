@@ -207,6 +207,7 @@
       "sizeTokens": 200000,
       "used": 300,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -230,6 +231,7 @@
       "sizeTokens": 200000,
       "used": 400,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -251,6 +253,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.02,
+      "costProvenance": "estimated",
       "contextPct": 0.2,
       "tools": {
         "total": 1,
@@ -266,7 +269,13 @@
     "otherBranches": 0,
     "extra": 0,
     "total": 0.02,
-    "partial": false
+    "partial": false,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
   },
   "diagnostics": {
     "malformedLines": 0,

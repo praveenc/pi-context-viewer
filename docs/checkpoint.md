@@ -20,8 +20,7 @@ npm run build
 
 ## Next step
 
-1. Give a cost its provenance, so that a cost from the provider has no "~".
-2. Prepare the first release, `0.1.0`.
+1. Prepare the first release, `0.1.0`.
 
 ## Known gaps
 
@@ -34,8 +33,6 @@ npm run build
 - `cacheRead` has no provenance, so an estimated count shows without "~".
 - The estimate ratio is one default for all models. Nothing calibrates it per model.
 - It is not confirmed whether `contextPercent` of the pi Kiro provider includes the output tokens. Rule 1 of contract section 7 depends on it.
-
-- A cost has no provenance field, so `totalFromProvider` (contract section 11) shows nowhere.
 
 ## Lessons
 

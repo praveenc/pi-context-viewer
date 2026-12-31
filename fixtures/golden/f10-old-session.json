@@ -202,6 +202,7 @@
       "sizeTokens": 200000,
       "used": 1000,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 50,
         "unattributed": 950
@@ -223,6 +224,7 @@
       "sizeTokens": 200000,
       "used": 1100,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 60,
         "assistant.response": 20,
@@ -245,6 +247,7 @@
       "sizeTokens": 200000,
       "used": 1200,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -264,6 +267,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 0.5,
       "tools": {
         "total": 0,
@@ -282,6 +286,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 0.55,
       "tools": {
         "total": 0,
@@ -300,6 +305,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 0.6,
       "tools": {
         "total": 0,
@@ -315,7 +321,13 @@
     "otherBranches": 0,
     "extra": 0,
     "total": 0.03,
-    "partial": false
+    "partial": false,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
   },
   "diagnostics": {
     "malformedLines": 0,
