@@ -1,0 +1,43 @@
+# Decisions
+
+One line per decision, append-only. To replace one, add a new line that names the old one.
+
+## Owner decisions (2026-12-31)
+
+- D-01: pcv is its own project, not a second adapter in KCV. KCV shares out a percentage that Kiro reports. pi records token totals per request, so the ledgers differ at the core.
+- D-02: Version 1 reads session files only. A pi extension that reports the live context is out of scope. "Reported" means a number that the model provider returned, so the system prompt is counted from the file and its tokens are estimated.
+- D-03: Block tokens are estimates from characters. When they are below the reported total, a visible `unattributed` block has the gap. When they are above it, all shrink in proportion. Blocks are never stretched to fill a gap.
+- D-04: The headline is the prompt size of the last request. Newer blocks are "waiting for the next request" and are outside the headline. It is lower than the number in pi's footer.
+- D-05: The page shows the branch of the last entry in the file, as pi does on load. No branch picker in version 1. The page says how many other branches there are and what they cost.
+- D-06: The window size comes from `P / contextPercent` when the provider derived the prompt size from a percentage, else from `windowSizes` in the manifest, else it is unknown. pcv never reads `models-store.json` or any other file outside `sessions/`.
+- D-07: The manifest list `lastCopyOnly` names the extension messages of which only the last copy reaches the model. Built in: `kiro-steering`, `brazil-workspace`, `kiro-agent-context`. No other code names an extension.
+- D-08: Generic rules only: pi has no sub-agents, and pcv knows no sub-agent extension. It uses what pi documents (`nestedCalls` of code mode, `usage` on tool results, `usage` entries). A session file in the folder of another session is its child session, with its own ledger, whichever extension wrote it.
+- D-09: Ten harness parts. "Steering" of KCV becomes "Context files" (`AGENTS.md` and `CLAUDE.md`, pi's own term). "Sub-agents" becomes "Extensions" (all that an extension injects, Kiro steering included). The owner left the choice of names to the agent.
+- D-10: Fresh git history. `THIRD_PARTY.md` lists each file from KCV at commit a79a45d, and each such file has the copyright notice.
+
+## Contract decisions
+
+- D-11: Block ids use the entry id and the item index, not a byte offset. pi can rewrite a whole file, and one line can hold several items.
+- D-12: A later system message always replaces the earlier section or tool. pi does this for Bedrock and Google. For some Anthropic and OpenAI models pi keeps the old text as well, and the file does not say so.
+- D-13: Provenance follows the numbers, not the provider name: a prompt size that equals `contextPercent` times a round window size is `derived`. The pi Kiro provider can also return real counts.
+- D-14: Each user entry opens a turn, also one that the user sends while the agent works. The file does not mark the difference.
+- D-15: A cost of 0 for a reply that used tokens is "not recorded", never $0.00. Session cost covers all branches, as pi counts it.
+- D-16: Liveness is a guess from the last message and the file age (10 minutes), because pi writes no lock.
+- D-17: An image counts as 1200 tokens, pi's own estimate. The default ratio is 2.6 characters per token, from KCV.
+
+## Build decisions
+
+- D-18: File access goes through a port that opens only `.jsonl` files whose real path is below `<pi-home>/sessions`. The same folder tree holds credentials.
+- D-19: The default port is 4681, so pcv and KCV can run together.
+- D-20: There is no `doctor` command, no browser test and no CI workflow yet. They come with the features that need them.
+
+## Contract clarifications
+
+- D-21: When an entry id repeats, the later line wins: its position, its `parentId` and its content. The cost of the replaced line still counts, outside the active path.
+- D-22: Only the last edit of a target applies. The blocks of an earlier edit stay in the list, with the requests that held them. An edit of a failed reply makes no blocks, because pi never sends that reply.
+- D-23: When the last request has no recorded prompt size, `usedTokens` is the estimate, `usageKnown` is false, and the percentage and `contextTokens` are `null`. A block that is `out` has 0 percent, also when the window size is not known.
+- D-24: An image in an assistant reply is a `media` block of 1200 tokens (D-17), not an `unknown` block counted by its JSON.
+- D-25: A cost sum is `null` when a cost is not recorded (D-15) and no other entry in the sum has tokens. A sum with no entries is 0.
+- D-26: An assistant reply without `usage` has a cost that is not recorded: `null`, and the session total is partial. Zero would hide the missing data.
+- D-27: Turn 0 is a row in the turn list when it holds an assistant entry, so the cost of requests before the first user message is in a turn.
+- D-28: An edit that pi ignores does nothing here too: text for a bash run, a summary or a system message, or a target that is not on the path.
