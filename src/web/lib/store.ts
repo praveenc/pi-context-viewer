@@ -5,7 +5,8 @@ import { useSyncExternalStore } from "react";
 import { EMPTY_BROWSE, type BrowseFilters } from "./sessions.js";
 import { setNumberStyle, type NumberStyle } from "./format.js";
 import { headerFigures } from "../../core/header.js";
-import type { Block, Delta, SessionHeader, SessionView, Snapshot } from "../../core/types.js";
+import { BUILTIN_MANIFEST } from "../../core/manifest/builtin.js";
+import type { Aspect, Block, BlockTypeDef, Delta, SessionHeader, SessionView, Snapshot } from "../../core/types.js";
 
 type StreamState = "idle" | "connecting" | "loading" | "live" | "stale" | "missing";
 
@@ -17,6 +18,18 @@ export interface SessionData extends Omit<SessionView, "session"> {
   updatedAt: number;
 }
 
+/** Which blocks the table shows. "in" holds the leaving blocks too: they are in the last request. */
+export type StateChoice = "in" | "leaving" | "waiting" | "out";
+
+interface BlockFilter {
+  state: StateChoice;
+  part?: Aspect;
+  turn?: number;
+}
+
+/** The view settings of one session. They start again when another session opens. */
+export const FRESH_VIEW: Pick<State, "at" | "filter" | "openId"> = { at: undefined, filter: { state: "in" }, openId: undefined };
+
 interface State {
   sessions: SessionHeader[];
   sessionsError?: string;
@@ -27,6 +40,12 @@ interface State {
   progress?: { loadedBytes: number; totalBytes: number };
   manifestError?: string;
   viewerVersion?: string;
+  /** Block types of the manifest, for their labels and icons. */
+  types: Map<string, BlockTypeDef>;
+  /** The request on show. Undefined: the last one, also when new ones arrive. */
+  at?: number;
+  filter: BlockFilter;
+  openId?: string;
   pickerOpen: boolean;
   /** Filters of the session list. Kept in memory only. */
   browse: BrowseFilters;
@@ -58,6 +77,8 @@ let state: State = {
   sessions: [],
   stream: "idle",
   lastEventAt: 0,
+  types: new Map(BUILTIN_MANIFEST.types.map((t) => [t.id, t])),
+  filter: FRESH_VIEW.filter,
   pickerOpen: false,
   browse: EMPTY_BROWSE,
   numberStyle: initialNumberStyle(),
@@ -94,6 +115,16 @@ export function chooseTheme(t: Theme): void {
   showTheme(t);
   writePref(THEME_KEY, t);
   setState({ theme: t });
+}
+
+export function setFilter(p: Partial<BlockFilter>): void {
+  setState((s) => ({ filter: { ...s.filter, ...p } }));
+}
+
+/** Show the page as of a request. The last request is "now". */
+export function showRequest(request: number): void {
+  const last = state.data?.usage.length ?? 0;
+  setState({ at: request >= last ? undefined : Math.max(1, request) });
 }
 
 const listeners = new Set<() => void>();

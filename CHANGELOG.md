@@ -7,7 +7,11 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 ### Added
 
 - The `pcv` command starts a local, read-only web app on `127.0.0.1`, port 4681. Options: `--port`, `--pi-home`, `--session` and `--open`.
-- A session browser that lists your pi sessions with title, model, folder, state, context and cost. The page opens a session, but it has no detailed views yet.
+- A session browser that lists your pi sessions with title, model, folder, state, context and cost. Child sessions are under their parent.
+- A session page: the context used, what waits for the next request, the tokens that the file does not explain, the cost, and other branches.
+- A chart of the context over the requests, with marks for compactions, edits, model changes and failed calls.
+- A list of turns with their requests, tool results, nested calls and cost.
+- A table of every block in the context, and a panel that shows the content of one block. Secrets are masked until you reveal them.
 - A live data stream that keeps the page current while a session file grows.
 - Redaction of secrets in the text that the page shows.
 - A manifest for extension data, such as window sizes and messages where only the last copy counts.

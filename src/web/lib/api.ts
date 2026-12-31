@@ -1,7 +1,7 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
 // HTTP and stream access. Same origin only; content is inserted as text by React, never as HTML.
-import type { SessionHeader } from "../../core/types.js";
-import { clearQueue, enqueue, getState, setState, type StreamEvent } from "./store.js";
+import type { Manifest, SessionHeader } from "../../core/types.js";
+import { FRESH_VIEW, clearQueue, enqueue, getState, setState, type StreamEvent } from "./store.js";
 
 const STALE_MS = 2000;
 
@@ -23,8 +23,8 @@ export async function loadSessions(): Promise<void> {
 
 export async function loadManifest(): Promise<void> {
   try {
-    const r = await json<{ userError?: string; viewerVersion?: string }>("/api/manifest");
-    setState({ manifestError: r.userError, viewerVersion: r.viewerVersion });
+    const r = await json<{ manifest?: Manifest; userError?: string; viewerVersion?: string }>("/api/manifest");
+    setState({ manifestError: r.userError, viewerVersion: r.viewerVersion, ...(r.manifest ? { types: new Map(r.manifest.types.map((t) => [t.id, t])) } : {}) });
   } catch (e) {
     setState({ manifestError: (e as Error).message });
   }
@@ -51,7 +51,7 @@ function listen(es: EventSource, kind: StreamEvent["kind"]): void {
 /** Follow one session. EventSource reconnects by itself and resumes with Last-Event-ID. */
 export function follow(id: string): void {
   unfollow();
-  setState({ currentId: id, data: undefined, stream: "connecting", lastEventAt: performance.now(), progress: undefined });
+  setState({ ...FRESH_VIEW, currentId: id, data: undefined, stream: "connecting", lastEventAt: performance.now(), progress: undefined });
   const es = new EventSource(`/api/sessions/${encodeURIComponent(id)}/stream`);
   source = es;
   for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);
@@ -70,7 +70,7 @@ export function follow(id: string): void {
 /** Close the open session and show the session list (the home page). */
 export function goHome(): void {
   unfollow();
-  setState({ currentId: undefined, data: undefined, stream: "idle", progress: undefined, pickerOpen: false });
+  setState({ ...FRESH_VIEW, currentId: undefined, data: undefined, stream: "idle", progress: undefined, pickerOpen: false });
   if (location.hash && location.hash !== "#/") location.hash = "/";
 }
 

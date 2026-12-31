@@ -4,10 +4,11 @@
 import { useEffect, useMemo, useRef, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import type { SessionHeader } from "../../core/types.js";
 import { follow, loadSessions } from "../lib/api.js";
-import { fmtAgo, fmtCost, fmtPct, fmtTokens, fmtWhen } from "../lib/format.js";
+import { fmtAgo, fmtPct, fmtTokens, fmtWhen } from "../lib/format.js";
 import { EMPTY_BROWSE, browse, isFiltered, shortPath, startedAt, type BrowseFilters, type Since, type SortKey, type StateFilter } from "../lib/sessions.js";
 import { showSession } from "../lib/nav.js";
 import { setState, useStore } from "../lib/store.js";
+import { CostText } from "./common.js";
 import { Icon } from "./Icon.js";
 import "./sessions.css";
 
@@ -44,7 +45,7 @@ function setFilters(p: Partial<BrowseFilters>): void {
   setState((s) => ({ browse: { ...s.browse, ...p } }));
 }
 
-function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (id: string) => void }): JSX.Element {
+function Row({ s, depth, current, pick }: { s: SessionHeader; depth: number; current?: string; pick: (id: string) => void }): JSX.Element {
   const stop = (e: MouseEvent) => e.stopPropagation();
   return (
     <tr className={s.id === current ? "sel" : undefined} data-session={s.id} onClick={() => pick(s.id)}>
@@ -60,21 +61,22 @@ function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (
       <td className="when" title={new Date(s.lastActivity).toLocaleString()}>
         {fmtAgo(s.lastActivity)}
       </td>
-      <td className="title-cell">
+      <td className="title-cell" data-depth={depth} style={depth ? { paddingLeft: `${10 + Math.min(depth, 6) * 20}px` } : undefined}>
+        {s.childOf !== undefined && <span className="sub">{depth ? "↳ child session" : "child session, its parent is not in this list"}</span>}
         <button type="button" className="session-link" onClick={(e) => (stop(e), pick(s.id))} title={s.title || s.id}>
           {s.title || "Untitled session"}
         </button>
         <code className="sub">{s.id}</code>
       </td>
       <td className="nowrap">
-        {s.model || "—"}
+        {s.model || <span className="hint">not recorded</span>}
         {(s.provider || s.thinkingLevel) && <span className="sub">{[s.provider, s.thinkingLevel && `thinking ${s.thinkingLevel}`].filter(Boolean).join(" · ")}</span>}
       </td>
       <td className="folder" title={s.workspace}>
-        {s.workspace ? shortPath(s.workspace) : "—"}
+        {s.workspace ? shortPath(s.workspace) : "not recorded"}
       </td>
-      <td className="r nowrap">{s.contextPct !== null ? fmtPct(s.contextPct) : s.contextTokens !== null ? `${fmtTokens(s.contextTokens)} tokens` : <span className="hint">—</span>}</td>
-      <td className="r nowrap">{typeof s.cost?.total === "number" ? fmtCost(s.cost.total) : <span className="hint">not recorded</span>}</td>
+      <td className="r nowrap">{s.contextPct !== null ? fmtPct(s.contextPct) : s.contextTokens !== null ? `${fmtTokens(s.contextTokens)} tokens` : <span className="hint">not recorded</span>}</td>
+      <td className="r nowrap"><CostText usd={s.cost?.total} partial={s.cost?.partial} /></td>
     </tr>
   );
 }
@@ -201,7 +203,7 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
             </thead>
             <tbody>
               {b.rows.map((s) => (
-                <Row key={s.id} s={s} current={current} pick={pick} />
+                <Row key={s.id} s={s} depth={b.depth.get(s.id) ?? 0} current={current} pick={pick} />
               ))}
             </tbody>
           </table>
