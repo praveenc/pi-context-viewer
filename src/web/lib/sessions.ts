@@ -71,11 +71,38 @@ function compare(a: SessionHeader, b: SessionHeader, f: BrowseFilters): number {
 
 interface Browse {
   rows: SessionHeader[];
+  /** How deep a row is below its parent. A row that is not here is at the top. */
+  depth: Map<string, number>;
   /** Sessions after the empty-session rule, before any other filter. */
   total: number;
   hiddenEmpty: number;
   folders: [string, number][];
   states: Record<StateFilter, number>;
+}
+
+/** Put each child below its parent. A child whose parent is not in the list stays at the top. */
+function nest(sorted: SessionHeader[]): Pick<Browse, "rows" | "depth"> {
+  const ids = new Set(sorted.map((s) => s.id));
+  const children = new Map<string, SessionHeader[]>();
+  const top: SessionHeader[] = [];
+  for (const s of sorted) {
+    if (s.childOf === undefined || s.childOf === s.id || !ids.has(s.childOf)) top.push(s);
+    else children.set(s.childOf, [...(children.get(s.childOf) ?? []), s]);
+  }
+  const rows: SessionHeader[] = [];
+  const depth = new Map<string, number>();
+  const seen = new Set<string>();
+  const add = (s: SessionHeader, d: number): void => {
+    if (seen.has(s.id)) return;
+    seen.add(s.id);
+    rows.push(s);
+    if (d > 0) depth.set(s.id, d);
+    for (const c of children.get(s.id) ?? []) add(c, d + 1);
+  };
+  for (const s of top) add(s, 0);
+  // Sessions that name each other as parent have no top. They must not disappear.
+  for (const s of sorted) add(s, 0);
+  return { rows, depth };
 }
 
 /** Filter and sort the list. Each facet counts the sessions that match every other filter. */
@@ -92,7 +119,7 @@ export function browse(all: SessionHeader[], f: BrowseFilters, now = Date.now())
     states[s.live] += 1;
   }
   return {
-    rows: all.filter((s) => matches(s, f, now)).sort((a, b) => compare(a, b, f)),
+    ...nest(all.filter((s) => matches(s, f, now)).sort((a, b) => compare(a, b, f))),
     total: all.filter((s) => f.showEmpty || !isEmpty(s)).length,
     hiddenEmpty: f.showEmpty ? 0 : all.filter(isEmpty).length,
     folders: count("folder", (s) => s.workspace),

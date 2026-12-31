@@ -1,11 +1,11 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
 // The header: which session this is, whether it is live, and the controls of the whole page.
-import { useEffect, useReducer, type JSX } from "react";
+import { useEffect, useReducer, useRef, type JSX } from "react";
 import { goHome } from "../lib/api.js";
-import { fmtAgo, fmtCost, fmtPct, fmtTokens, fmtWhen, plural, type NumberStyle } from "../lib/format.js";
+import { fmtAgo, fmtPct, fmtTokens, fmtWhen, plural, type NumberStyle } from "../lib/format.js";
 import { startedAt } from "../lib/sessions.js";
 import { chooseNumberStyle, chooseTheme, setState, useStore, type SessionData, type Theme } from "../lib/store.js";
-import { Seg } from "./common.js";
+import { CostText, Seg } from "./common.js";
 import { ModelIcon } from "./ModelIcon.js";
 
 const STREAM_LABEL: Record<string, string> = {
@@ -28,7 +28,7 @@ function StreamStatus(): JSX.Element {
     return () => window.clearInterval(t);
   }, []);
   const state = stream === "live" && live !== "live" ? "idle" : stream;
-  let label = state === "idle" ? "Idle" : (STREAM_LABEL[stream] ?? stream);
+  let label = state === "idle" ? (live === "recent" ? "Recent" : "Idle") : (STREAM_LABEL[stream] ?? stream);
   if (stream === "loading" && progress && progress.totalBytes > 0) label = `Loading ${Math.round((progress.loadedBytes / progress.totalBytes) * 100)}%`;
   return (
     <span className="live" data-state={state} data-tip={state === "live" ? "The page follows the session while pi writes it" : state === "idle" ? "The session is not writing" : undefined}>
@@ -52,7 +52,9 @@ function Meta({ data }: { data: SessionData }): JSX.Element {
       <span data-tip={new Date(startedAt(h)).toLocaleString()}>Started {fmtWhen(startedAt(h))}</span>
       <span>{plural(data.turns.length, "turn")}, {plural(data.usage.length, "request")}</span>
       {h.contextTokens !== null && <span data-testid="top-context" data-tip="Tokens in the context window">{fmtTokens(h.contextTokens)} tokens{h.contextPct !== null && ` (${fmtPct(h.contextPct)})`}</span>}
-      <span data-testid="top-cost" data-tip="Cost of the session in US dollars">{typeof h.cost?.total === "number" ? fmtCost(h.cost.total) : "cost unknown"}</span>
+      <span data-testid="top-cost" data-tip="Cost of the session in US dollars, all branches">cost <CostText usd={h.cost?.total} partial={h.cost?.partial} /></span>
+      {h.childOf && <span><a href={`#/s/${h.childOf}`} data-tip={h.childOf}>Child session: open its parent</a></span>}
+      {h.parentSession && <span data-tip={h.parentSession}>Forked from another session</span>}
       <span data-tip="Session id"><code>{h.id}</code></span>
     </div>
   );
@@ -74,9 +76,18 @@ export function TopBar(): JSX.Element {
   const manifestError = useStore((s) => s.manifestError);
   const theme = useStore((s) => s.theme);
   const numbers = useStore((s) => s.numberStyle);
+  const bar = useRef<HTMLElement>(null);
+  // The inspector starts below the header, and the header can wrap.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--hh", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const brand = <><span className="logo" aria-hidden="true">pcv</span>Pi context viewer</>;
   return (
-    <header className="top">
+    <header className="top" ref={bar}>
       <div className="wrap">
         <div className="ttl">
           <div className="r1">
