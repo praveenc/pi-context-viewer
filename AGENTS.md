@@ -38,3 +38,10 @@ pcv is a local, read-only web app that shows what fills the context window of a 
 - Never commit to `main`. Work on a branch named `feat/<name>`, `fix/<name>` or `refactor/<name>`. Changes reach `main` only through a pull request.
 - Ask before you commit. Do not push unless the owner says so.
 - Conventional Commits, imperative, subject up to 50 characters. No AI signature and no co-author line.
+
+## Changelog and releases
+
+- A change that a user can see adds a line under `[Unreleased]` in `CHANGELOG.md`, in the same pull request. Tests, refactors and internal docs need no line.
+- Use the groups Added, Changed, Deprecated, Removed, Fixed and Security. Write what changes for the user, not how the code changed.
+- To release, open a pull request that gives `[Unreleased]` a version and a date, adds a new empty `[Unreleased]`, and sets the same version in `package.json` and `package-lock.json`. After the merge, tag that commit on `main` as `vX.Y.Z`.
+- Ask before you tag or publish a release.
