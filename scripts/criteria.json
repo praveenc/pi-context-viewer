@@ -1,0 +1,12 @@
+[
+  { "id": "AC-01", "text": "Type check, lint and the dependency boundaries pass" },
+  { "id": "AC-02", "text": "The tailer yields the same lines for every chunking of the same bytes" },
+  { "id": "AC-03", "text": "A truncated or replaced file resets the tailer without a duplicate or a crash" },
+  { "id": "AC-04", "text": "Secrets are masked by default, and reveal returns the original" },
+  { "id": "AC-05", "text": "The server refuses a foreign Host, a cross-site request and traversal, and binds only 127.0.0.1" },
+  { "id": "AC-06", "text": "A run changes no byte or mtime in the store and writes no file with session content" },
+  { "id": "AC-07", "text": "A user manifest adds a type, and a bad one is rejected with a reason" },
+  { "id": "AC-08", "text": "A stub estimator changes token values with no UI change" },
+  { "id": "AC-09", "text": "A snapshot plus deltas equals a fresh snapshot, with heartbeat and resume" },
+  { "id": "AC-10", "text": "File access is confined to .jsonl files under the sessions folder" }
+]

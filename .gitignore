@@ -1,0 +1,12 @@
+# Local reference material. Holds internal names and measurements. Never commit.
+context/
+
+node_modules/
+dist/
+coverage/
+tmp/
+*.log
+.DS_Store
+
+# Written by scripts/verify.mjs. It holds local paths and measurements. Never commit.
+evidence/
