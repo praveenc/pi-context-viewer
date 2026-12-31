@@ -17,8 +17,7 @@
       "Edit(~/.pi/**)",
       "Edit(~/.kiro/**)",
       "Edit(//**/kirocli-context-viewer/**)",
-      "Bash(git push*)",
-      "Bash(docker exec * git * push*)"
+      "Bash(git push*)"
     ]
   }
 }
