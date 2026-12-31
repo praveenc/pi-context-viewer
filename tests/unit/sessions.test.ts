@@ -31,6 +31,12 @@ const ALL = [
 const ids = (f = {}) => browse(ALL, { ...EMPTY_BROWSE, ...f }, NOW).rows.map((s) => s.id);
 
 describe("session list", () => {
+  it("hides a session whose cost is a sum over no entries, and shows one whose cost is not recorded", () => {
+    const none = { contextTokens: null, contextPct: null };
+    const all = [h("x", { ...none, cost: usd(0) }), h("y", { ...none, cost: { activePath: null, otherBranches: 0, extra: 0, total: null, partial: true } })];
+    expect(browse(all, EMPTY_BROWSE, NOW).rows.map((s) => s.id)).toEqual(["y"]);
+  });
+
   it("lists the session launched last first, and hides sessions with no model request", () => {
     // A session with no createdAt sorts by its last activity.
     expect(ids()).toEqual(["c", "b", "a", "e"]);

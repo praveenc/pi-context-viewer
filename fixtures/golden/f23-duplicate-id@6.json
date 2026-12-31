@@ -1,0 +1,102 @@
+{
+  "fixture": "f23-duplicate-id",
+  "session": {
+    "title": "Second parent the demo task lists small steps and e.",
+    "model": "",
+    "provider": "",
+    "thinkingLevel": "off",
+    "contextTokens": null,
+    "contextPct": null
+  },
+  "branches": {
+    "other": 1
+  },
+  "window": {
+    "usedTokens": 0,
+    "usageKnown": false,
+    "usedProvenance": "estimated",
+    "sizeTokens": null,
+    "sizeProvenance": null,
+    "usagePercentage": null,
+    "waitingTokens": 220,
+    "epoch": 0
+  },
+  "blocks": [
+    {
+      "id": "a0000002:s:preamble",
+      "type": "system.section",
+      "group": "always-on",
+      "aspect": "System prompt",
+      "chars": 260,
+      "tokens": 100,
+      "pctOfWindow": null,
+      "pctOfUsed": null,
+      "state": "waiting",
+      "spans": [],
+      "meta": {
+        "section": "preamble"
+      }
+    },
+    {
+      "id": "a0000002:t:read",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 260,
+      "tokens": 100,
+      "pctOfWindow": null,
+      "pctOfUsed": null,
+      "state": "waiting",
+      "spans": [],
+      "meta": {}
+    },
+    {
+      "id": "a0000006:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 52,
+      "tokens": 20,
+      "pctOfWindow": null,
+      "pctOfUsed": null,
+      "state": "waiting",
+      "spans": [],
+      "turnIndex": 1,
+      "meta": {}
+    }
+  ],
+  "requests": [],
+  "turns": [
+    {
+      "index": 1,
+      "requests": 0,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "ended": false,
+      "cost": 0,
+      "contextPct": null,
+      "tools": {
+        "total": 0,
+        "ok": 0,
+        "failed": 0,
+        "missing": 0,
+        "pending": 0
+      }
+    }
+  ],
+  "cost": {
+    "activePath": 0,
+    "otherBranches": 0.01,
+    "extra": 0,
+    "total": 0.01,
+    "partial": false
+  },
+  "diagnostics": {
+    "malformedLines": 0,
+    "extraHeaders": 0,
+    "duplicateIds": 0,
+    "missingParents": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  }
+}
