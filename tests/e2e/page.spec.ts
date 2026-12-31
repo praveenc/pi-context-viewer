@@ -56,6 +56,14 @@ test("AC-20 an unrecorded cost reads not recorded", async ({ page, pcv }) => {
   expect((await turns.innerText()).match(/\$0(\.0+)?(?![\d.])/g) ?? []).toHaveLength(g.turns.filter((t) => t.cost === 0).length);
 });
 
+test("AC-20 a cost that the provider reported has no \"~\"", async ({ page, pcv }) => {
+  await pcv.open(page, "f18-cost");
+  const turns = region(page, "Turns");
+  // The last reply of f18-cost has a cost from the provider. The session total has estimates too.
+  await expect(turns.getByText("$0.320", { exact: true })).toHaveAttribute("data-tip", "Reported by the provider");
+  await expect(region(page, "Context window")).toContainText("~$");
+});
+
 test("AC-20 a block opens and closes with the keyboard", async ({ page, pcv }) => {
   await pcv.open(page, "f01-plain");
   const row = region(page, "Blocks").getByRole("button", { name: GAP });

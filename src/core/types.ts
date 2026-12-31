@@ -95,6 +95,9 @@ export interface Block {
 /** Tokens per group. */
 type GroupTokens = Record<GroupId, number>;
 
+/** Whether the provider reported a cost, or pi worked it out from list prices. */
+export type CostProvenance = "reported" | "estimated";
+
 /** US dollars. */
 export interface Cost {
   input: number;
@@ -102,6 +105,8 @@ export interface Cost {
   cacheRead: number;
   cacheWrite: number;
   total: number;
+  /** It is about the total, not about its parts. */
+  provenance: CostProvenance;
 }
 
 /** US dollars over every branch of the file. A part is null when a cost is not recorded and no other entry in it has tokens. */
@@ -111,6 +116,8 @@ interface SessionCost {
   /** Usage outside assistant replies: tool results, summaries and usage entries. */
   extra: number | null;
   total: number | null;
+  /** Null for a sum that is null. */
+  provenance: Record<"activePath" | "otherBranches" | "extra" | "total", CostProvenance | null>;
   /** Some usage has no recorded cost, so the total is too low. */
   partial: boolean;
 }

@@ -52,7 +52,7 @@ function Meta({ data }: { data: SessionData }): JSX.Element {
       <span data-tip={new Date(startedAt(h)).toLocaleString()}>Started {fmtWhen(startedAt(h))}</span>
       <span>{plural(data.turns.length, "turn")}, {plural(data.usage.length, "request")}</span>
       {h.contextTokens !== null && <span data-testid="top-context" data-tip="Tokens in the context window">{fmtTokens(h.contextTokens)} tokens{h.contextPct !== null && ` (${fmtPct(h.contextPct)})`}</span>}
-      <span data-testid="top-cost" data-tip="Cost of the session in US dollars, all branches">cost <CostText usd={h.cost?.total} partial={h.cost?.partial} /></span>
+      <span data-testid="top-cost" data-tip="Cost of the session in US dollars, all branches">cost <CostText usd={h.cost?.total} provenance={h.cost?.provenance.total} partial={h.cost?.partial} /></span>
       {h.childOf && <span><a href={`#/s/${h.childOf}`} data-tip={h.childOf}>Child session: open its parent</a></span>}
       {h.parentSession && <span data-tip={h.parentSession}>Forked from another session</span>}
       <span data-tip="Session id"><code>{h.id}</code></span>

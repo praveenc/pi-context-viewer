@@ -4,7 +4,8 @@ import type { SessionHeader } from "../../src/core/types.js";
 import { EMPTY_BROWSE, browse, shortPath } from "../../src/web/lib/sessions.js";
 
 const NOW = Date.parse("2026-11-10T12:00:00.000Z");
-const usd = (total: number) => ({ activePath: total, otherBranches: 0, extra: 0, total, partial: false });
+const provenance = { activePath: "estimated", otherBranches: "reported", extra: "reported", total: "estimated" } as const;
+const usd = (total: number) => ({ activePath: total, otherBranches: 0, extra: 0, total, provenance, partial: false });
 const h = (id: string, p: Partial<SessionHeader>): SessionHeader => ({
   id,
   title: `Title ${id}`,
@@ -33,7 +34,7 @@ const ids = (f = {}) => browse(ALL, { ...EMPTY_BROWSE, ...f }, NOW).rows.map((s)
 describe("session list", () => {
   it("hides a session whose cost is a sum over no entries, and shows one whose cost is not recorded", () => {
     const none = { contextTokens: null, contextPct: null };
-    const all = [h("x", { ...none, cost: usd(0) }), h("y", { ...none, cost: { activePath: null, otherBranches: 0, extra: 0, total: null, partial: true } })];
+    const all = [h("x", { ...none, cost: usd(0) }), h("y", { ...none, cost: { activePath: null, otherBranches: 0, extra: 0, total: null, provenance: { ...provenance, activePath: null, total: null }, partial: true } })];
     expect(browse(all, EMPTY_BROWSE, NOW).rows.map((s) => s.id)).toEqual(["y"]);
   });
 

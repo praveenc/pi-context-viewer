@@ -98,7 +98,7 @@ describe("the views", () => {
 
   it("AC-20 cost and branches: partial, not recorded, and a recorded 0", () => {
     const v = view([user("a"), reply("b")]);
-    v.cost = { activePath: 0.2, otherBranches: null, extra: 0, total: 0.2, partial: true };
+    v.cost = { activePath: 0.2, otherBranches: null, extra: 0, total: 0.2, provenance: { activePath: "estimated", otherBranches: null, extra: "reported", total: "estimated" }, partial: true };
     v.branches = { other: 2 };
     show(v);
     expect(text("Context window")).toMatch(/Session cost~\$0\.200partial/);
@@ -107,6 +107,21 @@ describe("the views", () => {
     act(() => goHome());
     show(fixture("f26-cost-unknown"));
     expect(text("Turns")).toContain("not recorded");
+  });
+
+  it("AC-20 only an estimated cost starts with \"~\"", () => {
+    for (const fromProvider of [true, false]) {
+      const cost = { total: 0.2, ...(fromProvider ? { totalFromProvider: true } : {}) };
+      show(view([user("a"), reply("b", { usage: usage(1000, { cost }) })]));
+      const mark = fromProvider ? "" : "~";
+      expect(text("Context window")).toContain(`Session cost${mark}$0.200`);
+      for (const name of ["Context window", "Requests", "Turns"]) expect(text(name).includes("~$"), name).toBe(!fromProvider);
+      expect(screen.getByTestId("top-cost").textContent).toBe(`cost ${mark}$0.200`);
+      const tip = within(screen.getByTestId("top-cost")).getByText(`${mark}$0.200`).getAttribute("data-tip");
+      expect(tip).toContain(fromProvider ? "Reported by the provider" : "Estimated");
+      cleanup();
+      act(() => goHome());
+    }
   });
 
   it("AC-20 a session with no request says so, and its blocks wait", () => {

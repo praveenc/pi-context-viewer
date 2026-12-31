@@ -61,8 +61,9 @@ function golden(v: SessionView): Golden {
     requests: v.usage.map((u) => ({
       ...pick(u, ["request", "entryId", "turnIndex", "provider", "model", "thinkingLevel", "epoch", "promptTokens", "promptProvenance", "outputTokens", "cacheRead", "cacheWrite", "sizeTokens", "used", "byType"]),
       cost: u.cost?.total ?? null,
+      costProvenance: u.cost?.provenance ?? null,
     })),
-    turns: v.turns.map((t) => ({ ...pick(t, ["index", "requests", "failedAttempts", "nestedCalls", "model", "stopReason", "ended", "contextPct", "tools"]), cost: t.cost?.total ?? null })),
+    turns: v.turns.map((t) => ({ ...pick(t, ["index", "requests", "failedAttempts", "nestedCalls", "model", "stopReason", "ended", "contextPct", "tools"]), cost: t.cost?.total ?? null, costProvenance: t.cost?.provenance ?? null })),
     cost: v.cost && { ...v.cost },
     diagnostics,
   };

@@ -502,6 +502,7 @@
       "sizeTokens": 200000,
       "used": 400,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -526,6 +527,7 @@
       "sizeTokens": 200000,
       "used": 500,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -551,6 +553,7 @@
       "sizeTokens": 200000,
       "used": 800,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -578,6 +581,7 @@
       "sizeTokens": 200000,
       "used": 2000,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -607,6 +611,7 @@
       "sizeTokens": 200000,
       "used": 2100,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -631,6 +636,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 0.2,
       "tools": {
         "total": 0,
@@ -649,6 +655,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.02,
+      "costProvenance": "estimated",
       "contextPct": 0.4,
       "tools": {
         "total": 4,
@@ -667,6 +674,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 1,
       "tools": {
         "total": 0,
@@ -685,6 +693,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 1.05,
       "tools": {
         "total": 0,
@@ -700,7 +709,13 @@
     "otherBranches": 0,
     "extra": 0,
     "total": 0.05,
-    "partial": false
+    "partial": false,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
   },
   "diagnostics": {
     "malformedLines": 0,

@@ -16,6 +16,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - A live data stream that keeps the page current while a session file grows.
 - Redaction of secrets in the text that the page shows.
 - A manifest for extension data, such as window sizes and messages where only the last copy counts.
+- A cost that the provider reported shows without "~". Only a cost that pi estimates from list prices has it.
 
 ### Security
 

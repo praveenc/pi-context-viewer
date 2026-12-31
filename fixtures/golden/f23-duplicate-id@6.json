@@ -74,6 +74,7 @@
       "nestedCalls": 0,
       "ended": false,
       "cost": 0,
+      "costProvenance": "reported",
       "contextPct": null,
       "tools": {
         "total": 0,
@@ -89,7 +90,13 @@
     "otherBranches": 0.01,
     "extra": 0,
     "total": 0.01,
-    "partial": false
+    "partial": false,
+    "provenance": {
+      "activePath": "reported",
+      "otherBranches": "estimated",
+      "extra": "reported",
+      "total": "estimated"
+    }
   },
   "diagnostics": {
     "malformedLines": 0,
