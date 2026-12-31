@@ -21,9 +21,9 @@ export const EMPTY_BROWSE: BrowseFilters = { q: "", folder: "", state: "all", si
 
 const SINCE_MS: Record<Since, number> = { any: Infinity, "1h": 3_600_000, "24h": 86_400_000, "7d": 7 * 86_400_000, "30d": 30 * 86_400_000 };
 
-/** A session with no model request recorded: no context figure and no cost. */
+/** A session with no model request recorded: no context figure, and no cost or a sum over no entries (0). */
 function isEmpty(s: SessionHeader): boolean {
-  return s.contextTokens === null && s.contextPct === null && s.cost === null;
+  return s.contextTokens === null && s.contextPct === null && (s.cost === null || (s.cost.total === 0 && !s.cost.partial));
 }
 
 /** When the session was launched: its createdAt, or its last activity when the file has none. */

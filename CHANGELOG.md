@@ -7,7 +7,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 ### Added
 
 - The `pcv` command starts a local, read-only web app on `127.0.0.1`, port 4681. Options: `--port`, `--pi-home`, `--session` and `--open`.
-- A page shell with a session browser. It lists no sessions yet, because the pi adapter is not written.
+- A session browser that lists your pi sessions with title, model, folder, state, context and cost. The page opens a session, but it has no detailed views yet.
 - A live data stream that keeps the page current while a session file grows.
 - Redaction of secrets in the text that the page shows.
 - A manifest for extension data, such as window sizes and messages where only the last copy counts.

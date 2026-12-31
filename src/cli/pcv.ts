@@ -3,7 +3,7 @@
 // pcv: the command line. `pcv [serve]` starts the viewer.
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { stubAdapter } from "../core/adapter/stub.js";
+import { piAdapter } from "../core/adapter/pi.js";
 import { SESSION_ID_RE } from "../core/store/ids.js";
 import { viewerVersion } from "../core/version.js";
 
@@ -99,7 +99,7 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const { serve } = await import("../server/serve.js");
-  return serve(args, stubAdapter);
+  return serve(args, piAdapter);
 }
 
 const isMain = process.argv[1] && /pcv(\.[jt]s)?$/.test(process.argv[1]);
