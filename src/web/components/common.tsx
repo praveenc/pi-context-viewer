@@ -1,7 +1,7 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
 // Shared building blocks: the part mark, event and status marks, and numbers with their provenance.
 import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
-import type { Aspect, Block, Provenance } from "../../core/types.js";
+import type { Aspect, Block, Provenance, CostProvenance } from "../../core/types.js";
 import { fmtCost, fmtTokens, PROVENANCE } from "../lib/format.js";
 import { GAP_LABEL, GAP_TYPE, type EventKind } from "../lib/moment.js";
 import { partColor } from "../lib/parts.js";
@@ -62,12 +62,17 @@ export function Tok({ v, p }: { v: number; p: Provenance }): JSX.Element {
   return <span className="tok" data-provenance={p} data-tip={PROVENANCE[p].help}>{p === "estimated" && v !== 0 && "~"}{fmtTokens(v)}</span>;
 }
 
-/** A cost in US dollars. pi works it out from list prices, so it is an estimate. */
-export function CostText({ usd, partial = false }: { usd: number | null | undefined; partial?: boolean }): JSX.Element {
+const COST_HELP: Record<CostProvenance, string> = {
+  reported: "Reported by the provider",
+  estimated: "Estimated: pi works out the cost from list prices",
+};
+
+/** A cost in US dollars. An estimate starts with "~". */
+export function CostText({ usd, provenance, partial = false }: { usd: number | null | undefined; provenance: CostProvenance | null | undefined; partial?: boolean }): JSX.Element {
   if (typeof usd !== "number") return <span className="hint">not recorded</span>;
   return (
-    <span className="tok" data-tip={usd ? "Estimated: pi works out the cost from list prices" : undefined}>
-      {usd !== 0 && "~"}{fmtCost(usd)}
+    <span className="tok" data-tip={usd && provenance ? COST_HELP[provenance] : undefined}>
+      {usd !== 0 && provenance === "estimated" && "~"}{fmtCost(usd)}
       {partial && <span className="tag" data-tip="Some usage has no recorded cost, so this total is too low">partial</span>}
     </span>
   );

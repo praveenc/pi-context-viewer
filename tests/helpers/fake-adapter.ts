@@ -76,7 +76,7 @@ class FakeReader implements SessionReader {
     } else if (e.k === "reply") {
       e.items.forEach((x, i) => this.block({ event: "assistant", kind: x.kind }, x.text, l, i));
       this.sum();
-      const cost: Cost | null = e.usd === undefined ? null : { input: e.usd, output: 0, cacheRead: 0, cacheWrite: 0, total: e.usd };
+      const cost: Cost | null = e.usd === undefined ? null : { input: e.usd, output: 0, cacheRead: 0, cacheWrite: 0, total: e.usd, provenance: "estimated" };
       const request = (v.usage.at(-1)?.request ?? 0) + 1;
       v.usage.push({ request, entryId: `e${l.offset}`, turnIndex: turn?.index ?? 0, provider: "demo-provider", model: v.session.model, thinkingLevel: "high", epoch: v.window.epoch, used: v.window.usedTokens, promptTokens: v.window.usedTokens, promptProvenance: "estimated", outputTokens: 0, cacheRead: 0, cacheWrite: 0, sizeTokens: 1000, sizeProvenance: "derived", cost, groups: { ...v.window.groups }, byType: {} });
       if (turn) turn.requests += 1;
@@ -127,7 +127,7 @@ class FakeReader implements SessionReader {
     w.usageKnown = usage.length > 0;
     w.usagePercentage = usage.length ? w.usedTokens / 10 : null;
     const total = usage.reduce((n, u) => n + (u.cost?.total ?? 0), 0);
-    this.v.cost = usage.some((u) => u.cost) ? { activePath: total, otherBranches: 0, extra: 0, total, partial: false } : null;
+    this.v.cost = usage.some((u) => u.cost) ? { activePath: total, otherBranches: 0, extra: 0, total, provenance: { activePath: "estimated", otherBranches: "reported", extra: "reported", total: "estimated" }, partial: false } : null;
   }
 }
 

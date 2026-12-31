@@ -114,9 +114,34 @@ describe("tools, turns and cost", () => {
 
   it("AC-16 a cost that is not recorded is null, and a sum without entries is 0", () => {
     const free = usage(100, { cost: { total: 0 } });
-    expect(view([user("a"), reply("b", { usage: free })]).cost).toEqual({ activePath: null, otherBranches: 0, extra: 0, total: null, partial: true });
+    expect(view([user("a"), reply("b", { usage: free })]).cost).toEqual({ activePath: null, otherBranches: 0, extra: 0, total: null, provenance: { activePath: null, otherBranches: "reported", extra: "reported", total: null }, partial: true });
     expect(view([user("a"), reply("b", { usage: free }), reply("c")]).cost).toMatchObject({ activePath: 0.2, total: 0.2, partial: true });
-    expect(view([user("a")]).cost).toEqual({ activePath: 0, otherBranches: 0, extra: 0, total: 0, partial: false });
+    expect(view([user("a")]).cost).toEqual({ activePath: 0, otherBranches: 0, extra: 0, total: 0, provenance: { activePath: "reported", otherBranches: "reported", extra: "reported", total: "reported" }, partial: false });
+  });
+
+  const priced = (total: number, fromProvider = false) => reply("r", { usage: usage(100, { cost: { total, ...(fromProvider ? { totalFromProvider: true } : {}) } }) });
+  const provenances = (...replies: object[]) => {
+    const v = view([user("a"), ...replies]);
+    return [v.usage.map((u) => u.cost?.provenance ?? null), v.turns[0]!.cost?.provenance ?? null, v.cost!.provenance.total];
+  };
+
+  it("AC-16 a cost from the provider is reported, and one from list prices is estimated", () => {
+    expect(provenances(priced(0.1, true))).toEqual([["reported"], "reported", "reported"]);
+    expect(provenances(priced(0.1))).toEqual([["estimated"], "estimated", "estimated"]);
+  });
+
+  it("AC-16 a sum with one estimated cost above 0 is estimated", () => {
+    expect(provenances(priced(0.1, true), priced(0.2))).toEqual([["reported", "estimated"], "estimated", "estimated"]);
+  });
+
+  it("AC-16 a sum of 0 is reported, and the entry of 0 keeps its own provenance", () => {
+    const none = reply("r", { usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } });
+    expect(provenances(none)).toEqual([["estimated"], "reported", "reported"]);
+  });
+
+  it("AC-16 a null entry does not change a sum, and a null sum has no provenance", () => {
+    expect(provenances(priced(0), priced(0.1, true))).toEqual([[null, "reported"], "reported", "reported"]);
+    expect(provenances(priced(0))).toEqual([[null], null, null]);
   });
 });
 

@@ -278,6 +278,7 @@
       "sizeTokens": 400000,
       "used": 40000,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 100,
         "unattributed": 39900
@@ -299,6 +300,7 @@
       "sizeTokens": 400000,
       "used": 60000,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 110,
         "assistant.response": 10,
@@ -321,6 +323,7 @@
       "sizeTokens": 200000,
       "used": 40123,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 120,
         "assistant.response": 20,
@@ -343,6 +346,7 @@
       "sizeTokens": 200000,
       "used": 200,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 130,
         "assistant.response": 30,
@@ -365,6 +369,7 @@
       "sizeTokens": null,
       "used": 5000,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 140,
         "assistant.response": 40,
@@ -387,6 +392,7 @@
       "sizeTokens": 1000000,
       "used": 50000,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "byType": {
         "user.prompt": 150,
         "assistant.response": 50,
@@ -404,6 +410,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 10,
       "tools": {
         "total": 0,
@@ -422,6 +429,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 15,
       "tools": {
         "total": 0,
@@ -440,6 +448,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 20.0615,
       "tools": {
         "total": 0,
@@ -458,6 +467,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 0.1,
       "tools": {
         "total": 0,
@@ -476,6 +486,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": null,
       "tools": {
         "total": 0,
@@ -494,6 +505,7 @@
       "stopReason": "stop",
       "ended": true,
       "cost": 0.01,
+      "costProvenance": "estimated",
       "contextPct": 5,
       "tools": {
         "total": 0,
@@ -509,7 +521,13 @@
     "otherBranches": 0,
     "extra": 0,
     "total": 0.06,
-    "partial": false
+    "partial": false,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
   },
   "diagnostics": {
     "malformedLines": 0,
