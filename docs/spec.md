@@ -137,4 +137,4 @@ Each has one machine check, with the id in the name of the test. "Now" means tha
 | AC-17 | A child session is listed under its parent and changes no number of the parent | Unit | Now |
 | AC-18 | Liveness follows the last message and the age of the file | Unit | Now |
 | AC-19 | A malformed line, an unknown type and a missing field are counted and shown | Golden | Now |
-| AC-20 | The page shows the headline, waiting blocks, the gap and "not recorded" for the fixture sessions | End-to-end | Next |
+| AC-20 | The page shows the headline, waiting blocks, the gap and "not recorded" for the fixture sessions | End-to-end | Now |

@@ -27,6 +27,7 @@ dx() { docker exec -w /workspace/repos/pi-context-viewer my-git-workspace "$@"; 
    ```sh
    dx git log --format=%s main..HEAD | awk 'length>50'
    dx git log --format=%b main..HEAD | awk 'length>72'
+   # do this before the push: a rewrite after it needs a force push
    ```
 
 7. Ask the owner before each commit and each push. One question can cover the commit, the push and the PR. Never push from the host.

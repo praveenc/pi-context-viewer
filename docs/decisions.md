@@ -46,3 +46,5 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-31: Rare shapes take the literal reading. A reply without `stopReason` is a request and ends its turn. A `null` edit of a system message removes its prompt blocks. An empty section text makes a block of 0 tokens. A missing version is not supported.
 - D-32: A result of a call in a failed reply is a plain `tool.result`, also for a `SKILL.md`. Replacement blocks of an edited result have no nested calls. `totalTokens` counts when we decide if a cost is recorded (D-15).
 - D-33: A session whose header id cannot be in a URL is listed as `session-<8 hex>`, with the hash of contract section 13. A title is at most 120 characters, the last one `…` when it is cut.
+- D-34: Browser tests run in the full verify, with Playwright and axe as development packages. This replaces the part of D-20 about browser tests.
+- D-35: The block table uses `@tanstack/react-virtual`, built into the page, because a session can have thousands of blocks. It is a development package, so pcv still has no runtime dependency.
