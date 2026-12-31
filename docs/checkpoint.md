@@ -20,13 +20,12 @@ npm run build
 
 ## Next step
 
-1. Fill the built-in `windowSizes`. The owner must give the sizes or a source.
-2. Give a cost its provenance, so that a cost from the provider has no "~".
-3. Prepare the first release, `0.1.0`.
+1. Give a cost its provenance, so that a cost from the provider has no "~".
+2. Prepare the first release, `0.1.0`.
 
 ## Known gaps
 
-- The built-in manifest has no `windowSizes`. A window size is known only from `contextPercent` or from a user manifest.
+- The built-in window sizes are those of pi-ai 1.12.0. For a new pi version, run `node scripts/window-sizes.mjs <pi-ai folder>`. A model that is not in the catalog has no size.
 - The pi adapter reads a file again in full for the listing each time the file changes. For a large live session that is one full read at each refresh.
 - `adapter.list` gets no manifest, so the listing shows no percentage for a size that only a user manifest gives. An open session shows it.
 - There is no CI workflow and no `doctor` command (D-20).

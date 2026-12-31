@@ -4,6 +4,10 @@ import { createHash } from "node:crypto";
 import { ASPECTS, type Aspect, type BlockTypeDef, type GroupId, type Manifest, type ManifestMatch } from "../types.js";
 import type { FsPort } from "../store/fsport.js";
 import { BUILTIN_MANIFEST, ICONS, MATCH_EVENTS } from "./builtin.js";
+import { WINDOW_SIZES } from "./window-sizes.js";
+
+/** The built-in manifest with its window sizes. The page imports `builtin.ts` and does not need the sizes. */
+const SHIPPED: Manifest = { ...BUILTIN_MANIFEST, windowSizes: WINDOW_SIZES };
 
 type MatchValue = string | number | boolean;
 /** Flat fields of one event, as the `where` clause of a matcher sees them. */
@@ -89,7 +93,7 @@ function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef 
 }
 
 /** Validate a user manifest object. Throws ManifestError with a path and a reason. */
-function validateManifest(raw: unknown, builtin: Manifest = BUILTIN_MANIFEST): Manifest {
+function validateManifest(raw: unknown, builtin: Manifest = SHIPPED): Manifest {
   if (!isObj(raw)) fail("manifest", "must be a JSON object");
   for (const k of Object.keys(raw)) if (!["schema", "version", "types", "windowSizes", "lastCopyOnly"].includes(k)) fail(k, "unknown key");
   if (raw.schema !== 1) fail("schema", "must be 1");
@@ -152,7 +156,7 @@ function compileManifest(m: Manifest, userError?: string, userTypes = 0): Compil
   return c;
 }
 
-export const BUILTIN = compileManifest(BUILTIN_MANIFEST);
+export const BUILTIN = compileManifest(SHIPPED);
 
 /** First type whose matcher fits the view, in merged order. */
 export function matchType(c: CompiledManifest, view: MatchView): BlockTypeDef | undefined {
@@ -175,21 +179,21 @@ export function loadManifest(path: string | undefined, fs: FsPort): CompiledMani
   if (!path) return BUILTIN;
   const st = fs.stat(path);
   if (!st) return BUILTIN;
-  if (!st.isFile) return compileManifest(BUILTIN_MANIFEST, "user manifest is not a regular file");
-  if (st.size > MAX_BYTES) return compileManifest(BUILTIN_MANIFEST, `user manifest is larger than ${MAX_BYTES} bytes`);
+  if (!st.isFile) return compileManifest(SHIPPED, "user manifest is not a regular file");
+  if (st.size > MAX_BYTES) return compileManifest(SHIPPED, `user manifest is larger than ${MAX_BYTES} bytes`);
   const buf = fs.readFile(path);
-  if (!buf) return compileManifest(BUILTIN_MANIFEST, "user manifest could not be read");
+  if (!buf) return compileManifest(SHIPPED, "user manifest could not be read");
   let raw: unknown;
   try {
     raw = JSON.parse(buf.toString("utf8"));
   } catch (e) {
-    return compileManifest(BUILTIN_MANIFEST, `user manifest is not valid JSON: ${(e as Error).message}`);
+    return compileManifest(SHIPPED, `user manifest is not valid JSON: ${(e as Error).message}`);
   }
   try {
     const user = validateManifest(raw);
-    return compileManifest(mergeManifests(BUILTIN_MANIFEST, user), undefined, user.types.length);
+    return compileManifest(mergeManifests(SHIPPED, user), undefined, user.types.length);
   } catch (e) {
-    if (e instanceof ManifestError) return compileManifest(BUILTIN_MANIFEST, `user manifest rejected: ${e.message}`);
+    if (e instanceof ManifestError) return compileManifest(SHIPPED, `user manifest rejected: ${e.message}`);
     throw e;
   }
 }
@@ -198,7 +202,7 @@ export function loadManifest(path: string | undefined, fs: FsPort): CompiledMani
 export function tryManifest(raw: unknown): { ok: true; compiled: CompiledManifest } | { ok: false; error: string } {
   try {
     const user = validateManifest(raw);
-    return { ok: true, compiled: compileManifest(mergeManifests(BUILTIN_MANIFEST, user), undefined, user.types.length) };
+    return { ok: true, compiled: compileManifest(mergeManifests(SHIPPED, user), undefined, user.types.length) };
   } catch (e) {
     if (e instanceof ManifestError) return { ok: false, error: e.message };
     throw e;
