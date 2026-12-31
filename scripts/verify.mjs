@@ -2,7 +2,7 @@
 // The gate: type check, lint, tests and build, then a summary per criterion under evidence/.
 // Usage:
 //   node scripts/verify.mjs                      every step, then evidence/summary.{json,md}
-//   node scripts/verify.mjs --part static|unit   one part only, with no summary
+//   node scripts/verify.mjs --part static|unit|e2e   one part only, with no summary (e2e builds first)
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,8 +14,8 @@ const bin = (n) => join(ROOT, "node_modules", ".bin", n);
 
 const args = process.argv.slice(2);
 const part = args[0] === "--part" ? args[1] : null;
-if (args.length > 0 && !(args.length === 2 && ["static", "unit"].includes(part))) {
-  console.error("usage: node scripts/verify.mjs [--part static|unit]");
+if (args.length > 0 && !(args.length === 2 && ["static", "unit", "e2e"].includes(part))) {
+  console.error("usage: node scripts/verify.mjs [--part static|unit|e2e]");
   process.exit(2);
 }
 
@@ -29,15 +29,19 @@ function run(name, cmd, cmdArgs) {
 }
 
 mkdirSync(EV, { recursive: true });
-if (part !== "unit") {
+if (part === null || part === "static") {
   run("tsc", bin("tsc"), ["-p", "tsconfig.json", "--noEmit"]);
   run("eslint", bin("eslint"), ["."]);
 }
-if (part !== "static") {
+if (part === null || part === "unit") {
   rmSync(join(EV, "vitest.json"), { force: true });
   run("vitest", bin("vitest"), ["run", "--reporter=default", "--reporter=json", "--outputFile.json=evidence/vitest.json"]);
 }
-if (part === null) run("build", "npm", ["run", "build"]);
+if (part === null || part === "e2e") {
+  run("build", "npm", ["run", "build"]);
+  rmSync(join(EV, "playwright.json"), { force: true });
+  run("e2e", bin("playwright"), ["test"]);
+}
 
 console.log("\nSteps");
 for (const s of steps) console.log(`  ${s.ok ? "pass" : "FAIL"}  ${s.name.padEnd(8)} ${(s.ms / 1000).toFixed(1)} s${s.note ? `  ${s.note}` : ""}`);
@@ -55,6 +59,16 @@ try {
   // the vitest step failed before it wrote a report
 }
 const tests = (report?.testResults ?? []).flatMap((f) => f.assertionResults.map((a) => ({ name: [...a.ancestorTitles, a.title].join(" "), status: a.status })));
+let browser = null;
+try {
+  browser = JSON.parse(readFileSync(join(EV, "playwright.json"), "utf8"));
+} catch {
+  // the e2e step failed before it wrote a report
+}
+const specs = (suite) => [...(suite.specs ?? []), ...(suite.suites ?? []).flatMap(specs)];
+for (const spec of (browser?.suites ?? []).flatMap(specs)) {
+  for (const t of spec.tests) tests.push({ name: spec.title, status: t.status === "expected" ? "passed" : t.status });
+}
 const stepOk = (n) => steps.find((s) => s.name === n)?.ok === true;
 const rows = JSON.parse(readFileSync(join(ROOT, "scripts", "criteria.json"), "utf8")).map((c) => {
   const mine = tests.filter((t) => (t.name.match(/AC-\d{2}/g) ?? []).includes(c.id));

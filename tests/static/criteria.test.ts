@@ -9,7 +9,7 @@ it("AC-01 every AC id in a test name is a criterion, and every criterion has a t
   const ids = (JSON.parse(readFileSync(join(REPO, "scripts", "criteria.json"), "utf8")) as { id: string }[]).map((c) => c.id);
   const used = new Set<string>();
   for (const f of readdirSync(join(REPO, "tests"), { recursive: true, encoding: "utf8" })) {
-    if (!/\.test\.tsx?$/.test(f)) continue;
+    if (!/\.(test|spec)\.tsx?$/.test(f)) continue;
     // Test names: the first string literal of it(), test() and describe().
     for (const m of readFileSync(join(REPO, "tests", f), "utf8").matchAll(/\b(?:it|test|describe)(?:\.\w+)?\(\s*(["'`])((?:\\.|(?!\1).)*)\1/g)) {
       for (const id of m[2]!.match(/\bAC-\d+\b/g) ?? []) used.add(id);

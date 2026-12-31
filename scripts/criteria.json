@@ -17,5 +17,6 @@
   { "id": "AC-16", "text": "Turns, tool status, nested calls and cost match the golden files" },
   { "id": "AC-17", "text": "A child session is listed under its parent and changes no number of the parent" },
   { "id": "AC-18", "text": "Liveness follows the last message and the age of the file" },
-  { "id": "AC-19", "text": "A malformed line, an unknown type and a missing field are counted and shown" }
+  { "id": "AC-19", "text": "A malformed line, an unknown type and a missing field are counted and shown" },
+  { "id": "AC-20", "text": "The page shows the headline, waiting blocks, the gap and \"not recorded\" for the fixture sessions" }
 ]
