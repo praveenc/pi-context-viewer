@@ -115,7 +115,7 @@ describe("read-only audit", () => {
     for (const text of ["A private title", DECOY, ...SECRETS.map((s) => s.value)]) expect(out()).not.toContain(text);
   }, 60_000);
 
-  it("AC-06 the command with the stub adapter starts, answers and writes no file", async () => {
+  it("AC-06 the command starts, answers, lists no file of another format and writes no file", async () => {
     const { child, port } = await run(join(build, "src", "cli", "pcv.js"), ["--port", "0", "--pi-home", home]);
     expect(JSON.parse((await get(port, "/healthz")).body)).toEqual({ ok: true });
     expect(JSON.parse((await get(port, "/api/sessions")).body)).toEqual({ sessions: [] });

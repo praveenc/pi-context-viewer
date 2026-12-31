@@ -1,0 +1,30 @@
+[
+  {
+    "path": "--work-demo--/2026-01-21T09-00-00-000Z_00000000-0000-4000-8000-000000000021.jsonl",
+    "inMainList": true,
+    "parent": null,
+    "usedTokens": 400,
+    "costTotal": 0.03
+  },
+  {
+    "path": "--work-demo--/2026-01-21T09-00-00-000Z_00000000-0000-4000-8000-000000000021/run-0/child.jsonl",
+    "inMainList": false,
+    "parent": "--work-demo--/2026-01-21T09-00-00-000Z_00000000-0000-4000-8000-000000000021.jsonl",
+    "usedTokens": 300,
+    "costTotal": 0.5
+  },
+  {
+    "path": "--work-demo--/2026-01-21T09-00-00-000Z_00000000-0000-4000-8000-000000000021/run-0/child/run-0/grandchild.jsonl",
+    "inMainList": false,
+    "parent": "--work-demo--/2026-01-21T09-00-00-000Z_00000000-0000-4000-8000-000000000021/run-0/child.jsonl",
+    "usedTokens": 300,
+    "costTotal": 0.7
+  },
+  {
+    "path": "--work-demo--/lost-parent/run-0/orphan.jsonl",
+    "inMainList": true,
+    "parent": null,
+    "usedTokens": 300,
+    "costTotal": 0.9
+  }
+]

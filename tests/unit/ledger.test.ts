@@ -1,0 +1,188 @@
+// The ledger on small invented sessions. The golden tests cover the contract as a whole.
+import { describe, expect, it } from "vitest";
+import { piAdapter } from "../../src/core/adapter/pi.js";
+import { registerEstimator, unregisterEstimator } from "../../src/core/tokens/index.js";
+import { block, call, chain, edit, HEAD, linesOf, open, reply, result, system, usage, user, view } from "../helpers/pi.js";
+import { toText } from "../helpers/store.js";
+
+const compaction = (firstKeptEntryId: string, more: object = {}) => ({ type: "compaction", summary: "Short.", firstKeptEntryId, ...more });
+
+describe("the context", () => {
+  it("AC-11 a compaction keeps its range, puts blocks back and gives the reason", () => {
+    const v = view([
+      system({ sections: { rules: "Be kind." } }), user("one"), reply("two"), user("three"), // e1 to e4
+      compaction("e4"), reply("four"), compaction("e3", { systemMessage: { role: "system", content: "Prompt" } }), reply("five"), user("six"), // e5 to e9
+    ]);
+    const seen = v.blocks.filter((b) => b.id !== "unattributed").map((b) => [b.id, b.state, b.spans, b.reason]);
+    expect(seen).toEqual([
+      ["e1:s:rules", "out", [[1, 1]], "compaction"],
+      ["e7:c", "in", [[3, 3]], undefined],
+      ["e2:0", "out", [[1, 1]], "compaction"],
+      ["e7:0", "in", [[3, 3]], undefined],
+      ["e3:0", "in", [[3, 3]], undefined],
+      ["e4:0", "in", [[2, 3]], undefined],
+      ["e5:0", "out", [[2, 2]], "compaction"],
+      ["e6:0", "in", [[3, 3]], undefined],
+      ["e8:0", "waiting", [], undefined],
+      ["e9:0", "waiting", [], undefined],
+    ]);
+    expect(v.usage.map((u) => u.epoch)).toEqual([0, 1, 2]);
+  });
+
+  it("AC-11 the last edit wins, and an edit that pi ignores keeps the blocks", () => {
+    const bash = { type: "message", message: { role: "bashExecution", command: "ls", output: "" } };
+    const v = view([user("one"), bash, edit("e1", "ONE"), edit("e2", null), reply("x"), edit("e1", "uno"), edit("e2", "text"), edit("none", "y")]);
+    expect(v.blocks.filter((b) => b.id !== "unattributed").map((b) => [b.id, b.state, b.reason])).toEqual([
+      ["e1:0", "out", "edit"], ["e2:0", "waiting", undefined], ["e3:0", "leaving", "edit"], ["e5:0", "waiting", undefined], ["e6:0", "waiting", undefined],
+    ]);
+    expect(block(v, "e6:0")).toMatchObject({ type: "user.prompt", turnIndex: 1 });
+  });
+
+  it("AC-11 only the last copy counts, and the one before it returns when an edit removes the last", () => {
+    const copy = (content: string) => ({ type: "custom_message", customType: "kiro-steering", content });
+    const v = view([copy("a"), copy("b"), user("go"), reply("x"), edit("e2", null)]);
+    expect(block(v, "e1:0")).toMatchObject({ state: "waiting", spans: [] });
+    expect(block(v, "e2:0")).toMatchObject({ state: "leaving", spans: [[1, 1]], reason: "edit", meta: { customType: "kiro-steering" } });
+  });
+
+  it("AC-11 thinking leaves for another model and returns", () => {
+    const b = { model: "model-b" };
+    const v = view([user("go"), reply([{ type: "thinking", thinking: "hm" }]), reply("x"), reply("y", b), reply("z"), reply("w", b)]);
+    expect(block(v, "e2:0")).toMatchObject({ spans: [[2, 2], [4, 4]], state: "out", reason: "model" });
+  });
+});
+
+describe("sizes", () => {
+  it("AC-13 the blocks shrink to the total, or a gap fills it", () => {
+    const small = view([user("x".repeat(260)), reply("ok", { usage: usage(50) })]);
+    expect(block(small, "e1:0").tokens).toBeCloseTo(50);
+    const big = view([user("x".repeat(260)), reply("ok", { usage: usage(150) })]);
+    expect(block(big, "e1:0").tokens).toBeCloseTo(100);
+    expect(block(big, "unattributed")).toMatchObject({ group: "always-on", meta: { promptRecorded: false } });
+    expect(block(big, "unattributed").tokens).toBeCloseTo(50);
+  });
+
+  it("AC-13 a percentage that fits a round size gives the size", () => {
+    const v = view([user("x"), reply("a", { usage: usage(20_000, { cacheRead: 5000, contextPercent: 12.5 }) }), reply("b", { usage: usage(20_100, { contextPercent: 7.77 }) })]);
+    expect(v.usage.map((u) => [u.sizeTokens, u.promptProvenance])).toEqual([[200_000, "derived"], [200_000, "reported"]]);
+  });
+
+  it("AC-13 a registered estimator sizes the requests of its own model only", () => {
+    registerEstimator("model-b", { id: "one", estimate: (c) => c });
+    try {
+      const v = view([user("x".repeat(26)), reply("a"), reply("b", { model: "model-b" })]);
+      expect(v.usage[0]!.byType["user.prompt"]).toBeCloseTo(10);
+      expect(v.usage[1]!.byType["user.prompt"]).toBeCloseTo(26);
+    } finally {
+      unregisterEstimator("model-b");
+    }
+  });
+});
+
+describe("tools, turns and cost", () => {
+  it("AC-16 the status of a call follows its result and what comes after it", () => {
+    const v = view([
+      user("go"), reply([call("c1"), call("c2"), call("c3")], { stopReason: "toolUse" }), result("c1", "ok"), result("c2", "No such file\nmore", { isError: true }),
+      reply([call("c4", "mcp__docs__search", { query: "q" })], { stopReason: "toolUse" }), result("zz", "alone"),
+    ]);
+    expect(["e2:0", "e2:1", "e2:2", "e5:0", "e6:0"].map((id) => block(v, id).status)).toEqual(["ok", "failed", "missing", "pending", "ok"]);
+    expect(block(v, "e4:0").call).toEqual({ id: "e2:1", tool: "bash", target: "ls", reason: "No such file" });
+    expect(block(v, "e5:0").meta).toEqual({ tool: "mcp__docs__search", server: "docs" });
+    expect(v.turns).toMatchObject([{ index: 1, ended: false, requests: 2, tools: { total: 4, ok: 1, failed: 1, missing: 1, pending: 1 } }]);
+  });
+
+  it("AC-16 a call id that is used again pairs each call with the next result", () => {
+    const again = reply([call("c1")], { stopReason: "toolUse" });
+    const v = view([user("go"), again, result("c1", "ok"), again, result("c1", "bad", { isError: true })]);
+    expect(["e2:0", "e3:0", "e4:0", "e5:0"].map((id) => block(v, id).status)).toEqual(["ok", "ok", "failed", "failed"]);
+  });
+
+  it("AC-16 a second result for one call has the status of the call", () => {
+    const v = view([user("go"), reply([call("c1")], { stopReason: "toolUse" }), result("c1", "ok"), result("c1", "bad", { isError: true })]);
+    expect(["e2:0", "e3:0", "e4:0"].map((id) => block(v, id).status)).toEqual(["ok", "ok", "ok"]);
+  });
+
+  it("AC-16 nested calls go on the call when the result makes no block", () => {
+    const nestedCalls = { calls: [{ name: "read", status: "ok", arguments: { path: "é" } }, { name: "x", status: "unfinished", argumentsBytes: 7 }], complete: false };
+    const v = view([user("go"), reply([call("c1", "codemode", {})], { stopReason: "toolUse" }), result("c1", [], { nestedCalls })]);
+    expect(block(v, "e2:0")).toMatchObject({
+      meta: { tool: "codemode", nestedComplete: false },
+      nested: [{ name: "read", status: "ok", argumentsBytes: 13 }, { name: "x", status: "missing", argumentsBytes: 7 }],
+    });
+    expect(v.turns[0]!.nestedCalls).toBe(2);
+  });
+
+  it("AC-16 a cost that is not recorded is null, and a sum without entries is 0", () => {
+    const free = usage(100, { cost: { total: 0 } });
+    expect(view([user("a"), reply("b", { usage: free })]).cost).toEqual({ activePath: null, otherBranches: 0, extra: 0, total: null, partial: true });
+    expect(view([user("a"), reply("b", { usage: free }), reply("c")]).cost).toMatchObject({ activePath: 0.2, total: 0.2, partial: true });
+    expect(view([user("a")]).cost).toEqual({ activePath: 0, otherBranches: 0, extra: 0, total: 0, partial: false });
+  });
+});
+
+describe("turns and titles of blocks", () => {
+  it("AC-16 a turn has its times, thinking level and first line", () => {
+    const v = view([{ type: "thinking_level_change", thinkingLevel: "high" }, user("\n  First line\nsecond"), reply("a"), user("next"), reply("b", { thinkingLevel: "low", stopReason: "toolUse" })]);
+    expect(v.turns).toMatchObject([
+      { index: 1, prompt: "  First line", startedAt: "2026-03-01T10:00:02.000Z", endedAt: "2026-03-01T10:00:03.000Z", thinkingLevel: "high" },
+      { index: 2, thinkingLevel: "low", ended: false },
+    ]);
+    expect(v.turns[1]!.endedAt).toBeUndefined();
+  });
+
+  it("AC-04 titles, targets and reasons are masked before they are cut", () => {
+    const key = `AKIA${"A1B2C3D4".repeat(2)}`;
+    const v = view([user(`${"x".repeat(110)} ${key}`), reply([call("c1", "bash", { command: `use ${key}` })]), result("c1", `bad ${key}`, { isError: true })]);
+    const { blocks, turns, session } = v;
+    expect(JSON.stringify({ blocks, turns, session })).not.toContain("AKIA");
+  });
+});
+
+describe("malformed input", () => {
+  it("AC-19 counts what it does not know, and goes on", () => {
+    const r = open();
+    const odd = [{ type: "message", id: "a", parentId: "gone", message: { role: "robot" } }, { type: "novel", id: "b", parentId: "a" }, { type: "label" }, { ...HEAD, id: "again" }, { type: "message", id: "c", parentId: "b", message: { role: "user", content: [null, 3, { type: "text" }, "x"] } }];
+    r.apply(linesOf(`${toText([HEAD])}{broken\n\n[1]\n${toText(odd)}{"type":"message"`));
+    const v = r.view();
+    expect(v.diagnostics).toEqual({ lines: 9, malformedLines: 2, extraHeaders: 1, duplicateIds: 0, missingParents: 1, unknownTypes: { "message.robot": 1, novel: 1 }, missingFields: { "label.id": 1 } });
+    expect(v.blocks.map((b) => [b.id, b.type, b.chars])).toEqual([["c:0", "unknown", 4], ["c:1", "unknown", 1], ["c:3", "unknown", 3]]);
+  });
+
+  it("AC-19 format version 1, or none, gives an empty ledger", () => {
+    for (const version of [1, undefined]) {
+      const v = view([user("a"), reply("b")], { ...HEAD, version });
+      expect(v).toMatchObject({ blocks: [], turns: [], usage: [], cost: null, diagnostics: { unsupportedVersion: 1 } });
+    }
+    expect(view([user("a")], { ...HEAD, version: 2 }).blocks).toHaveLength(1);
+  });
+});
+
+describe("block content", () => {
+  it("AC-12 every block with a line gives a content of its size", () => {
+    const entries = [
+      system({ content: "Hi", sections: { skills: "<skill>\n</skill>", project_context: 'A <project_instructions path="/work/demo/AGENTS.md">\nBe brief.\n</project_instructions> B' }, toolsAdded: [{ name: "read", description: "d" }] }),
+      user('<file name="/work/demo/a.txt">\nabc\n</file>\nExplain it'),
+      user('<skill name="plan" location="/work/demo/plan/SKILL.md">\nSteps\n</skill>\n\nPlan it'),
+      reply([{ type: "text", text: "ok" }, { type: "thinking", thinking: "", thinkingSignature: "sig" }, call("c1", "read", { path: "/work/demo/plan/SKILL.md" })]),
+      result("c1", [{ type: "text", text: "Steps" }, { type: "image", data: "AAAA", mimeType: "image/png" }]),
+      { type: "message", message: { role: "bashExecution", command: "ls", output: "a", exitCode: 2, truncated: true } },
+      edit("e2", "Shorter"), edit("e4", [{ type: "text", text: "yes" }]),
+    ];
+    const text = toText([HEAD, ...chain(entries)]);
+    const bytes = Buffer.from(text);
+    const r = open();
+    r.apply(linesOf(text));
+    const { blocks } = r.view();
+    expect(blocks.map((b) => b.id)).toEqual(expect.arrayContaining(["e1:c", "e1:s:skills", "e1:s:project_context", "e1:s:project_context:0", "e1:t:read", "e2:0", "e2:0:file:0", "e3:0:skill", "e3:0", "e4:1", "e5:1", "e6:0", "e7:0", "e8:0"]));
+    expect(block({ blocks } as never, "e5:0")).toMatchObject({ type: "skill.body", meta: { tool: "read", skill: "plan" } });
+    for (const b of blocks.filter((x) => x.id !== "unattributed")) {
+      const { byteOffset, byteLength } = b.ref!;
+      const line = bytes.subarray(byteOffset, byteOffset + byteLength);
+      const c = piAdapter.readBlock(line, b);
+      expect(c, b.id).not.toBeNull();
+      if (c && "text" in c) expect(c.text.length, b.id).toBe(b.chars);
+      expect(piAdapter.readBlock(line, { ...b, chars: b.chars + 1 }), b.id).toBeNull();
+      expect(piAdapter.readBlock(Buffer.from("{}"), b), b.id).toBeNull();
+    }
+  });
+});

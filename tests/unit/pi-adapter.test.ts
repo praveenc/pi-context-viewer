@@ -1,0 +1,134 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { piAdapter } from "../../src/core/adapter/pi.js";
+import { confinedFs, type SessionStore } from "../../src/core/store/confined.js";
+import { call, chain, HEAD, reply, result, system, usage, user } from "../helpers/pi.js";
+import { append, removeHome, tempHome, toText } from "../helpers/store.js";
+
+let home = "";
+let store: SessionStore;
+beforeEach(() => {
+  home = tempHome();
+  store = confinedFs(join(home, "sessions"));
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  removeHome(home);
+});
+
+function write(path: string, id: string, entries: object[], head: object = {}, ageMs = 0): string {
+  const file = join(home, "sessions", path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, toText([{ ...HEAD, id, ...head }, ...chain(entries)]));
+  const at = new Date(Date.now() - ageMs);
+  utimesSync(file, at, at);
+  return file;
+}
+const headers = () => piAdapter.list(store).map((e) => e.header);
+const TALK = [user("Hello"), reply("Hi")];
+
+describe("child sessions", () => {
+  it("AC-17 a session in the folder of another is its child, comes after it and changes nothing of it", () => {
+    write("--work-demo--/a.jsonl", "parent", TALK);
+    write("--work-demo--/b.jsonl", "other", TALK);
+    const alone = headers();
+    write("--work-demo--/a/run/run-1/session.jsonl", "child", [user("Sub"), reply("Done", { usage: usage(9000) })]);
+    write("--work-demo--/a/run/run-1/session/x/deep.jsonl", "grandchild", TALK);
+    write("--work-demo--/gone/run/session.jsonl", "orphan", TALK);
+    const all = headers();
+    expect(all.map((h) => [h.id, h.childOf])).toEqual([["parent", undefined], ["child", "parent"], ["grandchild", "child"], ["other", undefined], ["orphan", undefined]]);
+    expect(all.filter((h) => ["parent", "other"].includes(h.id))).toEqual(alone);
+  });
+
+  it("AC-17 equal header ids: the first in path order keeps the id", () => {
+    write("--work-demo--/a.jsonl", "same", TALK);
+    write("--work-demo--/b.jsonl", "same", TALK, { parentSession: "C:\\old\\place\\a.jsonl" });
+    write("--work-demo--/b/run.jsonl", "bad/id", TALK);
+    const hash = (p: string) => createHash("sha256").update(p).digest("hex").slice(0, 8);
+    const second = `same-${hash("--work-demo--/b.jsonl")}`;
+    expect(headers()).toMatchObject([{ id: "same" }, { id: second, parentSession: "a.jsonl" }, { id: `session-${hash("--work-demo--/b/run.jsonl")}`, childOf: second }]);
+    expect(piAdapter.find(store, second)?.path).toMatch(/b\.jsonl$/);
+    expect(piAdapter.find(store, "no-such-id")).toBeNull();
+  });
+});
+
+describe("liveness", () => {
+  it("AC-18 follows the last message on the active path and the age of the file", () => {
+    const tool = reply([call("c1")], { stopReason: "toolUse" });
+    const cases: [string, object[], string][] = [
+      ["user", [user("a")], "live"],
+      ["call", [user("a"), tool], "live"],
+      ["result", [user("a"), tool, result("c1", "x")], "live"],
+      ["deferred", [user("a"), reply("b", { stopReason: "deferred" })], "live"],
+      ["done", TALK, "recent"],
+      ["error", [user("a"), reply("", { stopReason: "error" })], "recent"],
+      ["system-last", [...TALK, system({ sections: { rules: "x" } })], "recent"],
+      ["info-last", [user("a"), { type: "session_info", name: "n" }], "live"],
+      ["branch", [...TALK, { ...user("c"), id: "u" }, { ...reply("d"), parentId: "u" }], "recent"],
+      ["empty", [], "recent"],
+    ];
+    for (const [id, entries] of cases) {
+      write(`d/${id}.jsonl`, id, entries);
+      write(`old/${id}.jsonl`, `old-${id}`, entries, {}, 11 * 60_000);
+    }
+    const live = Object.fromEntries(headers().map((h) => [h.id, h.live]));
+    expect(live).toEqual(Object.fromEntries(cases.flatMap(([id, , want]) => [[id, want], [`old-${id}`, "idle"]])));
+  });
+
+  it("AC-18 the state changes with time, although the file does not change", () => {
+    write("d/a.jsonl", "a", [user("a")]);
+    expect(headers()[0]!.live).toBe("live");
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 11 * 60_000);
+    expect(headers()[0]!.live).toBe("idle");
+  });
+});
+
+describe("the header", () => {
+  it("has the title from the name, the first prompt, the skill or the id", () => {
+    const skill = '<skill name="plan" location="/work/demo/plan/SKILL.md">\nSteps\n</skill>';
+    write("d/a.jsonl", "name", [user("Hello"), { type: "session_info", name: " Old " }, { type: "session_info", name: " New name " }]);
+    write("d/b.jsonl", "cleared", [user("\n\nHello\nyou"), { type: "session_info", name: "Old" }, { type: "session_info", name: " " }]);
+    write("d/c.jsonl", "skill", [user(skill)]);
+    write("d/d.jsonl", "none", []);
+    write("d/e.jsonl", "long", [user("y".repeat(300))]);
+    write("d/f.jsonl", "masked", [user("password=hunter2hunter2")]);
+    const titles = headers().map((h) => h.title);
+    expect(titles.slice(0, 4)).toEqual(["New name", "Hello", "plan", "none"]);
+    expect(titles[4]).toHaveLength(120);
+    expect(titles[5]).not.toContain("hunter2");
+  });
+
+  it("has the times, the folder, the model and the figures", () => {
+    write("d/a.jsonl", "a", [...TALK, { type: "model_change", provider: "provider-y", modelId: "model-b" }, { type: "thinking_level_change", thinkingLevel: "high" }]);
+    expect(headers()[0]).toMatchObject({
+      createdAt: HEAD.timestamp, lastActivity: "2026-03-01T10:00:04.000Z", workspace: "/work/demo", provider: "provider-y", model: "model-b", thinkingLevel: "high",
+      contextTokens: 1000, contextPct: null, cost: { total: 0.2 },
+    });
+  });
+
+  it("lists a session of format version 1, and no file that is not a session", () => {
+    write("d/a.jsonl", "v1", TALK, { version: 1 });
+    writeFileSync(join(home, "sessions", "d", "b.jsonl"), toText([{ type: "session_info", id: "x", name: "n" }, { ...HEAD, id: "late" }]));
+    writeFileSync(join(home, "sessions", "d", "c.jsonl"), "");
+    expect(headers()).toMatchObject([{ id: "v1", title: "v1", contextTokens: null, cost: null }]);
+  });
+});
+
+describe("the cache", () => {
+  it("reads a file again only when it changed", () => {
+    const file = write("d/a.jsonl", "a", TALK);
+    write("d/b.jsonl", "b", TALK);
+    const read = vi.fn(store.readFile);
+    const spied: SessionStore = { ...store, readFile: read };
+    piAdapter.list(spied);
+    expect(read).toHaveBeenCalledTimes(2);
+    piAdapter.list(spied);
+    piAdapter.find(spied, "b");
+    expect(read).toHaveBeenCalledTimes(2);
+    append(file, { ...user("more"), id: "z", parentId: "e2", timestamp: "2026-03-01T11:00:00.000Z" });
+    expect(piAdapter.find(spied, "a")?.header.lastActivity).toBe("2026-03-01T11:00:00.000Z");
+    expect(read).toHaveBeenCalledTimes(3);
+  });
+});

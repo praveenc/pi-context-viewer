@@ -1,10 +1,11 @@
 # Fixtures
 
-The synthetic sessions that the golden tests need. This is the list. The files are not written yet.
+The synthetic sessions that the golden tests need. This is the list.
 
 - Each session is `fixtures/store/<fixture>/sessions/--work-demo--/<timestamp>_<id>.jsonl`. Its golden file is `fixtures/golden/<fixture>.json` (contract section 14).
 - Every value is invented: `model-a` and `model-b`, provider `provider-x`, folder `/work/demo`, ids such as `a0000001`.
 - "Catches" names the mistake that the fixture must expose. If a wrong ledger can still pass, the fixture is not finished.
+- `f21-children` also has `expected-list.json`, because a golden file describes one session and cannot show the session list.
 - Section numbers are those of `docs/ledger-contract.md`.
 
 | Fixture | Content | Sections | Catches |
@@ -35,5 +36,6 @@ The synthetic sessions that the golden tests need. This is the list. The files a
 | f24-last-unknown | A request with real counts, a compaction, then a last request by `model-a` whose `usage` is all 0. A user text after it | 6, 7, 8, 9 | `usedTokens` 0 or taken from the earlier request; `usageKnown` true; a percentage or `contextTokens` made from the estimate |
 | f25-no-size | A request, a compaction, then a last request with real counts. The model has no size. A user text after it | 7, 9 | `null` in place of 0 for `pctOfWindow` of an `out` block; 0 in place of `null` for an `in` or `waiting` block |
 | f26-cost-unknown | Two replies with tokens and a cost of 0, one reply with no tokens, and one reply without `usage`. No other branch and no extra usage | 11 | `activePath` or `total` shown as 0; `otherBranches` or `extra` shown as `null`; `partial` false |
+| f27-reused-call-id | Four calls with one `toolCallId`: a failed one, two with a good result, and the last with no result | 10 | The first result decides for every call; the last call `ok` and not `pending` |
 
 Unit tests, and not golden files, cover liveness and titles (section 12), equal header ids (section 13) and format version 1 (section 1).
