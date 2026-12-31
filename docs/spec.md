@@ -100,8 +100,8 @@ Session ids are matched against the listing and block ids against the ledger. No
 ```text
 src/core/store      the confined file port
 src/core/tail       byte-offset tailer and line framing
-src/core/adapter    pi entries to events, session listing, block content (a stub now)
-src/core/ledger     events to blocks, requests, turns, cost (not built yet)
+src/core/adapter    pi lines to neutral entries, session listing, block content
+src/core/ledger     entries to blocks, requests, turns, cost
 src/core/manifest   load, validate, merge, match
 src/core/tokens     the TokenEstimator interface and the default estimator
 src/core/redact     detection and masking of secrets
@@ -114,7 +114,7 @@ src/cli             arguments
 
 ## 8. Acceptance criteria
 
-Each has one machine check, with the id in the name of the test. "Now" means that the check exists. "Next" comes with the adapter and the ledger.
+Each has one machine check, with the id in the name of the test. "Now" means that the check exists. "Next" comes with the views.
 
 | Id | Criterion | Check | When |
 |---|---|---|---|
@@ -128,13 +128,13 @@ Each has one machine check, with the id in the name of the test. "Now" means tha
 | AC-08 | A stub estimator changes token values and no UI code | Unit | Now |
 | AC-09 | A snapshot plus its deltas equals a fresh snapshot, with heartbeat and resume | Integration | Now |
 | AC-10 | Only `.jsonl` files below `sessions/` can be opened, also through a link | Unit | Now |
-| AC-11 | The active path, compactions, edits, failed replies and last copies match the golden files | Golden | Next |
-| AC-12 | Items, skills, files, prompt sections and tools match the golden files | Golden | Next |
-| AC-13 | Totals, window sizes, provenance, scaling and the gap match the golden files | Golden | Next |
-| AC-14 | For generated sessions, the blocks of each request add up to its total within 1 token, and no size is negative | Property | Next |
-| AC-15 | For generated sessions, appending line by line equals a fresh load, also when the leaf moves to another branch | Property | Next |
-| AC-16 | Turns, tool status, nested calls and cost match the golden files | Golden | Next |
-| AC-17 | A child session is listed under its parent and changes no number of the parent | Unit | Next |
-| AC-18 | Liveness follows the last message and the age of the file | Unit | Next |
-| AC-19 | A malformed line, an unknown type and a missing field are counted and shown | Golden | Next |
+| AC-11 | The active path, compactions, edits, failed replies and last copies match the golden files | Golden | Now |
+| AC-12 | Items, skills, files, prompt sections and tools match the golden files | Golden | Now |
+| AC-13 | Totals, window sizes, provenance, scaling and the gap match the golden files | Golden | Now |
+| AC-14 | For generated sessions, the blocks of each request add up to its total within 1 token, and no size is negative | Property | Now |
+| AC-15 | For generated sessions, appending line by line equals a fresh load, also when the leaf moves to another branch | Property | Now |
+| AC-16 | Turns, tool status, nested calls and cost match the golden files | Golden | Now |
+| AC-17 | A child session is listed under its parent and changes no number of the parent | Unit | Now |
+| AC-18 | Liveness follows the last message and the age of the file | Unit | Now |
+| AC-19 | A malformed line, an unknown type and a missing field are counted and shown | Golden | Now |
 | AC-20 | The page shows the headline, waiting blocks, the gap and "not recorded" for the fixture sessions | End-to-end | Next |

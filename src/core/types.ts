@@ -44,7 +44,7 @@ interface CallInfo {
   reason?: string;
 }
 
-interface NestedCall {
+export interface NestedCall {
   name: string;
   server?: string;
   status: "ok" | "failed" | "missing";
@@ -147,9 +147,10 @@ interface UsagePoint {
   /** Input plus cache read plus cache write. Null when the provider returned no usage. */
   promptTokens: number | null;
   promptProvenance: Provenance;
-  outputTokens: number;
-  cacheRead: number;
-  cacheWrite: number;
+  /** This and the cache counts are null when the reply has no `usage`. */
+  outputTokens: number | null;
+  cacheRead: number | null;
+  cacheWrite: number | null;
   sizeTokens: number | null;
   sizeProvenance: Provenance | null;
   /** Tokens of the blocks of this request, the gap included. */
