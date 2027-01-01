@@ -413,5 +413,5 @@ One file per fixture: `fixtures/golden/<fixture>.json`. The list of fixtures is 
 - Omit `status`, `turnIndex`, `reason`, `stopReason` and `model` where this file gives none.
 - chars exact. Tokens within 0.01. Percentages within 0.0001. Cost within 0.000001. Write decimals rounded to 6 places.
 - `session.title` is compared. Use text in fixtures that the masking leaves alone.
-- Titles of blocks, timestamps, `thinkingLevel` of a turn and liveness are not compared. Unit tests cover them.
+- Titles of blocks, timestamps, the provenance of `cacheRead`, `thinkingLevel` of a turn and liveness are not compared. Unit tests cover them.
 - The manifest of a golden test is the built-in one plus `"windowSizes": {"model-a": 200000, "model-b": 1000000}`.

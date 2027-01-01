@@ -40,7 +40,7 @@ function Requests({ points, before }: { points: UsagePoint[]; before: UsagePoint
               <td className="r"><Tok v={u.used} p={usedProv(u)} /></td>
               <td className="r"><Change u={u} prev={points[i - 1] ?? before} /></td>
               <td className="r">{num(u.outputTokens, u.promptProvenance === "derived")}</td>
-              <td className="r">{num(u.cacheRead)}</td>
+              <td className="r">{num(u.cacheRead, u.cacheReadProvenance === "estimated")}</td>
               <td className="r">{num(u.cacheWrite)}</td>
               <td className="r"><CostText usd={u.cost?.total} provenance={u.cost?.provenance} /></td>
             </tr>

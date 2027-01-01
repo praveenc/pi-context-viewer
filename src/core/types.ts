@@ -157,6 +157,8 @@ interface UsagePoint {
   /** This and the cache counts are null when the reply has no `usage`. */
   outputTokens: number | null;
   cacheRead: number | null;
+  /** `estimated` when the provider guessed how much came from the cache. */
+  cacheReadProvenance: "reported" | "estimated";
   cacheWrite: number | null;
   sizeTokens: number | null;
   sizeProvenance: Provenance | null;
