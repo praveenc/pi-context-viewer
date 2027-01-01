@@ -9,9 +9,10 @@ import type { Block, SessionHeader, SessionView } from "../../src/core/types.js"
 import { snapshotOf } from "../../src/server/delta.js";
 import { App } from "../../src/web/App.js";
 import { goHome } from "../../src/web/lib/api.js";
-import { eventsOf, rowsAt } from "../../src/web/lib/moment.js";
+import { eventsOf, failedCallsOf, rowsAt } from "../../src/web/lib/moment.js";
 import { EMPTY_BROWSE, browse } from "../../src/web/lib/sessions.js";
 import { setState, type StreamEvent } from "../../src/web/lib/store.js";
+import { FAILED_ENTRIES, FAILED_REASONS } from "../helpers/failed-calls.js";
 import { call, edit, linesOf, open, reply, result, usage, user, view } from "../helpers/pi.js";
 import { REPO } from "../helpers/store.js";
 
@@ -49,6 +50,7 @@ function show(v: SessionView, hash = "#/s/demo-1"): void {
   render(<App />);
   send({ kind: "snapshot", data: snapshotOf(header, v, "m", 1) });
 }
+const events = (v: SessionView) => eventsOf(v.usage, v.blocks, failedCallsOf(v.blocks, v.usage.length));
 const region = (name: string) => screen.getByRole("region", { name });
 const text = (name: string) => region(name).textContent!;
 const slider = () => screen.getByRole("slider", { name: "Request on show" });
@@ -211,6 +213,29 @@ describe("the views", () => {
     expect(details().textContent).toContain("run c2");
   });
 
+  it("AC-20 the failed calls panel has one row per call, and a session with none has no panel", () => {
+    show(view(FAILED_ENTRIES));
+    const rows = screen.getAllByTestId("failed-row");
+    expect(rows.map((r) => r.lastElementChild!.textContent)).toEqual(FAILED_REASONS);
+    expect([...rows[5]!.children].slice(0, 4).map((c) => c.textContent)).toEqual(["1", "6", "read", "/work/demo/gone.md"]);
+    fireEvent.click(rows[5]!);
+    expect(screen.getByRole("complementary", { name: "Block details" }).textContent).toContain("read: /work/demo/gone.md");
+    cleanup();
+    act(() => goHome());
+    show(view([user("go"), reply("fine")]));
+    expect(screen.queryByRole("region", { name: "Failed calls" })).toBeNull();
+  });
+
+  it("AC-16 the failed calls of each turn are as many as the turn counts, also after an edit of the call", () => {
+    const edited = view([user("go"), reply([call("c1")], { stopReason: "toolUse" }), result("c1", "bad", { isError: true }), reply("one"), edit("e2", [call("c1")]), user("more"), reply("two")]);
+    expect(edited.blocks.filter((b) => b.type === "tool.call" && b.status === "failed").length).toBe(2);
+    expect(events(edited).filter((e) => e.kind === "failed").map((e) => e.request)).toEqual([1]);
+    for (const v of [edited, view(FAILED_ENTRIES), ...FIXTURES.map(fixture)]) {
+      const calls = failedCallsOf(v.blocks, v.usage.length);
+      for (const t of v.turns) expect(calls.filter((c) => c.block.turnIndex === t.index)).toHaveLength(t.tools.failed);
+    }
+  });
+
   it("AC-19 the page shows the diagnostics when a count is not 0", () => {
     const v = view([user("a"), reply("b")]);
     show(v);
@@ -242,9 +267,9 @@ describe("the blocks of an earlier request", () => {
       user("go"), reply([call("c1")], { stopReason: "toolUse" }), result("c1", "bad", { isError: true }), reply("one"), edit("e3", null),
       user("more"), reply("two", { model: "model-b" }), { type: "compaction", summary: "short", firstKeptEntryId: "e6" }, user("again"), reply("three", { model: "model-b" }),
     ]);
-    expect(eventsOf(v.usage, v.blocks).map((e) => [e.request, e.kind])).toEqual(expect.arrayContaining([[1, "failed"], [3, "model"], [4, "compact"]]));
+    expect(events(v).map((e) => [e.request, e.kind])).toEqual(expect.arrayContaining([[1, "failed"], [3, "model"], [4, "compact"]]));
     const w = view([user("go"), reply("one"), user("more"), reply("two"), edit("e1", null), user("again"), reply("three")]);
-    expect(eventsOf(w.usage, w.blocks).map((e) => [e.request, e.kind])).toEqual([[3, "edit"]]);
+    expect(events(w).map((e) => [e.request, e.kind])).toEqual([[3, "edit"]]);
   });
 });
 

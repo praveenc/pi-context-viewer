@@ -85,18 +85,33 @@ export interface Event {
   block?: string;
 }
 
-const isFailedCall = (b: Block): boolean => b.type === "tool.call" && b.status === "failed";
+export interface FailedCall {
+  block: Block;
+  /** The request whose reply made the call. Absent when the call was in no request and waits for none. */
+  request?: number;
+}
+
+/** The failed calls in the order of the session. An edited copy of a call is not a call of its own. */
+export function failedCallsOf(blocks: Block[], requests: number): FailedCall[] {
+  return blocks.filter((b) => b.type === "tool.call" && b.status === "failed" && b.call?.id === b.id).map((block) => {
+    // A call is first in the window of the request after the one that made it.
+    const first = block.spans[0]?.[0] ?? (block.state === "waiting" ? requests + 1 : 0);
+    return first > 1 ? { block, request: first - 1 } : { block };
+  });
+}
 
 /** The first failed call of each turn. */
-export function firstFailedCalls(blocks: Block[]): Map<number, string> {
+export function firstFailedCalls(calls: FailedCall[]): Map<number, string> {
   const out = new Map<number, string>();
-  for (const b of blocks) if (isFailedCall(b) && b.turnIndex !== undefined && !out.has(b.turnIndex)) out.set(b.turnIndex, b.id);
+  for (const { block: b } of calls) if (b.turnIndex !== undefined && !out.has(b.turnIndex)) out.set(b.turnIndex, b.id);
   return out;
 }
 
 /** The events of the session, in request order. */
-export function eventsOf(usage: UsagePoint[], blocks: Block[]): Event[] {
+export function eventsOf(usage: UsagePoint[], blocks: Block[], calls: FailedCall[]): Event[] {
   const out: Event[] = [];
+  const failed = new Set(calls.map((c) => c.block));
+  for (const { block, request } of calls) if (request !== undefined) out.push({ kind: "failed", request, text: block.title, block: block.id });
   const last = usage.length;
   usage.forEach((u, i) => {
     const before = usage[i - 1];
@@ -105,10 +120,7 @@ export function eventsOf(usage: UsagePoint[], blocks: Block[]): Event[] {
   });
   const edits = new Map<number, number>();
   for (const b of blocks) {
-    if (isFailedCall(b)) {
-      const first = b.spans[0]?.[0] ?? (b.state === "waiting" ? last + 1 : 0);
-      if (first > 1) out.push({ kind: "failed", request: first - 1, text: b.title, block: b.id });
-    } else if (b.reason === "edit") {
+    if (b.reason === "edit" && !failed.has(b)) {
       const next = (b.spans.at(-1)?.[1] ?? last) + 1;
       if (next <= last) edits.set(next, (edits.get(next) ?? 0) + 1);
     }
