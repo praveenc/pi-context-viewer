@@ -122,6 +122,24 @@ test("AC-20 a failed-call mark and the failed count of a turn open the call, als
   await expect(count).toBeFocused();
 });
 
+test("AC-20 the failed calls panel lists each failed call and opens it", async ({ page, pcv }) => {
+  await pcv.open(page, "f01-plain");
+  await expect(region(page, "Failed calls")).toHaveCount(0);
+  await pcv.open(page, FAILED_ID);
+  const panel = region(page, "Failed calls");
+  await expect(panel.getByTestId("failed-row")).toHaveCount(8);
+  await expect(panel.getByTestId("failed-row").first()).toContainText("Command exited with code 1");
+  const details = page.getByRole("complementary", { name: "Block details" });
+  await panel.getByTestId("failed-row").nth(2).getByText("Command timed out").click();
+  await expect(details).toContainText("bash: sleep 90");
+  await page.keyboard.press("Escape");
+  const name = panel.getByRole("button", { name: "sleep 90" });
+  await expect(name).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(details).toContainText("bash: tail -f demo.log");
+});
+
 test("AC-20 an appended request updates the headline", async ({ page, ownPcv }) => {
   await ownPcv.open(page, "f01-plain");
   const head = region(page, "Context window");
@@ -153,7 +171,7 @@ for (const width of [1280, 1920]) {
     await page.goto(pcv.url);
     await expect(page.getByRole("region", { name: "Sessions" }).getByRole("row").nth(1)).toBeVisible();
     expect(await fits(), "session list").toBeLessThanOrEqual(0);
-    for (const fixture of ["f01-plain", "f07-edits", "f17-skills-files", "f21-children"]) {
+    for (const fixture of ["f01-plain", "f07-edits", "f17-skills-files", "f21-children", FAILED_ID]) {
       await pcv.open(page, fixture);
       await expect(region(page, "Turns")).toBeVisible();
       expect(await fits(), fixture).toBeLessThanOrEqual(0);
