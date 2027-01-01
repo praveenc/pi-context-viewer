@@ -30,6 +30,7 @@ pcv is a local, read-only web app that shows what fills the context window of a 
 ## Done
 
 - These must exit 0: `node scripts/verify.mjs --part static`, `node scripts/verify.mjs --part unit`, `npm run build` and, when you change the page, the server or the adapter, `node scripts/verify.mjs --part e2e`.
+- CI (`.github/workflows/ci.yml`) runs the same gates on each pull request. A pull request is ready when CI passes.
 - For a quick loop: `npm run typecheck`, `npm run lint`, `npx vitest run <file>`.
 - The browser tests use the locally installed Chromium and only invented sessions. They cannot judge the look: open the page when you change it.
 

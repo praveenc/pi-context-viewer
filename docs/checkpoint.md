@@ -27,7 +27,7 @@ Take the next item from the known gaps with the owner.
 - The built-in window sizes are those of pi-ai 1.12.0. For a new pi version, run `node scripts/window-sizes.mjs <pi-ai folder>`. A model that is not in the catalog has no size.
 - The pi adapter reads a file again in full for the listing each time the file changes. For a large live session that is one full read at each refresh.
 - `adapter.list` gets no manifest, so the listing shows no percentage for a size that only a user manifest gives. An open session shows it.
-- There is no CI workflow and no `doctor` command (D-20).
+- There is no `doctor` command (D-20).
 - The chart loses the mark of an edit when a later compaction drops the block.
 - The gap of an earlier request does not open in the inspector.
 - `cacheRead` has no provenance, so an estimated count shows without "~".
