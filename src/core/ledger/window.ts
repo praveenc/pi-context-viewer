@@ -160,7 +160,13 @@ export class ContextWalk {
     const now = this.wanted(e);
     if (!before.length && !now.length) return;
     const keep = new Set(now);
-    for (const h of before) if (!keep.has(h)) this.leave(h);
+    const edit = this.editOf(e);
+    for (const h of before) {
+      if (keep.has(h)) continue;
+      // A compaction puts an edited block back for a moment. Only a block that a request held counts.
+      if (edit && edit !== h.entry && h.since <= this.requests.length) h.editedOutAt = this.requests.length + 1;
+      this.leave(h);
+    }
     for (const h of now) if (h.since === 0) this.enter(h);
     this.shown.set(e, now);
   }

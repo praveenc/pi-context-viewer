@@ -81,6 +81,8 @@ function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: s
   if (h.turn !== undefined) b.turnIndex = h.turn;
   if (h.entry.timestamp !== undefined) b.timestamp = h.entry.timestamp;
   if (state === "leaving" || state === "out") b.reason = walk.reason(h);
+  // Thinking can be absent from the last request before the edit, and a block can come back at once.
+  if (h.editedOutAt !== undefined && spans.some(([, to]) => to === h.editedOutAt! - 1)) b.editedOutAt = h.editedOutAt;
   if (c && h.call) {
     b.call = { id: h.call.id, tool: c.tool, target };
     const failure = failures.get(h.call);
