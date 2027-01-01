@@ -3,6 +3,7 @@
 import type { JSX, ReactNode } from "react";
 import type { Block, Provenance, SessionView } from "../../core/types.js";
 import { fmtPct, fmtTokens, PROVENANCE } from "../lib/format.js";
+import { exitLabel } from "./common.js";
 import { BlockBody } from "./Content.js";
 
 const STATE: Record<Block["state"], string> = {
@@ -94,7 +95,7 @@ function Facts({ view, b }: { view: SessionView; b: Block }): JSX.Element {
   if (b.turnIndex !== undefined) rows.push(["Turn", b.turnIndex]);
   if (!gap) rows.push(["Time", b.timestamp ? new Date(b.timestamp).toLocaleString() : "not recorded"]);
   if (b.call) rows.push(["Tool", <code>{b.call.tool}</code>], ["Argument", b.call.target ? <code>{b.call.target}</code> : "not recorded"]);
-  if (b.call?.reason) rows.push(["Why it failed", b.call.reason]);
+  if (b.call?.reason) rows.push(["Why it failed", <>{b.call.reason}{exitLabel(b) && <> <span className="tag" data-tip="The command printed something, so its output can still be useful">{exitLabel(b)}</span></>}</>]);
   for (const [k, v] of Object.entries(b.meta)) {
     if (!META_HIDDEN.has(k)) rows.push([META[k] ?? k, v === true ? "yes" : v === false ? "no" : String(v)]);
   }

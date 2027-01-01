@@ -4,7 +4,7 @@ import { plural } from "../lib/format.js";
 import { type FailedCall } from "../lib/moment.js";
 import { openBlock } from "../lib/nav.js";
 import { useStore } from "../lib/store.js";
-import { blockTitle } from "./common.js";
+import { blockTitle, exitLabel } from "./common.js";
 
 const MISSING = "not recorded";
 
@@ -12,6 +12,7 @@ function CallRow({ f, on }: { f: FailedCall; on: boolean }): JSX.Element {
   const { block: b, request } = f;
   const target = b.call?.target || blockTitle(b);
   const reason = b.call?.reason ?? MISSING;
+  const label = exitLabel(b);
   const button = useRef<HTMLButtonElement>(null);
   // The focus goes to the button first, so it can come back there when the details close.
   const go = (): void => {
@@ -24,7 +25,7 @@ function CallRow({ f, on }: { f: FailedCall; on: boolean }): JSX.Element {
       <td>{request ?? <span className="hint">{MISSING}</span>}</td>
       <td className="clip" data-tip={b.call?.tool}>{b.call?.tool}</td>
       <td><div className="nm"><button ref={button} type="button" className="name" data-tip={target} onClick={(e) => { e.stopPropagation(); go(); }}>{target}</button></div></td>
-      <td className="clip" data-tip={reason}>{reason}</td>
+      <td className="clip" data-tip={label ? `${reason}. The output can still be useful.` : reason}>{label ?? reason}</td>
     </tr>
   );
 }

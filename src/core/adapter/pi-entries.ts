@@ -27,6 +27,14 @@ const cut = (line: string): string => (line.length <= TITLE_MAX ? line : `${line
 
 /** pi ends the text of a failed bash result with one of these lines. The lines before it are the output. */
 const BASH_STATUS = /^Command (exited with code -?\d+$|timed out after |aborted$|terminated without an exit code$)/;
+/** The exit code of a failed bash result with output. pi writes "(no output)" when there is none. */
+function exitWithOutput(tool: unknown, s: string): number | undefined {
+  if (tool !== "bash") return undefined;
+  const lines = s.split(/\r?\n/).filter((l) => l.trim());
+  const code = /^Command exited with code (-?\d+)$/.exec(lines.pop() ?? "")?.[1];
+  const printed = lines.length > 1 || (lines.length === 1 && lines[0] !== "(no output)");
+  return code !== undefined && printed ? Number(code) : undefined;
+}
 /** Why a call failed: the status line of bash, else the first line that is not blank. */
 function failureOf(tool: unknown, s: string): string {
   const last = tool === "bash" ? linesOf(s).at(-1) : undefined;
@@ -247,9 +255,10 @@ function message(m: Obj, keep: boolean): Partial<Entry> & Pick<Entry, "kind"> {
       const isError = m.isError === true;
       const pieces = contentPieces(m.content, "result", keep);
       const said = isError ? itemsOf(m.content).find((i): i is Obj => isObj(i) && i.type === "text" && text(i.text) !== "") : undefined;
+      const exit = said && exitWithOutput(m.toolName, text(said.text));
       return {
         kind: "result", pieces, usage: usageOf(m.usage), callId: optional(m.toolCallId), tool: optional(m.toolName), isError,
-        nested: nestedOf(m.nestedCalls), ...(said ? { reason: lazy(() => failureOf(m.toolName, text(said.text))) } : {}),
+        nested: nestedOf(m.nestedCalls), ...(said ? { reason: lazy(() => failureOf(m.toolName, text(said.text))) } : {}), ...(exit === undefined ? {} : { exitWithOutput: exit }),
       };
     }
     case "bashExecution": {
