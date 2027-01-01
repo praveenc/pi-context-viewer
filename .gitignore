@@ -10,3 +10,7 @@ tmp/
 
 # Written by scripts/verify.mjs. It holds local paths and measurements. Never commit.
 evidence/
+
+# Instructions for agents that hold for one machine only. Never commit.
+*.local.md
+.pi/APPEND_SYSTEM.md
