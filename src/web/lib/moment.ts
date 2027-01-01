@@ -81,6 +81,17 @@ export interface Event {
   /** The first request with the change. For a failed call: the request whose reply made the call. */
   request: number;
   text: string;
+  /** The block of a failed call. */
+  block?: string;
+}
+
+const isFailedCall = (b: Block): boolean => b.type === "tool.call" && b.status === "failed";
+
+/** The first failed call of each turn. */
+export function firstFailedCalls(blocks: Block[]): Map<number, string> {
+  const out = new Map<number, string>();
+  for (const b of blocks) if (isFailedCall(b) && b.turnIndex !== undefined && !out.has(b.turnIndex)) out.set(b.turnIndex, b.id);
+  return out;
 }
 
 /** The events of the session, in request order. */
@@ -94,9 +105,9 @@ export function eventsOf(usage: UsagePoint[], blocks: Block[]): Event[] {
   });
   const edits = new Map<number, number>();
   for (const b of blocks) {
-    if (b.type === "tool.call" && b.status === "failed") {
+    if (isFailedCall(b)) {
       const first = b.spans[0]?.[0] ?? (b.state === "waiting" ? last + 1 : 0);
-      if (first > 1) out.push({ kind: "failed", request: first - 1, text: b.title });
+      if (first > 1) out.push({ kind: "failed", request: first - 1, text: b.title, block: b.id });
     } else if (b.reason === "edit") {
       const next = (b.spans.at(-1)?.[1] ?? last) + 1;
       if (next <= last) edits.set(next, (edits.get(next) ?? 0) + 1);

@@ -5,6 +5,7 @@ import { Fragment, memo, useMemo, useState, type JSX } from "react";
 import { ASPECTS, type Aspect, type SessionView } from "../../core/types.js";
 import { fmtPct, fmtTokens, plural } from "../lib/format.js";
 import { tokensByPart, type UsagePoint } from "../lib/moment.js";
+import { openBlock } from "../lib/nav.js";
 import { partColor } from "../lib/parts.js";
 import { setFilter, setState, showRequest } from "../lib/store.js";
 import { CostText, Status, Tok, useNumberStyle } from "./common.js";
@@ -57,7 +58,7 @@ function showBlocks(turn: number): void {
   document.getElementById("h-blocks")?.scrollIntoView?.({ block: "center" });
 }
 
-const TurnRow = memo(function TurnRow({ t, last, scale, before, parts, open, toggle }: { t: TurnSummary; last: UsagePoint | undefined; scale: number; before: UsagePoint | undefined; parts: Map<string, Aspect>; open: boolean; toggle: (turn: number) => void }): JSX.Element {
+const TurnRow = memo(function TurnRow({ t, failedCall, last, scale, before, parts, open, toggle }: { t: TurnSummary; failedCall: string | undefined; last: UsagePoint | undefined; scale: number; before: UsagePoint | undefined; parts: Map<string, Aspect>; open: boolean; toggle: (turn: number) => void }): JSX.Element {
   useNumberStyle();
   const by = last && tokensByPart(last.byType, parts);
   const { ok, failed, missing, pending, total } = t.tools;
@@ -76,7 +77,9 @@ const TurnRow = memo(function TurnRow({ t, last, scale, before, parts, open, tog
       <td className="r c-more">{t.requests.toLocaleString("en-US")}{t.failedAttempts > 0 && <small>{`+${t.failedAttempts} failed`}</small>}</td>
       <td className="c-tools">
         {total === 0 && <span className="hint">no calls</span>}
-        {ok > 0 && <Status status="ok" count={ok} />}{failed > 0 && <Status status="failed" count={failed} />}{missing > 0 && <Status status="missing" count={missing} />}{pending > 0 && <Status status="pending" count={pending} />}
+        {ok > 0 && <Status status="ok" count={ok} />}{failed > 0 && (failedCall === undefined
+          ? <Status status="failed" count={failed} />
+          : <button type="button" className="lnk" aria-label={`${failed.toLocaleString("en-US")} failed. Open the first failed call of ${t.index ? `turn ${t.index}` : "the start"}`} data-tip="Open the first failed call" onClick={() => openBlock(failedCall)}><Status status="failed" count={failed} /></button>)}{missing > 0 && <Status status="missing" count={missing} />}{pending > 0 && <Status status="pending" count={pending} />}
         {t.nestedCalls > 0 && <small data-tip="Tools that a script called. They take no tokens in the window">{plural(t.nestedCalls, "nested call")}</small>}
       </td>
       <td className="r"><CostText usd={t.cost?.total} provenance={t.cost?.provenance} /></td>
@@ -84,7 +87,7 @@ const TurnRow = memo(function TurnRow({ t, last, scale, before, parts, open, tog
   );
 });
 
-export const Turns = memo(function Turns({ turns, usage, parts }: { turns: TurnSummary[]; usage: UsagePoint[]; parts: Map<string, Aspect> }): JSX.Element {
+export const Turns = memo(function Turns({ turns, failedCalls, usage, parts }: { turns: TurnSummary[]; failedCalls: Map<number, string>; usage: UsagePoint[]; parts: Map<string, Aspect> }): JSX.Element {
   useNumberStyle();
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
@@ -123,7 +126,7 @@ export const Turns = memo(function Turns({ turns, usage, parts }: { turns: TurnS
               const before = points[0] && usage[points[0].request - 2];
               return (
                 <Fragment key={t.index}>
-                  <TurnRow t={t} last={points.at(-1)} scale={scale} before={before} parts={parts} open={open.has(t.index)} toggle={toggle} />
+                  <TurnRow t={t} failedCall={failedCalls.get(t.index)} last={points.at(-1)} scale={scale} before={before} parts={parts} open={open.has(t.index)} toggle={toggle} />
                   {open.has(t.index) && (
                     <tr className="wx"><td colSpan={7}>
                       {points.length > 0 ? <Requests points={points} before={before} /> : <p className="hint">This turn has no request.</p>}

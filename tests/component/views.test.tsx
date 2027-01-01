@@ -185,13 +185,30 @@ describe("the views", () => {
     const turn = screen.getAllByTestId("turn-row")[0]!;
     expect(turn.textContent).toContain("1 ok");
     expect(turn.textContent).toContain("1 failed");
-    fireEvent.click(within(turn).getByRole("button"));
+    fireEvent.click(within(turn).getByRole("button", { name: /^Turn 1/ }));
     fireEvent.click(screen.getByRole("button", { name: "Show request 2" }));
     expect(slider().getAttribute("aria-valuenow")).toBe("2");
     fireEvent.click(screen.getByRole("button", { name: "Back to now" }));
     fireEvent.click(screen.getByRole("button", { name: "Out 1" }));
     expect(screen.getAllByTestId("table-row")).toHaveLength(1);
     expect(screen.getByTestId("table-row").textContent).toMatch(/out · edit/);
+  });
+
+  it("AC-20 a failed-call mark, its line in the facts and the failed count of a turn open the call", () => {
+    const fail = (id: string) => [reply([call(id, "bash", { command: `run ${id}` })], { stopReason: "toolUse" }), result(id, "bad", { isError: true })];
+    show(view([user("go"), ...fail("c1"), reply("one"), user("more"), ...fail("c2"), ...fail("c3"), reply("end")]));
+    const details = () => screen.getByRole("complementary", { name: "Block details" });
+    const shut = () => { fireEvent.keyDown(document.body, { key: "Escape" }); };
+    fireEvent.click(screen.getAllByTestId("chart-event")[1]!);
+    expect(slider().getAttribute("aria-valuenow")).toBe("3");
+    expect(details().textContent).toContain("run c2");
+    shut();
+    fireEvent.keyDown(slider(), { key: "ArrowRight" });
+    fireEvent.click(within(screen.getByTestId("as-of")).getByRole("button", { name: "bash: run c3" }));
+    expect(details().textContent).toContain("run c3");
+    shut();
+    fireEvent.click(screen.getByRole("button", { name: "2 failed. Open the first failed call of turn 2" }));
+    expect(details().textContent).toContain("run c2");
   });
 
   it("AC-19 the page shows the diagnostics when a count is not 0", () => {
