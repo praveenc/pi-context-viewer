@@ -1,11 +1,13 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
 // The window over the requests: a stack of parts for each request, the size of the window, and marks
 // for compactions, edits, model changes and failed calls. A click or an arrow key chooses a request.
+// A slider can hold no other control, so the keyboard opens a failed call from the facts below it.
 import { memo, useMemo, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import { ASPECTS, type Aspect } from "../../core/types.js";
 import { binSize, columnsOf, niceTop } from "../lib/chart.js";
 import { fmtPct, fmtTokens, plural } from "../lib/format.js";
 import { tokensByPart, type Event, type EventKind, type UsagePoint } from "../lib/moment.js";
+import { openBlock } from "../lib/nav.js";
 import { partColor } from "../lib/parts.js";
 import { showRequest } from "../lib/store.js";
 import { CostText, EVENT_LABEL, GLYPH, Gly, Sw, Tok, useNumberStyle, useWidth } from "./common.js";
@@ -120,12 +122,20 @@ const Plot = memo(function Plot({ usage, parts, events, g }: { usage: UsagePoint
       <text x={LEFT - 7} y={NUMBERS} textAnchor="end">Req</text>
       {usage.map((u, i) => ((i + 1) % every === 0 || (i === 0 && x(every - 1) - x(0) >= digits)) && <text key={i} x={x(i) + cw / bin / 2} y={NUMBERS} textAnchor="middle">{u.request}</text>)}
       {events.length > 0 && <text x={LEFT - 7} y={EVENTS + 4} textAnchor="end">Events</text>}
-      {marksOf(events, g).map((k) => (
-        <g key={k.x} transform={`translate(${k.x},${EVENTS})`} className="ev" data-kind={topKind(k.events)} data-testid="chart-event" data-tip={eventText(k.events)}>
-          <rect x={-8} y={-9} width={16} height={18} fill="transparent" />
-          {GLYPH[topKind(k.events)]}
-        </g>
-      ))}
+      {marksOf(events, g).map((k) => {
+        const failed = k.events.find((e) => e.block !== undefined);
+        const open = failed && ((e: MouseEvent): void => {
+          e.stopPropagation();
+          showRequest(failed.request);
+          openBlock(failed.block!);
+        });
+        return (
+          <g key={k.x} transform={`translate(${k.x},${EVENTS})`} className="ev" data-kind={topKind(k.events)} data-testid="chart-event" data-tip={eventText(k.events) + (open ? "\nClick to open the failed call." : "")} onClick={open}>
+            <rect x={-8} y={-9} width={16} height={18} fill="transparent" />
+            {GLYPH[topKind(k.events)]}
+          </g>
+        );
+      })}
     </>
   );
 });
@@ -137,7 +147,7 @@ function Facts({ u, last, events }: { u: UsagePoint; last: number; events: Event
     <div className="asof" data-testid="as-of" aria-live="polite">
       <p><b>Request {u.request} of {last}{u.request === last && ", now"}</b>{u.turnIndex > 0 && ` · turn ${u.turnIndex}`} · {u.model || "model not recorded"}, thinking {u.thinkingLevel || "not recorded"} · <b>{usedText(u)}</b></p>
       <p>Output {count(u.outputTokens, u.promptProvenance === "derived")} · cache read {count(u.cacheRead, u.cacheReadProvenance === "estimated")} · cache write {count(u.cacheWrite)} · cost <CostText usd={u.cost?.total} provenance={u.cost?.provenance} /></p>
-      {events.slice(0, 4).map((e, i) => <p key={i}><Gly k={e.kind} />{EVENT_LABEL[e.kind]}: {e.text}</p>)}
+      {events.slice(0, 4).map((e, i) => <p key={i}><Gly k={e.kind} />{EVENT_LABEL[e.kind]}: {e.block === undefined ? e.text : <button type="button" className="lnk" onClick={() => openBlock(e.block!)}>{e.text}</button>}</p>)}
       {events.length > 4 && <p>and {plural(events.length - 4, "more event")}</p>}
     </div>
   );

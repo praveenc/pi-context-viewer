@@ -4,6 +4,10 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- A click on a failed-call mark in the chart shows its request and opens the call. The failed count of a turn opens the first failed call of that turn. From the keyboard, choose the request in the chart and open the call from the facts below it.
+
 ### Fixed
 
 - A cache read count that the provider estimated shows with "~".

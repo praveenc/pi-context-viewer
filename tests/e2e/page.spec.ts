@@ -97,6 +97,31 @@ test("AC-20 a failed bash call says how the command ended, not what it printed f
   await expect(why).not.toContainText("12 checks pass");
 });
 
+test("AC-20 a failed-call mark and the failed count of a turn open the call, also from the keyboard", async ({ page, pcv }) => {
+  await pcv.open(page, FAILED_ID);
+  const details = page.getByRole("complementary", { name: "Block details" });
+  const slider = page.getByRole("slider", { name: "Request on show" });
+  await page.getByTestId("chart-event").nth(2).click();
+  await expect(slider).toHaveAttribute("aria-valuenow", "3");
+  await expect(details).toContainText("bash: sleep 90");
+  await page.keyboard.press("Escape");
+  await expect(slider).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  const fact = page.getByTestId("as-of").getByRole("button", { name: "bash: tail -f demo.log" });
+  await expect(fact).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(details).toContainText("bash: tail -f demo.log");
+  await page.keyboard.press("Escape");
+  await expect(fact).toBeFocused();
+  const count = region(page, "Turns").getByRole("button", { name: /^8 failed/ });
+  await count.focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toContainText("bash: npm test; grep -c nothing notes.md");
+  await page.keyboard.press("Escape");
+  await expect(count).toBeFocused();
+});
+
 test("AC-20 an appended request updates the headline", async ({ page, ownPcv }) => {
   await ownPcv.open(page, "f01-plain");
   const head = region(page, "Context window");
@@ -150,7 +175,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto(pcv.url);
     await expect(page.getByRole("region", { name: "Sessions" }).getByRole("row").nth(1)).toBeVisible();
     await check("session list");
-    for (const fixture of ["f01-plain", "f04-compaction", "f26-cost-unknown"]) {
+    for (const fixture of ["f01-plain", "f04-compaction", "f26-cost-unknown", FAILED_ID]) {
       await pcv.open(page, fixture);
       await expect(region(page, "Turns")).toBeVisible();
       await check(fixture);
