@@ -83,8 +83,10 @@ function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: s
   if (state === "leaving" || state === "out") b.reason = walk.reason(h);
   if (c && h.call) {
     b.call = { id: h.call.id, tool: c.tool, target };
-    const reason = failures.get(h.call)?.reason?.();
+    const failure = failures.get(h.call);
+    const reason = failure?.reason?.();
     if (reason) b.call.reason = reason;
+    if (failure?.exitWithOutput !== undefined) b.call.exitWithOutput = failure.exitWithOutput;
     const following = nextCalls.get(h);
     if (following) b.call.next = { id: following.id, same: following.piece.call!.digest === c.digest };
   }

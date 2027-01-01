@@ -94,6 +94,8 @@ test("AC-20 a failed bash call says how the command ended, not what it printed f
   const details = page.getByRole("complementary", { name: "Block details" });
   const why = details.locator("dl.kv > div").filter({ hasText: "Why it failed" });
   await expect(why).toContainText("Command exited with code 1");
+  await expect(why).toContainText("exit 1, has output");
+  await expect(details.locator("dl.kv > div").filter({ hasText: "Status" })).toContainText("failed");
   await expect(why).not.toContainText("12 checks pass");
 });
 
@@ -128,7 +130,8 @@ test("AC-20 the failed calls panel lists each failed call and opens it", async (
   await pcv.open(page, FAILED_ID);
   const panel = region(page, "Failed calls");
   await expect(panel.getByTestId("failed-row")).toHaveCount(8);
-  await expect(panel.getByTestId("failed-row").first()).toContainText("Command exited with code 1");
+  await expect(panel.getByTestId("failed-row").first()).toContainText("exit 1, has output");
+  await expect(panel.getByTestId("failed-row").nth(1)).toContainText("Command exited with code 1");
   const details = page.getByRole("complementary", { name: "Block details" });
   await panel.getByTestId("failed-row").nth(2).getByText("Command timed out").click();
   await expect(details).toContainText("bash: sleep 90");

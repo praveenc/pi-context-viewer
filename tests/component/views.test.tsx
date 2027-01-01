@@ -216,7 +216,7 @@ describe("the views", () => {
   it("AC-20 the failed calls panel has one row per call, and a session with none has no panel", () => {
     show(view(FAILED_ENTRIES));
     const rows = screen.getAllByTestId("failed-row");
-    expect(rows.map((r) => r.lastElementChild!.textContent)).toEqual(FAILED_REASONS);
+    expect(rows.map((r) => r.lastElementChild!.textContent)).toEqual(["exit 1, has output", ...FAILED_REASONS.slice(1)]);
     expect([...rows[5]!.children].slice(0, 4).map((c) => c.textContent)).toEqual(["1", "6", "read", "/work/demo/gone.md"]);
     fireEvent.click(rows[5]!);
     expect(screen.getByRole("complementary", { name: "Block details" }).textContent).toContain("read: /work/demo/gone.md");
