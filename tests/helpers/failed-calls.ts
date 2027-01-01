@@ -5,7 +5,7 @@ export const FAILED_ID = "failed-calls";
 
 const FAILED: { tool: string; args: object; output: string; reason: string }[] = [
   { tool: "bash", args: { command: "npm test; grep -c nothing notes.md" }, output: "12 checks pass\nreport is ready\n\n0\n\n\nCommand exited with code 1", reason: "Command exited with code 1" },
-  { tool: "bash", args: { command: "false" }, output: "Command exited with code 1", reason: "Command exited with code 1" },
+  { tool: "bash", args: { command: "false" }, output: "(no output)\n\nCommand exited with code 1", reason: "Command exited with code 1" },
   { tool: "bash", args: { command: "sleep 90" }, output: "waiting\n\nCommand timed out after 60 seconds", reason: "Command timed out after 60 seconds" },
   { tool: "bash", args: { command: "tail -f demo.log" }, output: "first event\n\nCommand aborted", reason: "Command aborted" },
   { tool: "bash", args: { command: "serve demo" }, output: "\nThe shell did not start\nsecond line", reason: "The shell did not start" },

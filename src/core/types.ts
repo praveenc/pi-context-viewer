@@ -42,6 +42,8 @@ interface CallInfo {
   target: string;
   /** Why the call failed. Redacted. */
   reason?: string;
+  /** The exit code of a failed bash call that printed something. Its output can still be useful. */
+  exitWithOutput?: number;
   /** Only on the block of a failed call: the first tool call after its result in the turn. `same` when tool and arguments are equal. */
   next?: { id: string; same: boolean };
 }

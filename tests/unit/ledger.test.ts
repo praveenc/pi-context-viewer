@@ -175,6 +175,16 @@ describe("turns and titles of blocks", () => {
     expect(block(v, "e3:0")).toMatchObject({ chars: 62, call: { reason: FAILED_REASONS[0] } });
   });
 
+  it("AC-16 a failed bash call with output has its exit code, and stays failed", () => {
+    const shape = (output: string, toolName = "bash") => block(view([user("go"), reply([call("a", toolName)], { stopReason: "toolUse" }), result("a", output, { toolName, isError: true })]), "e2:0");
+    const code = (output: string, tool?: string) => shape(output, tool).call!.exitWithOutput;
+    expect(shape("x\n\nCommand exited with code 2")).toMatchObject({ status: "failed", call: { exitWithOutput: 2 } });
+    expect(code("(no output)\nmore\n\nCommand exited with code 1")).toBe(1);
+    for (const none of ["Command exited with code 1", "\n \nCommand exited with code 1", "(no output)\n\nCommand exited with code 1", "x\n\nCommand aborted", "x\n\nCommand timed out after 5 seconds", "x"]) expect(code(none), none).toBeUndefined();
+    expect(code("x\n\nCommand exited with code 1", "edit")).toBeUndefined();
+    expect(block(view(FAILED_ENTRIES), "e3:0").call?.exitWithOutput).toBe(1);
+  });
+
   it("AC-16 a failed call names the next tool call of the turn, and says when it is the same call", () => {
     const fail = (id: string) => result(id, "bad", { isError: true });
     const v = view([

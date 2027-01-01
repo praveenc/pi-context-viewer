@@ -78,6 +78,9 @@ export function CostText({ usd, provenance, partial = false }: { usd: number | n
   );
 }
 
+/** The label of a failed bash call that printed something. The call stays failed. */
+export const exitLabel = (b: Block): string | undefined => (b.call?.exitWithOutput === undefined ? undefined : `exit ${b.call.exitWithOutput}, has output`);
+
 export const blockTitle = (b: Block): string => (b.type === GAP_TYPE ? GAP_LABEL : b.title || b.type);
 
 /** A row of buttons of which one is on. */

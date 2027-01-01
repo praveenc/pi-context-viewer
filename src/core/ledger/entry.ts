@@ -87,6 +87,7 @@ export interface Entry {
   tool?: string;
   isError?: boolean;
   reason?: Lazy;
+  exitWithOutput?: number;
   nested?: { calls: NestedCall[]; complete?: boolean };
   /** User shell command. */
   bashFailed?: boolean;
