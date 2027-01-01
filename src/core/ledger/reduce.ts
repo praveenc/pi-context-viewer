@@ -99,9 +99,9 @@ function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: s
 function gapBlock(r: Request, manifest: CompiledManifest): Block {
   const def = manifest.byId.get(GAP)!;
   return {
-    id: GAP, type: def.id, group: gapGroup(r.promptRecorded), aspect: def.aspect, title: def.label,
+    id: GAP, type: def.id, group: gapGroup(r.point.promptRecorded), aspect: def.aspect, title: def.label,
     chars: 0, tokens: r.gap, pctOfWindow: share(r.gap, r.point.sizeTokens), pctOfUsed: share(r.gap, r.point.used),
-    provenance: { chars: "derived", tokens: "estimated" }, state: "in", spans: [], meta: { promptRecorded: r.promptRecorded },
+    provenance: { chars: "derived", tokens: "estimated" }, state: "in", spans: [], meta: { promptRecorded: r.point.promptRecorded },
   };
 }
 

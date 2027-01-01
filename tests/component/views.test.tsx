@@ -13,7 +13,7 @@ import { eventsOf, failedCallsOf, rowsAt } from "../../src/web/lib/moment.js";
 import { EMPTY_BROWSE, browse } from "../../src/web/lib/sessions.js";
 import { setState, type StreamEvent } from "../../src/web/lib/store.js";
 import { FAILED_ENTRIES, FAILED_REASONS } from "../helpers/failed-calls.js";
-import { call, edit, linesOf, open, reply, result, usage, user, view } from "../helpers/pi.js";
+import { call, edit, linesOf, open, reply, result, system, usage, user, view } from "../helpers/pi.js";
 import { REPO } from "../helpers/store.js";
 
 const STORE = join(REPO, "fixtures", "store");
@@ -154,9 +154,7 @@ describe("the views", () => {
     expect(slider().getAttribute("aria-valuenow")).toBe("1");
     expect(screen.getByTestId("as-of").textContent).toMatch(/Request 1 of 2 · turn 1.*1\.0k tokens, 0\.50% of 200k/);
     expect(blocks().queryByRole("button", { name: "second prompt" })).toBeNull();
-    // The gap of an earlier request has a row, and nothing to open.
-    expect(blocks().getByText(GAP)).toBeTruthy();
-    expect(blocks().queryByRole("button", { name: GAP })).toBeNull();
+    expect(blocks().getByRole("button", { name: GAP })).toBeTruthy();
     const next = view([...entries, user("third"), reply("three", { usage: usage(3000) })]);
     send({ kind: "delta", data: { seq: 2, added: next.blocks, updated: [], removed: [], usage: next.usage, turns: next.turns, window: next.window } });
     expect(slider().getAttribute("aria-valuenow")).toBe("1");
@@ -180,6 +178,51 @@ describe("the views", () => {
     expect(screen.getByRole("complementary", { name: "Block details" })).toBeTruthy();
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(document.activeElement).toBe(row());
+  });
+
+  it("AC-20 the gap of an earlier request opens with the numbers and the explanation of that request", () => {
+    // The file records the prompt from request 2 on.
+    const entries = [user("first"), reply("one"), system({ sections: { base: "be brief" } }), user("second"), reply("two", { usage: usage(2000) })];
+    const details = () => screen.getByRole("complementary", { name: "Block details" });
+    const row = () => within(region("Blocks")).getByRole("button", { name: GAP });
+    show(view(entries));
+    fireEvent.click(row());
+    expect(location.hash).toBe("#/s/demo-1?b=unattributed");
+    expect(details().textContent).toContain("a request can carry text that the file does not hold");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.keyDown(slider(), { key: "ArrowLeft" });
+    fireEvent.click(row().closest("tr")!);
+    expect(location.hash).toBe("#/s/demo-1?b=unattributed%401");
+    const first = () => {
+      expect(details().textContent).toContain("does not record the system prompt");
+      expect(details().textContent).toMatch(/In requests1Characters.*Tokens~998 \(estimated\)Of window~0\.50%Of used~99\.81%/);
+      expect(details().textContent).not.toContain("State");
+    };
+    first();
+    // A new request changes nothing in it.
+    const next = view([...entries, user("third"), reply("three", { usage: usage(3000) })]);
+    send({ kind: "delta", data: { seq: 2, added: [], updated: next.blocks, removed: [], usage: next.usage, turns: next.turns, window: next.window } });
+    first();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(document.activeElement).toBe(row());
+    // A link shows the request too, so the row is there to take the focus.
+    cleanup();
+    act(() => goHome());
+    show(view(entries), "#/s/demo-1?b=unattributed%401");
+    expect(slider().getAttribute("aria-valuenow")).toBe("1");
+    first();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(document.activeElement).toBe(row());
+  });
+
+  it("AC-20 a link to a gap that is not there opens nothing", () => {
+    for (const id of ["unattributed%409", "unattributed%400", "unattributed%40x", "unattributed%402"]) {
+      // Request 2 has a total below the estimate, so it has no gap.
+      show(view([user("x".repeat(260)), reply("one"), user("y".repeat(260)), reply("two", { usage: usage(50) })]), `#/s/demo-1?b=${id}`);
+      expect(screen.queryByRole("complementary"), id).toBeNull();
+      cleanup();
+      act(() => goHome());
+    }
   });
 
   it("AC-20 a turn shows its tools by status and opens to its requests, and the state filter shows what left", () => {
@@ -252,7 +295,7 @@ describe("the blocks of an earlier request", () => {
     for (const f of FIXTURES) {
       const v = fixture(f);
       for (const u of v.usage) {
-        const rows = rowsAt(v.blocks, u);
+        const rows = rowsAt(v.blocks, u).map((r) => (r.block.type === "unattributed" ? { ...r, block: { ...r.block, id: "unattributed" } } : r));
         expect(Math.abs(rows.reduce((s, r) => s + r.tokens, 0) - u.used), `${f} request ${u.request}`).toBeLessThan(1);
         if (u !== v.usage.at(-1)) continue;
         const now = v.blocks.filter((b) => b.state === "in" || b.state === "leaving");

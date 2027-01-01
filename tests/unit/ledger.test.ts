@@ -88,6 +88,12 @@ describe("sizes", () => {
     expect(block(big, "unattributed").tokens).toBeCloseTo(50);
   });
 
+  it("AC-13 each request says if the file records its prompt", () => {
+    const v = view([user("a"), reply("one"), system({ sections: { base: "be brief" } }), user("b"), reply("two")]);
+    expect(v.usage.map((u) => u.promptRecorded)).toEqual([false, true]);
+    expect(block(v, "unattributed").meta.promptRecorded).toBe(true);
+  });
+
   it("AC-13 a percentage that fits a round size gives the size", () => {
     const v = view([user("x"), reply("a", { usage: usage(20_000, { cacheRead: 5000, contextPercent: 12.5 }) }), reply("b", { usage: usage(20_100, { contextPercent: 7.77 }) })]);
     expect(v.usage.map((u) => [u.sizeTokens, u.promptProvenance])).toEqual([[200_000, "derived"], [200_000, "reported"]]);

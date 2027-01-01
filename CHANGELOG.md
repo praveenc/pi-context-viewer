@@ -4,6 +4,10 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- The row "Not explained by the session file" of an earlier request opens its details, with the tokens, shares and explanation of that request. A link to it shows the request too.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added

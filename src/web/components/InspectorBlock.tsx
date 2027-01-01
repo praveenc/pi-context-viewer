@@ -33,7 +33,7 @@ const spanText = (spans: Block["spans"]): string => (spans.length ? spans.map(([
 function share(view: SessionView, b: Block, pct: number | null, ofWindow: boolean): string {
   if (pct !== null) return pct === 0 ? "0%" : est(b.provenance.tokens, fmtPct(pct));
   if (b.state === "waiting") return "not counted while it waits";
-  return ofWindow && view.window.sizeTokens === null ? "window size unknown" : "not recorded";
+  return ofWindow && (view.window.sizeTokens === null || b.type === "unattributed") ? "window size unknown" : "not recorded";
 }
 
 function Gap({ b }: { b: Block }): JSX.Element {
@@ -82,9 +82,10 @@ function Facts({ view, b }: { view: SessionView; b: Block }): JSX.Element {
   const rows: [string, ReactNode][] = [
     ["Part", b.aspect],
     ["Type", b.type],
-    ["State", b.reason ? `${STATE[b.state]}, because ${REASON[b.reason]}` : STATE[b.state]],
   ];
-  if (!gap) rows.push(["In requests", spanText(b.spans)]);
+  // The state is that of now. The gap of an earlier request has none: it belongs to that request only.
+  if (!gap || !b.spans.length) rows.push(["State", b.reason ? `${STATE[b.state]}, because ${REASON[b.reason]}` : STATE[b.state]]);
+  if (!gap || b.spans.length) rows.push(["In requests", spanText(b.spans)]);
   rows.push(
     ["Characters", gap ? "none, it has no text" : `${est(b.provenance.chars, fmtTokens(b.chars))} (${b.provenance.chars})`],
     ["Tokens", <span title={PROVENANCE[b.provenance.tokens].help}>{`${est(b.provenance.tokens, fmtTokens(b.tokens))} (${b.provenance.tokens})`}</span>],
