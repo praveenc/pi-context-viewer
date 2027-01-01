@@ -5,7 +5,8 @@ import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
-import { REPO, removeHome, tempHome } from "../helpers/store.js";
+import { FAILED_ID, failedSession } from "../helpers/failed-calls.js";
+import { REPO, removeHome, tempHome, writeSession } from "../helpers/store.js";
 
 const STORE = join(REPO, "fixtures", "store");
 export const FIXTURES = readdirSync(STORE).sort();
@@ -44,13 +45,14 @@ interface Pcv {
   url: string;
   /** The session file of a fixture in the temporary home. */
   file(fixture: string): string;
-  /** Open a fixture session and wait for its view. */
+  /** Open a fixture session, or the one of `FAILED_ID`, and wait for its view. */
   open(page: Page, fixture: string): Promise<void>;
 }
 
 async function start(): Promise<Pcv & { stop(): Promise<void> }> {
   const home = tempHome();
   for (const f of FIXTURES) cpSync(join(STORE, f, "sessions"), join(home, "sessions"), { recursive: true });
+  writeSession(home, FAILED_ID, failedSession());
   // The manifest of the golden files (contract section 14).
   const config = join(home, "config");
   mkdirSync(join(config, "pi-context-viewer"), { recursive: true });
@@ -91,7 +93,7 @@ async function start(): Promise<Pcv & { stop(): Promise<void> }> {
     stop,
     file: (f) => join(home, "sessions", files(f)[0]!),
     async open(page, fixture) {
-      await page.goto(`${url}#/s/${sessionId(fixture)}`);
+      await page.goto(`${url}#/s/${fixture === FAILED_ID ? fixture : sessionId(fixture)}`);
       await expect(page.getByRole("region", { name: "Context window" })).toBeVisible();
     },
   };
