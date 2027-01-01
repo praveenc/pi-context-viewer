@@ -3,6 +3,7 @@
 // never changes the layout. On a phone it takes the whole screen.
 import { useEffect, useRef } from "react";
 import type { Block, SessionView } from "../../core/types.js";
+import { gapRequest } from "../lib/moment.js";
 import { getState } from "../lib/store.js";
 import { BlockView } from "./InspectorBlock.js";
 import "./inspector.css";
@@ -22,7 +23,8 @@ export function Inspector({ sessionId, view, block, onClose, onSelect }: Inspect
   const body = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
-  const present = view.blocks.some((b) => b.id === block.id);
+  // The gap of an earlier request comes from its usage point, so the view has no block for it.
+  const present = gapRequest(block.id) !== undefined || view.blocks.some((b) => b.id === block.id);
   const title = block.type === "unattributed" ? "Not explained by the session file" : block.title;
 
   // Focus goes back to where it came from, for example the row of the table.

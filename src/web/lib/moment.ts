@@ -14,13 +14,32 @@ export interface Row {
   tokens: number;
   ofUsed: number | null;
   ofWindow: number | null;
-  /** False for the gap of an earlier request: the view has no block for it. */
-  opens: boolean;
 }
 
-export const rowNow = (block: Block): Row => ({ block, tokens: block.tokens, ofUsed: block.pctOfUsed, ofWindow: block.pctOfWindow, opens: true });
+export const rowNow = (block: Block): Row => ({ block, tokens: block.tokens, ofUsed: block.pctOfUsed, ofWindow: block.pctOfWindow });
 
 const holds = (b: Block, request: number): boolean => b.spans.some(([from, to]) => from <= request && request <= to);
+
+const shareOf = (tokens: number, total: number | null): number | null => (total ? (tokens / total) * 100 : null);
+
+const GAP_AT = new RegExp(`^${GAP_TYPE}@([1-9]\\d*)$`);
+
+/** The request in the id of an earlier gap. The gap of the last request has the id of its type, and moves on with it. */
+export function gapRequest(id: string | undefined): number | undefined {
+  const m = id === undefined ? null : GAP_AT.exec(id);
+  return m ? Number(m[1]) : undefined;
+}
+
+/** The gap of one request. The view has a block for that of the last request only. Its span tells it from that one. */
+export function gapAt(u: UsagePoint | undefined): Block | undefined {
+  const tokens = u?.byType[GAP_TYPE];
+  if (!u || !tokens) return undefined;
+  return {
+    id: `${GAP_TYPE}@${u.request}`, type: GAP_TYPE, group: u.promptRecorded ? "other" : "always-on", aspect: "Other", title: GAP_LABEL,
+    chars: 0, tokens, pctOfWindow: shareOf(tokens, u.sizeTokens), pctOfUsed: shareOf(tokens, u.used),
+    provenance: { chars: "derived", tokens: "estimated" }, state: "in", spans: [[u.request, u.request]], meta: { promptRecorded: u.promptRecorded },
+  };
+}
 
 /**
  * The blocks of an earlier request. A usage point has the tokens per block type. The estimate of a
@@ -37,25 +56,13 @@ export function rowsAt(blocks: Block[], u: UsagePoint): Row[] {
       s.count += 1;
     } else sums.set(b.type, { chars: b.chars, count: 1 });
   }
-  const row = (block: Block, tokens: number, opens: boolean): Row => ({
-    block,
-    tokens,
-    ofUsed: u.used > 0 ? (tokens / u.used) * 100 : null,
-    ofWindow: u.sizeTokens ? (tokens / u.sizeTokens) * 100 : null,
-    opens,
-  });
   const rows = held.map((b) => {
     const s = sums.get(b.type)!;
-    return row(b, (u.byType[b.type] ?? 0) * (s.chars > 0 ? b.chars / s.chars : 1 / s.count), true);
+    const tokens = (u.byType[b.type] ?? 0) * (s.chars > 0 ? b.chars / s.chars : 1 / s.count);
+    return { block: b, tokens, ofUsed: shareOf(tokens, u.used), ofWindow: shareOf(tokens, u.sizeTokens) };
   });
-  const gap = u.byType[GAP_TYPE];
-  if (gap) {
-    rows.push(row({
-      id: GAP_TYPE, type: GAP_TYPE, group: "other", aspect: "Other", title: GAP_LABEL, chars: 0, tokens: gap, pctOfWindow: null, pctOfUsed: null,
-      provenance: { chars: "derived", tokens: "estimated" }, state: "in", spans: [], meta: {},
-    }, gap, false));
-  }
-  return rows;
+  const gap = gapAt(u);
+  return gap ? [...rows, rowNow(gap)] : rows;
 }
 
 /** The harness part of each block type. Every type with tokens in a usage point has a block, or is the gap. */

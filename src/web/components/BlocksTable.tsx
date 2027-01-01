@@ -42,25 +42,22 @@ function share(pct: number | null, state: Block["state"]): string {
   return state === "waiting" ? "not counted" : "not recorded";
 }
 
-const BlockRow = memo(function BlockRow({ b, tokens, pct, max, def, opens, on, index }: { b: Block; tokens: number; pct: number | null; max: number; def: BlockTypeDef | undefined; opens: boolean; on: boolean; index: number }): JSX.Element {
+const BlockRow = memo(function BlockRow({ b, tokens, pct, max, def, on, index }: { b: Block; tokens: number; pct: number | null; max: number; def: BlockTypeDef | undefined; on: boolean; index: number }): JSX.Element {
   useNumberStyle();
   const title = blockTitle(b);
   const label = b.type === GAP_TYPE ? "Gap" : (def?.label ?? b.type);
   const button = useRef<HTMLButtonElement>(null);
   // The focus goes to the button first, so it can come back there when the details close.
   const go = (): void => {
-    if (!opens) return;
     button.current?.focus({ preventScroll: true });
     openBlock(b.id);
   };
   return (
-    <tr className={on ? "on" : undefined} data-block={opens ? b.id : undefined} data-testid="table-row" aria-rowindex={index + 2} onClick={go}>
+    <tr className={on ? "on" : undefined} data-block={b.id} data-testid="table-row" aria-rowindex={index + 2} onClick={go}>
       <td>
         <div className="nm">
           <Icon name={def?.icon ?? "help"} size={14} />
-          {opens
-            ? <button ref={button} type="button" className="name" data-open={b.id} data-tip={title} onClick={(e) => { e.stopPropagation(); go(); }}>{title}</button>
-            : <span className="name">{title}</span>}
+          <button ref={button} type="button" className="name" data-open={b.id} data-tip={title} onClick={(e) => { e.stopPropagation(); go(); }}>{title}</button>
         </div>
       </td>
       <td className="clip hide" data-tip={label}><Sw part={b.aspect} />{b.aspect}<span className="hint"> · {label}</span></td>
@@ -187,7 +184,7 @@ export const BlocksTable = memo(function BlocksTable({ blocks, usage, at }: Pick
             {before > 0 && <tr className="pad" aria-hidden="true"><td colSpan={COLUMNS} style={{ height: `${before}px` }} /></tr>}
             {shown.map(({ index }) => {
               const r = rows[index];
-              return r && <BlockRow key={r.block.id} index={index} b={r.block} tokens={r.tokens} pct={ofWindow ? r.ofWindow : r.ofUsed} max={max} def={types.get(r.block.type)} opens={r.opens} on={r.block.id === openId} />;
+              return r && <BlockRow key={r.block.id} index={index} b={r.block} tokens={r.tokens} pct={ofWindow ? r.ofWindow : r.ofUsed} max={max} def={types.get(r.block.type)} on={r.block.id === openId} />;
             })}
             {after > 0 && <tr className="pad" aria-hidden="true"><td colSpan={COLUMNS} style={{ height: `${after}px` }} /></tr>}
           </tbody>

@@ -88,6 +88,32 @@ test("AC-20 a block opens and closes with the keyboard", async ({ page, pcv }) =
   await expect(row).toBeFocused();
 });
 
+test("AC-20 the gap of an earlier request opens with the keyboard, and Back and Forward work", async ({ page, pcv }) => {
+  await pcv.open(page, "f07-edits");
+  const slider = page.getByRole("slider", { name: "Request on show" });
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await expect(slider).toHaveAttribute("aria-valuenow", "1");
+  const row = region(page, "Blocks").getByRole("button", { name: GAP });
+  await row.focus();
+  await page.keyboard.press("Enter");
+  const details = page.getByRole("complementary", { name: "Block details" });
+  await expect(details.locator("dl.kv > div").filter({ hasText: "In requests" })).toContainText("1");
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
+  await expect(row).toBeFocused();
+  await page.goBack();
+  await expect(details).toBeVisible();
+  await page.goBack();
+  await expect(details).toBeHidden();
+  await page.goForward();
+  await expect(details).toBeVisible();
+  // A new load of the link shows the same gap.
+  await page.reload();
+  await expect(details).toBeVisible();
+  await expect(slider).toHaveAttribute("aria-valuenow", "1");
+});
+
 test("AC-20 a failed bash call says how the command ended, not what it printed first", async ({ page, pcv }) => {
   await pcv.open(page, FAILED_ID);
   await region(page, "Blocks").getByRole("button", { name: /npm test; grep/ }).first().click();
