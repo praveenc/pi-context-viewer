@@ -28,5 +28,5 @@ it("the workflow runs each gate, on the lowest Node version that package.json al
   const ci = workflows.find((w) => w.f === "ci.yml")!.text;
   for (const gate of ["npm ci", "npm run build", "--part static", "--part unit", "--part e2e"]) expect(ci).toContain(gate);
   const { engines } = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")) as { engines: { node: string } };
-  expect(ci).toContain(`node: ["${engines.node.replace(">=", "")}", `);
+  expect(ci).toContain(`node: ["${/\d+\.\d+\.\d+/.exec(engines.node)![0]}", `);
 });

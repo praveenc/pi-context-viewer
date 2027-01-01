@@ -4,7 +4,7 @@ pcv is a local, read-only web app for the pi coding agent. It shows what fills t
 
 ## Start
 
-You need Node 22.12 or later.
+You need Node 22.22.2 or later in the 22 line, 24.15 or later in the 24 line, or Node 26 or later.
 
 ```sh
 git clone https://github.com/praveenc/pi-context-viewer.git
