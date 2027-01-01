@@ -1,6 +1,6 @@
 {
   "name": "pi-context-viewer",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Live view of what fills the context window of a pi coding agent session, and what it costs.",
   "type": "module",
   "license": "MIT",
