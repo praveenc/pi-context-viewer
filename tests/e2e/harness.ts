@@ -153,4 +153,4 @@ export function tokens(n: number, estimate = false): RegExp {
   return new RegExp(`${estimate ? "~\\s*" : "(?<![\\d.,])"}(?:${forms})(?![\\d]|[.,]\\d|[kM])`);
 }
 
-export const region = (page: Page, name: "Context window" | "Requests" | "Blocks" | "Turns"): Locator => page.getByRole("region", { name, exact: true });
+export const region = (page: Page, name: "Context window" | "Requests" | "Blocks" | "Failed calls" | "Turns"): Locator => page.getByRole("region", { name, exact: true });
