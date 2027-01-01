@@ -2,7 +2,7 @@
 name: ship-pr
 description: Commit, push and open a pull request for pcv the way the owner wants. Use for any commit, branch, push or PR in this repo.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Ship a pull request
@@ -35,6 +35,14 @@ The commands below are plain `git` and `gh`. When a local rule file (`.claude/ru
    ```sh
    gh pr create --base main --head <branch> --title "<commit style title>" --body-file context/pr-<name>.md
    ```
+
+   Before the first push of a branch, make sure that it is on the current `main` and has only its own commits:
+
+   ```sh
+   git fetch origin && git merge-base --is-ancestor origin/main HEAD && git log --oneline origin/main..HEAD
+   ```
+
+   A branch that started from another open branch needs `git rebase --onto origin/main <last commit of the other branch>` after that one is merged. Do not pipe the output of a rebase or chain a push after it: a pipe hides a failure. A force push needs the approval of the owner.
 
 10. Wait for CI with `gh pr checks <branch> --watch`. When a check fails, find the cause and correct it before you report.
 
