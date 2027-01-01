@@ -20,3 +20,11 @@ it(".pi/skills is a link to .claude/skills and not a copy", () => {
   expect(lstatSync(link).isSymbolicLink()).toBe(true);
   expect(readlinkSync(link)).toBe("../.claude/skills");
 });
+
+it("the instructions for agents hold no path or container of one machine", () => {
+  const shared = (dir: string): string[] =>
+    readdirSync(join(REPO, dir), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".md") && !f.endsWith(".local.md")).map((f) => join(dir, f));
+  const files = ["AGENTS.md", ...shared(join(".claude", "skills")), ...shared(join(".claude", "rules"))];
+  const bad = files.filter((f) => /docker exec|\/(home|Users|workspace)\/\w/.test(readFileSync(join(REPO, f), "utf8")));
+  expect(bad).toEqual([]);
+});

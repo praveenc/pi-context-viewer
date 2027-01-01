@@ -2,12 +2,12 @@
 name: release
 description: Cut a pcv release - the release pull request, the tag and the GitHub release with notes. Use when the owner asks for a release or a version.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Cut a release
 
-Use the `ship-pr` skill for the branch, the commit and the pull request. It defines `dx`.
+Use the `ship-pr` skill for the branch, the commit and the pull request. It also says how to run `git` and `gh`.
 
 1. Choose the version: a fix gives a patch version, a new feature gives a minor version.
 2. On a new branch from `main`, change these in one commit, `chore: release X.Y.Z`:
@@ -23,9 +23,9 @@ Use the `ship-pr` skill for the branch, the commit and the pull request. It defi
 7. Tag and publish:
 
    ```sh
-   dx git tag -a vX.Y.Z <commit> -m "pcv X.Y.Z"
-   dx git push origin vX.Y.Z
-   dx /home/praveenc/.local/bin/gh release create vX.Y.Z --verify-tag --latest --title vX.Y.Z --notes-file context/release-X.Y.Z.md
+   git tag -a vX.Y.Z <commit> -m "pcv X.Y.Z"
+   git push origin vX.Y.Z
+   gh release create vX.Y.Z --verify-tag --latest --title vX.Y.Z --notes-file context/release-X.Y.Z.md
    ```
 
 Do not move a published tag. Correct a mistake with a new patch version.
