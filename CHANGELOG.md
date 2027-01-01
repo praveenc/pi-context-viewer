@@ -4,6 +4,8 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
 ### Fixed
 
 - The README and `package.json` name the Node versions that `npm ci` accepts: 22.22.2 or later in the 22 line, 24.15 or later in the 24 line, and 26 or later. They said 22.12, which fails.
@@ -29,5 +31,6 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - The server listens on `127.0.0.1` only and rejects requests with an unknown host name.
 - The app reads only `.jsonl` files in the pi sessions folder, and never writes there.
 
-[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.1.0...main
+[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.1.1...main
+[0.1.1]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.1
 [0.1.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.0
