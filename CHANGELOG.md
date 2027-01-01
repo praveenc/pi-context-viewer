@@ -8,6 +8,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 - A cache read count that the provider estimated shows with "~".
 - The session list shows a context percentage for a window size that only your own manifest gives. It follows a change of that file without a restart.
+- "Why it failed" of a bash call shows how the command ended, for example its exit code, and not the first line of its output.
 
 ## [0.1.1] - 2027-01-01
 

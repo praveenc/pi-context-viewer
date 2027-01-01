@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { piAdapter } from "../../src/core/adapter/pi.js";
 import { registerEstimator, unregisterEstimator } from "../../src/core/tokens/index.js";
+import { FAILED_ENTRIES, FAILED_REASONS } from "../helpers/failed-calls.js";
 import { block, call, chain, edit, HEAD, linesOf, open, reply, result, system, usage, user, view } from "../helpers/pi.js";
 import { toText } from "../helpers/store.js";
 
@@ -163,6 +164,15 @@ describe("turns and titles of blocks", () => {
       { index: 2, thinkingLevel: "low", ended: false },
     ]);
     expect(v.turns[1]!.endedAt).toBeUndefined();
+  });
+
+  it("AC-16 the reason of a failed call is the status line of bash, else the first line", () => {
+    const v = view(FAILED_ENTRIES);
+    const calls = FAILED_REASONS.map((_, i) => block(v, `e${2 * i + 2}:0`));
+    expect(calls.map((b) => b.call?.reason)).toEqual(FAILED_REASONS);
+    expect(new Set(calls.map((b) => b.status))).toEqual(new Set(["failed"]));
+    // The result carries the same reason, and its text stays whole.
+    expect(block(v, "e3:0")).toMatchObject({ chars: 62, call: { reason: FAILED_REASONS[0] } });
   });
 
   it("AC-04 titles, targets and reasons are masked before they are cut", () => {
