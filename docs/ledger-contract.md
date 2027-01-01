@@ -193,6 +193,7 @@ Each request makes one usage point:
 | `provider`, `model` | as stored on the reply. `responseModel` is not used |
 | `thinkingLevel` | `message.thinkingLevel`, else the last `thinking_level_change` before it on the path, else `off` |
 | `epoch` | the number of `compaction` entries on the path before `a` |
+| `promptRecorded` | `false` when the prompt state of `a` is empty (section 8), else `true` |
 
 ## 7. Window size and provenance of a request
 

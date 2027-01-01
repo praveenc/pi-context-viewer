@@ -18,7 +18,6 @@ export interface Request {
   scale: number;
   /** Tokens that no block explains. */
   gap: number;
-  promptRecorded: boolean;
 }
 
 export const GAP = "unattributed";
@@ -75,7 +74,7 @@ export function readRequest(s: RequestState, request: number, turnIndex: number,
     sizeTokens, sizeProvenance: sizeTokens === null ? null : "derived",
     used: total ?? sum,
     cost: spendOf(u).cost,
-    groups, byType,
+    groups, byType, promptRecorded,
   };
-  return { point, percent: total === null || sizeTokens === null ? null : (total / sizeTokens) * 100, scale, gap, promptRecorded };
+  return { point, percent: total === null || sizeTokens === null ? null : (total / sizeTokens) * 100, scale, gap };
 }

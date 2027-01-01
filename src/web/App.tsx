@@ -3,7 +3,7 @@
 // chart, the turns and the blocks, with the inspector over it.
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { follow, goHome, loadManifest } from "./lib/api.js";
-import { eventsOf, failedCallsOf, firstFailedCalls, partsByType } from "./lib/moment.js";
+import { eventsOf, failedCallsOf, firstFailedCalls, gapAt, gapRequest, partsByType } from "./lib/moment.js";
 import { closeBlock, openBlock, readRoute } from "./lib/nav.js";
 import { getState, setState, useStore, type SessionData } from "./lib/store.js";
 import { BlocksTable } from "./components/BlocksTable.js";
@@ -22,7 +22,11 @@ function syncRoute(): void {
   const { session, block } = readRoute();
   if (session && session !== getState().currentId) follow(session);
   if (!session && getState().currentId) goHome();
-  if (getState().openId !== block) setState({ openId: block });
+  if (getState().openId === block) return;
+  setState({ openId: block });
+  // A link to the gap of a request shows that request too.
+  const request = gapRequest(block);
+  if (request !== undefined) setState({ at: request });
 }
 
 /** The details give the focus back to where it was. When that place is gone, it goes to the row, or to the table. */
@@ -47,7 +51,10 @@ function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element
   const failedCalls = useMemo(() => firstFailedCalls(failed), [failed]);
   const at = chosen !== undefined && chosen < usage.length ? chosen : undefined;
   const view = useMemo(() => ({ ...data, session: header }), [data, header]);
-  const block = useMemo(() => (openId === undefined ? undefined : blocks.find((b) => b.id === openId)), [blocks, openId]);
+  const block = useMemo(() => {
+    const request = gapRequest(openId);
+    return request === undefined ? blocks.find((b) => b.id === openId) : gapAt(usage[request - 1]);
+  }, [blocks, usage, openId]);
   useFocusBack(block && openId);
   return (
     <>

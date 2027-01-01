@@ -174,6 +174,8 @@ interface UsagePoint {
   groups: GroupTokens;
   /** Tokens per block type at this request. A type with no tokens is absent. */
   byType: Record<BlockTypeId, number>;
+  /** False when the file has no system prompt and no tools at this request. They are then a part of the gap. */
+  promptRecorded: boolean;
 }
 
 interface ToolCounts {
