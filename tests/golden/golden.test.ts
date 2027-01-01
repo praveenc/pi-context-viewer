@@ -27,7 +27,7 @@ const manifest = compiled.compiled;
 function viewOf(name: string): SessionView {
   const store = confinedFs(join(STORE, fixtureOf(name), "sessions"));
   // The session of a fixture is directly in a folder of the store. Its children are deeper.
-  const main = piAdapter.list(store).filter((e) => dirname(dirname(e.path)) === store.root);
+  const main = piAdapter.list(store, manifest).filter((e) => dirname(dirname(e.path)) === store.root);
   expect(main.map((e) => basename(e.path)), "one session per fixture").toHaveLength(1);
   const lines = new LineFramer().push(readFileSync(main[0]!.path));
   const n = /@(\d+)$/.exec(name)?.[1];
@@ -104,7 +104,7 @@ describe("golden files", () => {
     const root = join(STORE, "f21-children");
     const want = JSON.parse(readFileSync(join(root, "expected-list.json"), "utf8")) as { path: string; parent: string | null; inMainList: boolean; usedTokens: number; costTotal: number }[];
     const base = join(root, "sessions");
-    const list = piAdapter.list(confinedFs(base));
+    const list = piAdapter.list(confinedFs(base), manifest);
     const id = new Map(list.map((e) => [relative(base, e.path), e.header.id]));
     const by = (a: { path: string }, b: { path: string }): number => (a.path < b.path ? -1 : 1);
     expect(want.every((w) => w.inMainList === (w.parent === null))).toBe(true);

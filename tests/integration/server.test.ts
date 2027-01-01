@@ -10,6 +10,7 @@ import { BIND_ADDRESS } from "../../src/server/guards.js";
 import { fakeAdapter, viewOf, type FakeEntry } from "../helpers/fake-adapter.js";
 import { get, SseClient, start, type SseEvent, type Started } from "../helpers/http.js";
 import { SECRET_TEXTS, SECRETS } from "../helpers/secrets.js";
+import { chain, HEAD, reply, user } from "../helpers/pi.js";
 import { append, DECOY, removeHome, REPO, sleep, tempHome, toText, until, writeSession } from "../helpers/store.js";
 
 const ID = "demo.session-1";
@@ -269,7 +270,7 @@ describe("the stream", () => {
 
   it("AC-09 the heartbeat shows a new live state", async () => {
     let live: SessionHeader["live"] = "live";
-    const withLive: Adapter = { ...fakeAdapter, find: (st, id) => { const e = fakeAdapter.find(st, id); return e && { ...e, header: { ...e.header, live } }; } };
+    const withLive: Adapter = { ...fakeAdapter, find: (st, id, m) => { const e = fakeAdapter.find(st, id, m); return e && { ...e, header: { ...e.header, live } }; } };
     await restart({ adapter: withLive });
     const c = sse();
     await c.first((e) => e.event === "heartbeat" && (e.data as { live: string }).live === "live");
@@ -326,6 +327,16 @@ describe("reset", () => {
     await sleep(300);
     expect(c.events.filter(isDelta)).toEqual([]);
     expect(fromLines(await snapshot())).toEqual(fresh());
+  });
+
+  it("AC-07 the session list follows the window sizes of the user manifest without a restart", async () => {
+    writeSession(home, "pi-1", [{ ...HEAD, id: "pi-1" }, ...chain([user("Hello"), reply("Hi")])]);
+    const manifestPath = join(home, "block-types.json");
+    await restart({ adapter: piAdapter, manifestPath });
+    const pct = async () => (JSON.parse((await get(s.port, "/api/sessions")).body) as { sessions: SessionHeader[] }).sessions.find((h) => h.id === "pi-1")?.contextPct;
+    expect(await pct()).toBeNull();
+    writeFileSync(manifestPath, JSON.stringify({ schema: 1, types: [], windowSizes: { "model-a": 10_000 } }));
+    await expect.poll(pct, { timeout: 5000 }).toBeGreaterThan(0);
   });
 
   it("AC-03 a manifest change during the first load gives the view of a fresh load", async () => {

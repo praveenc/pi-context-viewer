@@ -7,6 +7,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 ### Fixed
 
 - A cache read count that the provider estimated shows with "~".
+- The session list shows a context percentage for a window size that only your own manifest gives. It follows a change of that file without a restart.
 
 ## [0.1.1] - 2027-01-01
 

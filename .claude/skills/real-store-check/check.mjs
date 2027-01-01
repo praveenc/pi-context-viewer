@@ -2,9 +2,8 @@
 const R=process.cwd()+'/dist/core/', home=process.argv[2];
 const {piAdapter:A}=await import(R+'adapter/pi.js'); const {confinedFs}=await import(R+'store/confined.js');
 const M=await import(R+'manifest/index.js'); const F=await import(R+'tail/framer.js'); const {readFileSync}=await import('node:fs');
-const store=confinedFs(home+'/sessions'); let t=performance.now(); const L=A.list(store); console.log('listed',L.length,'ms',Math.round(performance.now()-t));
-t=performance.now(); A.list(store); console.log('second list ms',Math.round(performance.now()-t));
-const man=M.BUILTIN;
+const man=M.BUILTIN; const store=confinedFs(home+'/sessions'); let t=performance.now(); const L=A.list(store,man); console.log('listed',L.length,'ms',Math.round(performance.now()-t));
+t=performance.now(); A.list(store,man); console.log('second list ms',Math.round(performance.now()-t));
 const c={}, add=(k,n=1)=>c[k]=(c[k]??0)+n; const times=[], gaps=[], ut={}, mf={}, types={};
 for(const e of L){ try{ const buf=readFileSync(e.path); const f=new F.LineFramer(); const lines=f.push(buf); t=performance.now(); const r=A.open(e,man); r.apply(lines); const v=r.view(); times.push(performance.now()-t);
  add('sessions'); add('blocks',v.blocks.length); add('requests',v.usage.length);
