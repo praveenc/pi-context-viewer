@@ -28,3 +28,14 @@ it("the instructions for agents hold no path or container of one machine", () =>
   const bad = files.filter((f) => /docker exec|\/(home|Users|workspace)\/\w/.test(readFileSync(join(REPO, f), "utf8")));
   expect(bad).toEqual([]);
 });
+
+it("a script in a skill stops when it gets no temporary folder, and removes each one that it makes", () => {
+  const dir = join(REPO, ".claude", "skills");
+  const left: string[] = [];
+  for (const n of readdirSync(dir)) {
+    for (const [, script] of readFileSync(join(dir, n, "SKILL.md"), "utf8").matchAll(/```sh\n([\s\S]*?)```/g)) {
+      for (const [, name] of script!.matchAll(/(\w+)=\$\(mktemp/g)) if (!new RegExp(`\\b${name}=\\$\\(mktemp[^)]*\\) \\|\\| exit 1`).test(script!) || !new RegExp(`\\brm -r .*\\$${name}\\b`).test(script!)) left.push(`${n}: $${name}`);
+    }
+  }
+  expect(left).toEqual([]);
+});
