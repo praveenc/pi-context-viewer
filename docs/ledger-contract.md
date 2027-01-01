@@ -281,6 +281,12 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 - An older `compaction` in the kept range has `compaction`.
 - Replacement blocks of an edit: when the target is outside the range, `compaction`. Else, when a later edit of the same target applies, `edit`.
 
+**Edited out.** `editedOutAt` is the first request without the block after a `context_edit` took it out. A later compaction changes the `reason` to `compaction`, but not `editedOutAt`.
+
+- Only a block that the request before `editedOutAt` held has the field. When an edit took a block out more than one time, the last time counts.
+- The number can be one more than the last request: the edit then shows in the next one.
+- A block that came back later keeps the field.
+
 ## 10. Turns, tools and code mode
 
 **Turns.**
@@ -420,5 +426,5 @@ One file per fixture: `fixtures/golden/<fixture>.json`. The list of fixtures is 
 - Omit `status`, `turnIndex`, `reason`, `stopReason` and `model` where this file gives none.
 - chars exact. Tokens within 0.01. Percentages within 0.0001. Cost within 0.000001. Write decimals rounded to 6 places.
 - `session.title` is compared. Use text in fixtures that the masking leaves alone.
-- Titles of blocks, timestamps, the provenance of `cacheRead`, `thinkingLevel` of a turn and liveness are not compared. Unit tests cover them.
+- Titles of blocks, `editedOutAt`, timestamps, the provenance of `cacheRead`, `thinkingLevel` of a turn and liveness are not compared. Unit tests cover them.
 - The manifest of a golden test is the built-in one plus `"windowSizes": {"model-a": 200000, "model-b": 1000000}`.

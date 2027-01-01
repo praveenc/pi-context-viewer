@@ -89,6 +89,8 @@ export interface Block {
   spans: [number, number][];
   /** Why a leaving or out block is not in the next request. */
   reason?: "compaction" | "edit" | "replaced" | "model";
+  /** The first request without the block after an edit took it out. It stays when a later compaction gives the reason. */
+  editedOutAt?: number;
   ref?: ContentRef;
   call?: CallInfo;
   /** Tools that a script called inside this tool result (code mode). They take no tokens in the window. */

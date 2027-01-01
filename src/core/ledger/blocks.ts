@@ -23,6 +23,8 @@ export interface Held {
   /** The first request of the open range, or 0 when the block is not in the window. */
   since: number;
   ranges: [number, number][];
+  /** The first request without the block after an edit took it out. */
+  editedOutAt?: number;
 }
 
 export interface PathBlocks {

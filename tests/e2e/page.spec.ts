@@ -99,6 +99,17 @@ test("AC-20 a failed bash call says how the command ended, not what it printed f
   await expect(why).not.toContainText("12 checks pass");
 });
 
+test("AC-20 an edit before a compaction keeps its mark in the chart", async ({ page, pcv }) => {
+  await pcv.open(page, "f07-edits");
+  await expect(page.locator('[data-testid="chart-event"][data-kind="edit"]')).toHaveCount(3);
+  await expect(page.locator('[data-testid="chart-event"][data-kind="compact"]')).toHaveCount(1);
+  const slider = page.getByRole("slider", { name: "Request on show" });
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(slider).toHaveAttribute("aria-valuenow", "6");
+  await expect(page.getByTestId("as-of")).toContainText("2 blocks left the context");
+});
+
 test("AC-20 a failed-call mark and the failed count of a turn open the call, also from the keyboard", async ({ page, pcv }) => {
   await pcv.open(page, FAILED_ID);
   const details = page.getByRole("complementary", { name: "Block details" });

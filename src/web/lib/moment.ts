@@ -110,7 +110,6 @@ export function firstFailedCalls(calls: FailedCall[]): Map<number, string> {
 /** The events of the session, in request order. */
 export function eventsOf(usage: UsagePoint[], blocks: Block[], calls: FailedCall[]): Event[] {
   const out: Event[] = [];
-  const failed = new Set(calls.map((c) => c.block));
   for (const { block, request } of calls) if (request !== undefined) out.push({ kind: "failed", request, text: block.title, block: block.id });
   const last = usage.length;
   usage.forEach((u, i) => {
@@ -120,10 +119,8 @@ export function eventsOf(usage: UsagePoint[], blocks: Block[], calls: FailedCall
   });
   const edits = new Map<number, number>();
   for (const b of blocks) {
-    if (b.reason === "edit" && !failed.has(b)) {
-      const next = (b.spans.at(-1)?.[1] ?? last) + 1;
-      if (next <= last) edits.set(next, (edits.get(next) ?? 0) + 1);
-    }
+    const at = b.editedOutAt;
+    if (at !== undefined && at <= last) edits.set(at, (edits.get(at) ?? 0) + 1);
   }
   for (const [request, n] of edits) out.push({ kind: "edit", request, text: `${n} ${n === 1 ? "block" : "blocks"} left the context` });
   return out.sort((a, b) => a.request - b.request);
