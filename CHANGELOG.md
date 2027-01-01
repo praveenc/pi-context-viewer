@@ -4,6 +4,10 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- The README and `package.json` name the Node versions that `npm ci` accepts: 22.22.2 or later in the 22 line, 24.15 or later in the 24 line, and 26 or later. They said 22.12, which fails.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added
