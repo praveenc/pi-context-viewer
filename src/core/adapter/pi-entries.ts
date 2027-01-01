@@ -19,8 +19,17 @@ const TITLE_MAX = 120;
 const safe = (s: string): string => redactText(s).text;
 /** The first line that is not blank. The whole text is redacted before the cut. */
 function firstLine(s: string): string {
-  const line = safe(s).split(/\r?\n/).find((l) => l.trim()) ?? "";
-  return line.length <= TITLE_MAX ? line : `${line.slice(0, TITLE_MAX - 1)}…`;
+  return cut(linesOf(s)[0] ?? "");
+}
+const linesOf = (s: string): string[] => safe(s).split(/\r?\n/).filter((l) => l.trim());
+const cut = (line: string): string => (line.length <= TITLE_MAX ? line : `${line.slice(0, TITLE_MAX - 1)}…`);
+
+/** pi ends the text of a failed bash result with one of these lines. The lines before it are the output. */
+const BASH_STATUS = /^Command (exited with code -?\d+$|timed out after |aborted$|terminated without an exit code$)/;
+/** Why a call failed: the status line of bash, else the first line that is not blank. */
+function failureOf(tool: unknown, s: string): string {
+  const last = tool === "bash" ? linesOf(s).at(-1) : undefined;
+  return last !== undefined && BASH_STATUS.test(last) ? cut(last) : firstLine(s);
 }
 const titleOf = (s: string): Lazy => lazy(() => firstLine(s));
 const fixed = (s: string): Lazy => () => s;
@@ -232,7 +241,7 @@ function message(m: Obj, keep: boolean): Partial<Entry> & Pick<Entry, "kind"> {
       const said = isError ? itemsOf(m.content).find((i): i is Obj => isObj(i) && i.type === "text" && text(i.text) !== "") : undefined;
       return {
         kind: "result", pieces, usage: usageOf(m.usage), callId: optional(m.toolCallId), tool: optional(m.toolName), isError,
-        nested: nestedOf(m.nestedCalls), ...(said ? { reason: titleOf(text(said.text)) } : {}),
+        nested: nestedOf(m.nestedCalls), ...(said ? { reason: lazy(() => failureOf(m.toolName, text(said.text))) } : {}),
       };
     }
     case "bashExecution": {

@@ -303,6 +303,7 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 | No result, and none follows | `pending` |
 
 - pi has no field for a denied or cancelled call. Both are `failed`.
+- `call.reason` of a failed call and of its result blocks says why it failed. It comes from the first text item with text of the result that decides the status. For `bash`, it is the last line that is not blank, when that line is one that pi adds: `Command exited with code N`, `Command timed out after …`, `Command aborted` or `Command terminated without an exit code`. In all other cases it is the first line that is not blank. The text is redacted and then cut, like a title. It changes no status and no number.
 - `user.bash` is `failed` when it was cancelled or its `exitCode` is a number other than 0, else `ok`. Other blocks have no status.
 - `meta.tool` is the name of the call, or `toolName` of a result with no call. A result with no call on the path has the status from `isError`. This includes a call in a failed attempt.
 - A name like `mcp__<server>__<tool>` (`/^mcp__(.+?)__(.+)$/`) gives `meta.server`. Other names give none.

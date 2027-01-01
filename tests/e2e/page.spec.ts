@@ -1,5 +1,6 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
+import { FAILED_ID } from "../helpers/failed-calls.js";
 import { expect, FIXTURES, golden, region, test, tokens } from "./harness.js";
 
 const GAP = "Not explained by the session file";
@@ -85,6 +86,15 @@ test("AC-20 a block opens and closes with the keyboard", async ({ page, pcv }) =
   await page.keyboard.press("Escape");
   await expect(details).toBeHidden();
   await expect(row).toBeFocused();
+});
+
+test("AC-20 a failed bash call says how the command ended, not what it printed first", async ({ page, pcv }) => {
+  await pcv.open(page, FAILED_ID);
+  await region(page, "Blocks").getByRole("button", { name: /npm test; grep/ }).first().click();
+  const details = page.getByRole("complementary", { name: "Block details" });
+  const why = details.locator("dl.kv > div").filter({ hasText: "Why it failed" });
+  await expect(why).toContainText("Command exited with code 1");
+  await expect(why).not.toContainText("12 checks pass");
 });
 
 test("AC-20 an appended request updates the headline", async ({ page, ownPcv }) => {
