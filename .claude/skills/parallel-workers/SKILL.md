@@ -1,6 +1,8 @@
 ---
 name: parallel-workers
 description: Split pcv work over headless Claude workers in Rex panes and keep the main context small. Use when two or more parts do not depend on each other, or when a task needs long reading.
+metadata:
+  version: "1.0.0"
 ---
 
 # Parallel workers

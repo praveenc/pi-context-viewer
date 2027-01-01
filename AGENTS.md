@@ -22,7 +22,8 @@ pcv is a local, read-only web app that shows what fills the context window of a 
 ## Work
 
 - Make the smallest change that does the job.
-- Use the project skills in `.claude/skills`: `check`, `real-store-check`, `ship-pr`, `parallel-workers`. When you repeat a procedure that has no skill, add one there. Correct a skill when a step turns out wrong.
+- Use the project skills in `.claude/skills`: `check`, `real-store-check`, `ship-pr`, `release`, `parallel-workers`. When you repeat a procedure that has no skill, add one there. Correct a skill when a step turns out wrong.
+- `.pi/skills` is a link to `.claude/skills`, so pi and Claude Code use the same files. Edit them in `.claude/skills`, and raise `metadata.version` when you change a skill.
 - Ask before you decide something that the docs do not settle, above all when two readings of the contract give different numbers.
 - Record a new decision as the next D-nn line.
 - The author of a golden file does not read the ledger code, and the author of the ledger does not read the golden files.
