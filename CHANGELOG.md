@@ -4,6 +4,8 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
 ### Added
 
 - A click on a failed-call mark in the chart shows its request and opens the call. The failed count of a turn opens the first failed call of that turn. From the keyboard, choose the request in the chart and open the call from the facts below it.
@@ -45,6 +47,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - The server listens on `127.0.0.1` only and rejects requests with an unknown host name.
 - The app reads only `.jsonl` files in the pi sessions folder, and never writes there.
 
-[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.1.1...main
+[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.2.0...main
+[0.2.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.2.0
 [0.1.1]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.1
 [0.1.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.0
