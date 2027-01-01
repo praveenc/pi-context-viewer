@@ -5,7 +5,7 @@ import { headerFigures } from "../header.js";
 import type { Piece } from "../ledger/entry.js";
 import { parseLine, SessionLog } from "../ledger/log.js";
 import { reduce } from "../ledger/reduce.js";
-import { BUILTIN } from "../manifest/index.js";
+import type { CompiledManifest } from "../manifest/index.js";
 import type { SessionStore } from "../store/confined.js";
 import { SESSION_ID_RE } from "../store/ids.js";
 import { LineFramer } from "../tail/framer.js";
@@ -30,10 +30,10 @@ interface Row {
   read: Read;
 }
 
-/** One entry per file of a store. It holds headers only, never content. */
-const caches = new WeakMap<SessionStore, Map<string, Read>>();
+/** One entry per file of a store, read with one version of the manifest. It holds headers only, never content. */
+const caches = new WeakMap<SessionStore, { version: string; files: Map<string, Read> }>();
 
-function readFile(store: SessionStore, path: string, size: number, mtimeMs: number): Read {
+function readFile(store: SessionStore, path: string, size: number, mtimeMs: number, manifest: CompiledManifest): Read {
   const out: Read = { size, mtimeMs, busy: false, header: null };
   const bytes = store.readFile(path);
   if (!bytes) return out;
@@ -41,7 +41,7 @@ function readFile(store: SessionStore, path: string, size: number, mtimeMs: numb
   log.add(new LineFramer().push(bytes));
   if (!log.header) return out;
   const { id, timestamp, parentSession } = log.header;
-  const { view, busy } = reduce(log, BUILTIN, false);
+  const { view, busy } = reduce(log, manifest, false);
   const lastActivity = [...log.entries.values()].at(-1)?.timestamp ?? timestamp ?? new Date(mtimeMs).toISOString();
   out.busy = busy;
   out.header = { id, lastActivity, ...view.session, ...headerFigures(view) };
@@ -50,9 +50,10 @@ function readFile(store: SessionStore, path: string, size: number, mtimeMs: numb
   return out;
 }
 
-/** Every session file, in path order. A file is read again only when its size or its time changed. */
-function scan(store: SessionStore): Row[] {
-  const old = caches.get(store) ?? new Map<string, Read>();
+/** Every session file, in path order. A file is read again only when its size, its time or the manifest changed. */
+function scan(store: SessionStore, manifest: CompiledManifest): Row[] {
+  const cache = caches.get(store);
+  const old = cache?.version === manifest.version ? cache.files : new Map<string, Read>();
   const now = new Map<string, Read>();
   const walk = (dir: string, depth: number): void => {
     for (const name of store.readdir(dir)) {
@@ -61,11 +62,11 @@ function scan(store: SessionStore): Row[] {
       if (st?.isDirectory && depth < MAX_DEPTH) walk(path, depth + 1);
       if (!st?.isFile || !name.endsWith(".jsonl")) continue;
       const known = old.get(path);
-      now.set(path, known?.size === st.size && known.mtimeMs === st.mtimeMs ? known : readFile(store, path, st.size, st.mtimeMs));
+      now.set(path, known?.size === st.size && known.mtimeMs === st.mtimeMs ? known : readFile(store, path, st.size, st.mtimeMs, manifest));
     }
   };
   walk(store.root, 0);
-  caches.set(store, now);
+  caches.set(store, { version: manifest.version, files: now });
   const key = (p: string): string => relative(store.root, p).split(sep).join("/");
   return [...now]
     .filter(([, read]) => read.header)
@@ -105,8 +106,8 @@ function parentOf(path: string, root: string, ids: ReadonlyMap<string, string>):
   return undefined;
 }
 
-function list(store: SessionStore): SessionEntry[] {
-  const rows = scan(store);
+function list(store: SessionStore, manifest: CompiledManifest): SessionEntry[] {
+  const rows = scan(store, manifest);
   const ids = assignIds(rows, store.root);
   const children = new Map<string | undefined, SessionEntry[]>();
   for (const { path, read } of rows) {
@@ -134,7 +135,7 @@ function pieceOf(bytes: Buffer, blockId: string, chars: number): Piece | undefin
 
 export const piAdapter: Adapter = {
   list,
-  find: (store, id) => list(store).find((e) => e.header.id === id) ?? null,
+  find: (store, id, manifest) => list(store, manifest).find((e) => e.header.id === id) ?? null,
   open(_entry, manifest) {
     let log = new SessionLog(decode);
     return {

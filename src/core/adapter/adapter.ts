@@ -26,10 +26,10 @@ export interface SessionReader {
 export type RawContent = { text: string } | { json: unknown };
 
 export interface Adapter {
-  /** Every session in the store. Ids match SESSION_ID_RE and titles are redacted. */
-  list(store: SessionStore): SessionEntry[];
+  /** Every session in the store. Ids match SESSION_ID_RE and titles are redacted. `manifest` gives the window sizes. */
+  list(store: SessionStore, manifest: CompiledManifest): SessionEntry[];
   /** The listed session with this id, or null. No path is built from `id`. */
-  find(store: SessionStore, id: string): SessionEntry | null;
+  find(store: SessionStore, id: string, manifest: CompiledManifest): SessionEntry | null;
   open(entry: SessionEntry, manifest: CompiledManifest): SessionReader;
   /** The content of `block` from the bytes of its line, or null when the line no longer matches the block. */
   readBlock(line: Buffer, block: Block): RawContent | null;
