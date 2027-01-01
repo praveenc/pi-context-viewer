@@ -25,7 +25,6 @@ Take the next item from the known gaps with the owner.
 ## Known gaps
 
 - The built-in window sizes are those of pi-ai 1.12.0. For a new pi version, run `node scripts/window-sizes.mjs <pi-ai folder>`. A model that is not in the catalog has no size.
-- The pi adapter reads a file again in full for the listing each time the file changes. For a large live session that is one full read at each refresh.
 - There is no `doctor` command (D-20).
 - The estimate ratio is one default for all models. Nothing calibrates it per model.
 - It is not confirmed whether `contextPercent` of the pi Kiro provider includes the output tokens. Rule 1 of contract section 7 depends on it.
