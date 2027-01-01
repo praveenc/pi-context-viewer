@@ -37,7 +37,6 @@ pcv is a local, read-only web app that shows what fills the context window of a 
 
 ## Git
 
-- Run all git and GitHub commands in the container: `docker exec my-git-workspace git -C /workspace/repos/pi-context-viewer ...`. Check the identity with `git-test` first.
 - Never commit to `main`. Work on a branch named `feat/<name>`, `fix/<name>` or `refactor/<name>`. Changes reach `main` only through a pull request.
 - Ask before you commit. Do not push unless the owner says so.
 - Conventional Commits, imperative, subject up to 50 characters. No AI signature and no co-author line.
