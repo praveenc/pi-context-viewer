@@ -1,6 +1,8 @@
 ---
 name: real-store-check
 description: Run the pcv ledger over the real pi session store and print only aggregates. Use after a change of the ledger, the pi adapter or the contract, because fixtures show only the cases that someone thought of.
+metadata:
+  version: "1.0.0"
 ---
 
 # Check against the real store

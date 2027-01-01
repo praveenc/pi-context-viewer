@@ -1,6 +1,8 @@
 ---
 name: ship-pr
 description: Commit, push and open a pull request for pcv the way the owner wants. Use for any commit, branch, push or PR in this repo.
+metadata:
+  version: "1.0.0"
 ---
 
 # Ship a pull request
@@ -37,5 +39,7 @@ dx() { docker exec -w /workspace/repos/pi-context-viewer my-git-workspace "$@"; 
    ```sh
    dx /home/praveenc/.local/bin/gh pr create --base main --head <branch> --title "<commit style title>" --body-file context/pr-<name>.md
    ```
+
+10. Wait for CI with `dx /home/praveenc/.local/bin/gh pr checks <branch> --watch`. When a check fails, find the cause and correct it before you report.
 
 The owner merges. After a rebase merge the hashes change, so start the next branch from the new `main`.
