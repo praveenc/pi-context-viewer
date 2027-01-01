@@ -140,6 +140,21 @@ test("AC-20 the failed calls panel lists each failed call and opens it", async (
   await expect(details).toContainText("bash: tail -f demo.log");
 });
 
+test("AC-20 a failed call shows its result and the next call of the agent", async ({ page, pcv }) => {
+  await pcv.open(page, FAILED_ID);
+  const rows = region(page, "Failed calls").getByTestId("failed-row");
+  const details = page.getByRole("complementary", { name: "Block details" });
+  await rows.first().click();
+  await expect(details).toContainText("12 checks pass");
+  await expect(details.getByRole("heading", { name: /^Next tool call/ })).toContainText("different call");
+  await page.keyboard.press("Escape");
+  await rows.last().click();
+  await expect(details.getByRole("heading", { name: /^Next tool call/ })).toContainText("same call again");
+  await details.getByRole("button", { name: "edit: /work/demo/b.md", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(details.getByRole("heading", { name: /^Next tool call/ })).toHaveCount(0);
+});
+
 test("AC-20 an appended request updates the headline", async ({ page, ownPcv }) => {
   await ownPcv.open(page, "f01-plain");
   const head = region(page, "Context window");

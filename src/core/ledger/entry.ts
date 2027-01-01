@@ -35,7 +35,15 @@ export interface Piece {
   /** The prompt section or tool that this piece declares. A later piece of the same slot replaces it. */
   slot?: string;
   /** A tool call. */
-  call?: { id: string; tool: string; target: Lazy; /** The skill that a call reads. */ skill?: string };
+  call?: {
+    id: string;
+    tool: string;
+    target: Lazy;
+    /** Equal for two calls with the same tool and equal arguments. It holds no content. */
+    digest: string;
+    /** The skill that a call reads. */
+    skill?: string;
+  };
   /** Only when the adapter decodes a line to read its content. */
   content?: () => RawContent;
 }
