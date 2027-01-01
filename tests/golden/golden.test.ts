@@ -57,7 +57,7 @@ function golden(v: SessionView): Golden {
     session: { ...pick(v.session, ["title", "model", "provider", "thinkingLevel"]), contextTokens, contextPct },
     branches: { ...v.branches },
     window: pick(v.window, ["usedTokens", "usageKnown", "usedProvenance", "sizeTokens", "sizeProvenance", "usagePercentage", "waitingTokens", "epoch"]),
-    blocks: v.blocks.map((b) => pick(b, ["id", "type", "group", "aspect", "chars", "tokens", "pctOfWindow", "pctOfUsed", "state", "spans", "reason", "status", "turnIndex", "meta", "nested"])),
+    blocks: v.blocks.map((b) => ({ ...(b.call?.next ? { next: b.call.next } : {}), ...pick(b, ["id", "type", "group", "aspect", "chars", "tokens", "pctOfWindow", "pctOfUsed", "state", "spans", "reason", "status", "turnIndex", "meta", "nested"]) })),
     requests: v.usage.map((u) => ({
       ...pick(u, ["request", "entryId", "turnIndex", "provider", "model", "thinkingLevel", "epoch", "promptTokens", "promptProvenance", "outputTokens", "cacheRead", "cacheWrite", "sizeTokens", "used", "byType"]),
       cost: u.cost?.total ?? null,
@@ -96,7 +96,7 @@ const PARTS = {
   path: ["state", "spans", "reason"],
   items: ["type", "group", "aspect", "chars", "meta"],
   sizes: ["tokens", "pctOfWindow", "pctOfUsed"],
-  tools: ["status", "turnIndex", "nested"],
+  tools: ["status", "turnIndex", "nested", "next"],
 };
 
 describe("golden files", () => {

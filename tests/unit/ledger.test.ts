@@ -175,6 +175,19 @@ describe("turns and titles of blocks", () => {
     expect(block(v, "e3:0")).toMatchObject({ chars: 62, call: { reason: FAILED_REASONS[0] } });
   });
 
+  it("AC-16 a failed call names the next tool call of the turn, and says when it is the same call", () => {
+    const fail = (id: string) => result(id, "bad", { isError: true });
+    const v = view([
+      user("go"), reply([call("a", "t", { x: 1, y: [1, 2] }), call("b", "t", { x: 2 })], { stopReason: "toolUse" }), fail("a"), fail("b"),
+      reply([call("z")], { stopReason: "error" }), // a failed attempt
+      reply([call("c", "t", { y: [1, 2], x: 1 }), call("d")], { stopReason: "toolUse" }), fail("c"), result("d", "fine"),
+      reply([call("e", "t", { y: [2, 1], x: 1 })], { stopReason: "toolUse" }), fail("e"),
+      user("more"), reply([call("f", "t", { y: [2, 1], x: 1 })], { stopReason: "toolUse" }), edit("e2", [call("a", "t", {})]),
+    ]);
+    const next = Object.fromEntries(v.blocks.filter((b) => b.call?.next).map((b) => [b.id, b.call!.next]));
+    expect(next).toEqual({ "e2:0": { id: "e6:0", same: true }, "e2:1": { id: "e6:0", same: false }, "e6:0": { id: "e9:0", same: false } });
+  });
+
   it("AC-04 titles, targets and reasons are masked before they are cut", () => {
     const key = `AKIA${"A1B2C3D4".repeat(2)}`;
     const v = view([user(`${"x".repeat(110)} ${key}`), reply([call("c1", "bash", { command: `use ${key}` })]), result("c1", `bad ${key}`, { isError: true })]);

@@ -97,6 +97,10 @@
       ],
       "status": "failed",
       "turnIndex": 1,
+      "next": {
+        "id": "a0000006:0",
+        "same": false
+      },
       "meta": {
         "tool": "read"
       }

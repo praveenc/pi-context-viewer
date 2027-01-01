@@ -304,6 +304,10 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 
 - pi has no field for a denied or cancelled call. Both are `failed`.
 - `call.reason` of a failed call and of its result blocks says why it failed. It comes from the first text item with text of the result that decides the status. For `bash`, it is the last line that is not blank, when that line is one that pi adds: `Command exited with code N`, `Command timed out after …`, `Command aborted` or `Command terminated without an exit code`. In all other cases it is the first line that is not blank. The text is redacted and then cut, like a title. It changes no status and no number.
+- `call.next` of a failed call says what the agent did next: `{id, same}`. Only the `tool.call` block of the original reply has it, and only when its status is `failed`.
+  - `id` is the first `tool.call` block of an original reply that comes on the active path after the result that decides the status, in the turn of that result. Another call of the same reply comes before the result, so it is not the next call. A replacement block of an edit and a call in a failed attempt do not count.
+  - `same` is true when the tool names are equal and the arguments are equal as JSON values. The order of the keys of an object does not count, and the order of an array does. Arguments are compared before redaction.
+  - Without such a call, `next` is absent. It changes no status and no number.
 - `user.bash` is `failed` when it was cancelled or its `exitCode` is a number other than 0, else `ok`. Other blocks have no status.
 - `meta.tool` is the name of the call, or `toolName` of a result with no call. A result with no call on the path has the status from `isError`. This includes a call in a failed attempt.
 - A name like `mcp__<server>__<tool>` (`/^mcp__(.+?)__(.+)$/`) gives `meta.server`. Other names give none.
@@ -409,6 +413,7 @@ One file per fixture: `fixtures/golden/<fixture>.json`. The list of fixtures is 
 - The file is read to its end. A fixture that needs an earlier state has a second golden file, `<fixture>@<n>.json`, for its first `n` lines.
 - `blocks` lists every block of section 9. A block that is not in the golden file must not be in the ledger. Order does not matter.
 - `meta` is that of section 4.2, `{}` when empty. `nested` and `reason` are fields of the block, listed where they apply.
+- `next` is a field of the block: `call.next` of section 10. Each failed call that has one lists it, and no other block has it.
 - `byType` has the tokens of the request per block type, the gap included. A type with 0 tokens is absent.
 - The costs in `requests`, `turns` and `cost` are totals. `costProvenance` is `null` when the cost is `null`. For the cost of one entry it is that of the entry, by the first rule of section 11, also when the cost is 0.
 - Omit `status`, `turnIndex`, `reason`, `stopReason` and `model` where this file gives none.

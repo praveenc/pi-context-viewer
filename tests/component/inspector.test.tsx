@@ -88,6 +88,27 @@ describe("inspector", () => {
     expect(screen.queryByText("the-original")).toBeNull();
   });
 
+  it("AC-20 a failed call shows its arguments, its result and the next call together", async () => {
+    const failed = (next?: { id: string; same: boolean }) => block({ id: "call", type: "tool.call", title: "demo call", status: "failed", call: { ...call, ...(next ? { next } : {}) } });
+    const after = block({ id: "after", type: "tool.call", title: "demo retry", call: { ...call, id: "after" } });
+    answer = (url) => content({ content: url.includes("/result") ? "it broke" : url.includes("/after") ? "second try" : "first try" });
+    const shown = (next?: { id: string; same: boolean }) => {
+      const b = failed(next);
+      render(<Inspector sessionId="demo" view={{ ...view, blocks: [b, blocks[1]!, after] }} block={b} onClose={() => undefined} onSelect={picked} />);
+    };
+    const picked = vi.fn();
+    shown({ id: "after", same: true });
+    await waitFor(() => expect(panel().textContent).toMatch(/Argumentsfirst try.*Resultit broke.*Next tool call same call again.*demo retry.*second try/));
+    fireEvent.click(within(panel()).getByRole("button", { name: "demo retry" }));
+    expect(picked).toHaveBeenCalledWith("after");
+    cleanup();
+    shown({ id: "after", same: false });
+    expect(panel().textContent).toContain("Next tool call different call");
+    cleanup();
+    shown();
+    expect(panel().textContent).toContain("The agent made no later tool call in this turn.");
+  });
+
   it("AC-20 renders markup as text: no element, no link, no image", async () => {
     answer = () => content({ contentType: "markdown", content: "# Head\n\n<img src=x> [site](https://example.invalid) ![pic](https://example.invalid/p.png)" });
     const context = block({ id: "md", type: "context.file", aspect: "Context files" });

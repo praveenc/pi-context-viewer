@@ -32,6 +32,8 @@ export interface PathBlocks {
   turns: number[];
   /** The results of failed calls, by the call block, for the reason. */
   failures: Map<Held, Entry>;
+  /** The first tool call after the result of a failed call, in the turn of that result. By the call block. */
+  nextCalls: Map<Held, Held>;
 }
 
 const REPLACEABLE: readonly EntryKind[] = ["user", "assistant", "result", "extension"];
@@ -106,6 +108,19 @@ export function makeBlocks(path: readonly Entry[], manifest: CompiledManifest): 
     }
   }
 
+  const nextCalls: PathBlocks["nextCalls"] = new Map();
+  const after: (Held | undefined)[] = []; // by position: the first call of the entries after it
+  let first: Held | undefined;
+  for (let i = path.length - 1; i >= 0; i--) {
+    after[i] = first;
+    if (callsIn.has(path[i]!)) first = of.get(path[i]!)!.find((h) => h.piece.call);
+  }
+  for (const [h, result] of failures) {
+    const i = at.get(result.id)!;
+    const next = after[i];
+    if (next && next.turn === turns[i]) nextCalls.set(h, next);
+  }
+
   const fromResult = (entry: Entry, owner: Entry, pieces: readonly Piece[]): Held[] => {
     const call = callOf.get(owner);
     const c = call?.piece.call;
@@ -145,5 +160,5 @@ export function makeBlocks(path: readonly Entry[], manifest: CompiledManifest): 
       }
     }
   }
-  return { of, turns, failures };
+  return { of, turns, failures, nextCalls };
 }

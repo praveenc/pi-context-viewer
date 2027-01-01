@@ -1,5 +1,6 @@
 // The lines of a pi session file in neutral terms. Only this file knows the field names of pi.
 // Block types, sizes and texts: docs/ledger-contract.md sections 1, 3 and 4.
+import { createHash } from "node:crypto";
 import { basename } from "node:path/posix";
 import { lazy, serverOf, toolMeta, type Decoded, type Entry, type EntryKind, type FileHeader, type Lazy, type Meta, type Piece, type Usage } from "../ledger/entry.js";
 import { redactText } from "../redact/index.js";
@@ -86,12 +87,19 @@ function skillOf(tool: string, args: Obj): string | undefined {
   return tool === "read" && typeof path === "string" && path.endsWith("/SKILL.md") ? safe(path.split("/").at(-2)!) : undefined;
 }
 
+/** JSON with the keys of each object in one order, so equal values give equal text. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join()}]`;
+  return isObj(v) ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join()}}` : JSON.stringify(v);
+}
+const digestOf = (tool: string, args: unknown): string => createHash("sha256").update(canonical([tool, args])).digest("base64");
+
 function toolCall(out: Pieces, k: number, item: Obj): void {
   const tool = text(item.name);
   const args = item.arguments ?? {};
   const target = targetOf(obj(args));
   out.add(
-    { suffix: `${k}`, event: "tool_call", item: k, title: NO_TITLE, meta: toolMeta(tool), call: { id: text(item.id), tool, target, skill: skillOf(tool, obj(args)) } },
+    { suffix: `${k}`, event: "tool_call", item: k, title: NO_TITLE, meta: toolMeta(tool), call: { id: text(item.id), tool, target, digest: digestOf(tool, args), skill: skillOf(tool, obj(args)) } },
     () => ({ json: { name: tool, arguments: args } }),
     tool.length + JSON.stringify(args).length,
   );
