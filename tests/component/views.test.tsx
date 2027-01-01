@@ -267,9 +267,18 @@ describe("the blocks of an earlier request", () => {
       user("go"), reply([call("c1")], { stopReason: "toolUse" }), result("c1", "bad", { isError: true }), reply("one"), edit("e3", null),
       user("more"), reply("two", { model: "model-b" }), { type: "compaction", summary: "short", firstKeptEntryId: "e6" }, user("again"), reply("three", { model: "model-b" }),
     ]);
-    expect(events(v).map((e) => [e.request, e.kind])).toEqual(expect.arrayContaining([[1, "failed"], [3, "model"], [4, "compact"]]));
+    expect(events(v).map((e) => [e.request, e.kind])).toEqual([[1, "failed"], [3, "model"], [3, "edit"], [4, "compact"]]);
     const w = view([user("go"), reply("one"), user("more"), reply("two"), edit("e1", null), user("again"), reply("three")]);
     expect(events(w).map((e) => [e.request, e.kind])).toEqual([[3, "edit"]]);
+  });
+
+  it("AC-20 an edit keeps its mark and its count after a later compaction", () => {
+    const edits = (v: SessionView) => events(v).filter((e) => e.kind === "edit").map((e) => [e.request, e.text]);
+    const before = [user("go"), reply([call("c1")], { stopReason: "toolUse" }), result("c1", "bad", { isError: true }), reply("one"), edit("e3", null), edit("e2", "short"), user("more"), reply("two")];
+    expect(edits(view(before))).toEqual([[3, "2 blocks left the context"]]);
+    const dropped = [{ type: "compaction", summary: "s", firstKeptEntryId: "e8" }, user("again"), reply("three")];
+    expect(edits(view([...before, ...dropped]))).toEqual([[3, "2 blocks left the context"]]);
+    expect(edits(fixture("f07-edits")).map(([request]) => request)).toEqual([3, 4, 6]);
   });
 });
 

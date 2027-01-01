@@ -46,6 +46,31 @@ describe("the context", () => {
     expect(block(v, "e2:0")).toMatchObject({ state: "leaving", spans: [[1, 1]], reason: "edit", meta: { customType: "kiro-steering" } });
   });
 
+  it("AC-11 a block keeps the request where an edit took it out, also when a compaction gives the reason", () => {
+    const start = [user("go"), reply("one"), user("more"), reply("two"), edit("e1", null)];
+    const compact = (kept: string) => ({ type: "compaction", summary: "s", firstKeptEntryId: kept });
+    const first = (...more: object[]) => block(view([...start, ...more]), "e1:0");
+    expect(first()).toMatchObject({ reason: "edit", spans: [[1, 2]], editedOutAt: 3 });
+    expect(first(reply("three"), compact("e6"), reply("four"))).toMatchObject({ reason: "compaction", spans: [[1, 2]], editedOutAt: 3 });
+    // No request between the edit and the compaction.
+    expect(first(compact("e4"), reply("three"))).toMatchObject({ reason: "compaction", editedOutAt: 3 });
+    // The compaction keeps the target and its edit, at once or after another request.
+    expect(first(compact("e1"), reply("three"))).toMatchObject({ reason: "edit", spans: [[1, 2]], editedOutAt: 3 });
+    expect(first(reply("three"), compact("e1"), reply("four"))).toMatchObject({ reason: "edit", spans: [[1, 2]], editedOutAt: 3 });
+  });
+
+  it("AC-11 only an edit that took a block out of a request gives editedOutAt", () => {
+    const at = (v: ReturnType<typeof view>, id: string) => block(v, id).editedOutAt;
+    expect(at(view([user("go"), reply("one"), { type: "compaction", summary: "s", firstKeptEntryId: "e2" }, edit("e1", null), reply("two")]), "e1:0")).toBeUndefined();
+    expect(at(view([user("go"), edit("e1", "GO"), reply("one")]), "e1:0")).toBeUndefined();
+    const twice = view([user("go"), edit("e1", "GO"), reply("one"), edit("e1", "Go"), reply("two")]);
+    expect([at(twice, "e1:0"), at(twice, "e2:0"), at(twice, "e4:0")]).toEqual([undefined, 2, undefined]);
+    // Thinking of another model was not in the last request before the edit.
+    const b = { model: "model-b" };
+    const thinking = view([user("go"), reply([{ type: "thinking", thinking: "hm" }, { type: "text", text: "t" }]), reply("x"), reply("y", b), edit("e2", null), reply("z", b)]);
+    expect([at(thinking, "e2:0"), at(thinking, "e2:1")]).toEqual([undefined, 4]);
+  });
+
   it("AC-11 thinking leaves for another model and returns", () => {
     const b = { model: "model-b" };
     const v = view([user("go"), reply([{ type: "thinking", thinking: "hm" }]), reply("x"), reply("y", b), reply("z"), reply("w", b)]);
