@@ -3,7 +3,7 @@
 // chart, the turns and the blocks, with the inspector over it.
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { follow, goHome, loadManifest } from "./lib/api.js";
-import { eventsOf, partsByType } from "./lib/moment.js";
+import { eventsOf, firstFailedCalls, partsByType } from "./lib/moment.js";
 import { closeBlock, openBlock, readRoute } from "./lib/nav.js";
 import { getState, setState, useStore, type SessionData } from "./lib/store.js";
 import { BlocksTable } from "./components/BlocksTable.js";
@@ -42,6 +42,7 @@ function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element
   const { blocks, usage, header } = data;
   const parts = useMemo(() => partsByType(blocks), [blocks]);
   const events = useMemo(() => eventsOf(usage, blocks), [usage, blocks]);
+  const failedCalls = useMemo(() => firstFailedCalls(blocks), [blocks]);
   const at = chosen !== undefined && chosen < usage.length ? chosen : undefined;
   const view = useMemo(() => ({ ...data, session: header }), [data, header]);
   const block = useMemo(() => (openId === undefined ? undefined : blocks.find((b) => b.id === openId)), [blocks, openId]);
@@ -52,7 +53,7 @@ function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element
         <Headline window={data.window} cost={data.cost} branches={data.branches} requests={usage.length} blocks={blocks} />
         <Diagnostics d={data.diagnostics} />
         <ContextChart usage={usage} parts={parts} events={events} at={at ?? usage.length} />
-        <Turns turns={data.turns} usage={usage} parts={parts} />
+        <Turns turns={data.turns} failedCalls={failedCalls} usage={usage} parts={parts} />
         <BlocksTable blocks={blocks} usage={usage} at={at} />
       </main>
       {block && <Inspector sessionId={id} view={view} block={block} onClose={closeBlock} onSelect={openBlock} />}
