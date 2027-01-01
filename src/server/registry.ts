@@ -232,7 +232,7 @@ class Follower extends EventEmitter {
   private beat(): void {
     if (++this.beats % REFRESH_BEATS === 0) {
       safely(() => {
-        this.entry = this.adapter.find(this.store, this.entry.header.id) ?? this.entry;
+        this.entry = this.adapter.find(this.store, this.entry.header.id, this.manifest) ?? this.entry;
       });
     }
     for (const res of this.clients) write(res, "heartbeat", { live: this.entry.header.live, loading: !this.loaded });
@@ -310,7 +310,7 @@ export class Registry {
 
   /** The header of every session in the store. An open session has its live figures. */
   headers(): SessionHeader[] {
-    return this.adapter.list(this.store).map((e) => this.followers.get(e.header.id)?.header(e.header) ?? e.header);
+    return this.adapter.list(this.store, this.manifest).map((e) => this.followers.get(e.header.id)?.header(e.header) ?? e.header);
   }
 
   /** The follower of a session id that is in the store listing, or null. */
@@ -320,7 +320,7 @@ export class Registry {
       existing.idleSoon();
       return existing;
     }
-    const entry = this.adapter.find(this.store, id);
+    const entry = this.adapter.find(this.store, id, this.manifest);
     const file = entry && this.store.resolveFile(entry.path);
     if (!file) return null;
     const f = new Follower(entry, file, this.manifest, this.adapter, this.store, this.opts);

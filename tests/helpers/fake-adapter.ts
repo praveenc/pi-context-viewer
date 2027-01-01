@@ -154,8 +154,8 @@ export const fakeAdapter: Adapter = {
     }
     return out;
   },
-  find(store, id) {
-    return this.list(store).find((e) => e.header.id === id) ?? null;
+  find(store, id, manifest) {
+    return this.list(store, manifest).find((e) => e.header.id === id) ?? null;
   },
   open: (_entry, manifest) => new FakeReader(manifest),
   readBlock(line: Buffer, block: Block) {

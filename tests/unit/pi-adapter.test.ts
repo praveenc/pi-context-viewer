@@ -3,6 +3,7 @@ import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { piAdapter } from "../../src/core/adapter/pi.js";
+import { BUILTIN, tryManifest } from "../../src/core/manifest/index.js";
 import { confinedFs, type SessionStore } from "../../src/core/store/confined.js";
 import { call, chain, HEAD, reply, result, system, usage, user } from "../helpers/pi.js";
 import { append, removeHome, tempHome, toText } from "../helpers/store.js";
@@ -26,7 +27,7 @@ function write(path: string, id: string, entries: object[], head: object = {}, a
   utimesSync(file, at, at);
   return file;
 }
-const headers = () => piAdapter.list(store).map((e) => e.header);
+const headers = () => piAdapter.list(store, BUILTIN).map((e) => e.header);
 const TALK = [user("Hello"), reply("Hi")];
 
 describe("child sessions", () => {
@@ -49,8 +50,8 @@ describe("child sessions", () => {
     const hash = (p: string) => createHash("sha256").update(p).digest("hex").slice(0, 8);
     const second = `same-${hash("--work-demo--/b.jsonl")}`;
     expect(headers()).toMatchObject([{ id: "same" }, { id: second, parentSession: "a.jsonl" }, { id: `session-${hash("--work-demo--/b/run.jsonl")}`, childOf: second }]);
-    expect(piAdapter.find(store, second)?.path).toMatch(/b\.jsonl$/);
-    expect(piAdapter.find(store, "no-such-id")).toBeNull();
+    expect(piAdapter.find(store, second, BUILTIN)?.path).toMatch(/b\.jsonl$/);
+    expect(piAdapter.find(store, "no-such-id", BUILTIN)).toBeNull();
   });
 });
 
@@ -117,18 +118,33 @@ describe("the header", () => {
 });
 
 describe("the cache", () => {
+  it("AC-07 the list uses the window sizes of the given manifest, also for a file that did not change", () => {
+    write("d/a.jsonl", "a", TALK);
+    const sized = (size: number) => {
+      const m = tryManifest({ schema: 1, types: [], windowSizes: { "model-a": size } });
+      if (!m.ok) throw new Error(m.error);
+      return m.compiled;
+    };
+    const pct = (m: typeof BUILTIN) => [piAdapter.list(store, m)[0]?.header.contextPct, piAdapter.find(store, "a", m)?.header.contextPct];
+    expect(pct(BUILTIN)).toEqual([null, null]);
+    const [small] = pct(sized(10_000));
+    expect(small).toBeGreaterThan(0);
+    expect(pct(sized(20_000))).toEqual([small! / 2, small! / 2]);
+    expect(pct(BUILTIN)).toEqual([null, null]);
+  });
+
   it("reads a file again only when it changed", () => {
     const file = write("d/a.jsonl", "a", TALK);
     write("d/b.jsonl", "b", TALK);
     const read = vi.fn(store.readFile);
     const spied: SessionStore = { ...store, readFile: read };
-    piAdapter.list(spied);
+    piAdapter.list(spied, BUILTIN);
     expect(read).toHaveBeenCalledTimes(2);
-    piAdapter.list(spied);
-    piAdapter.find(spied, "b");
+    piAdapter.list(spied, BUILTIN);
+    piAdapter.find(spied, "b", BUILTIN);
     expect(read).toHaveBeenCalledTimes(2);
     append(file, { ...user("more"), id: "z", parentId: "e2", timestamp: "2026-03-01T11:00:00.000Z" });
-    expect(piAdapter.find(spied, "a")?.header.lastActivity).toBe("2026-03-01T11:00:00.000Z");
+    expect(piAdapter.find(spied, "a", BUILTIN)?.header.lastActivity).toBe("2026-03-01T11:00:00.000Z");
     expect(read).toHaveBeenCalledTimes(3);
   });
 });
