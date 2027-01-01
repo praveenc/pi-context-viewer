@@ -136,7 +136,7 @@ function Facts({ u, last, events }: { u: UsagePoint; last: number; events: Event
   return (
     <div className="asof" data-testid="as-of" aria-live="polite">
       <p><b>Request {u.request} of {last}{u.request === last && ", now"}</b>{u.turnIndex > 0 && ` · turn ${u.turnIndex}`} · {u.model || "model not recorded"}, thinking {u.thinkingLevel || "not recorded"} · <b>{usedText(u)}</b></p>
-      <p>Output {count(u.outputTokens, u.promptProvenance === "derived")} · cache read {count(u.cacheRead)} · cache write {count(u.cacheWrite)} · cost <CostText usd={u.cost?.total} provenance={u.cost?.provenance} /></p>
+      <p>Output {count(u.outputTokens, u.promptProvenance === "derived")} · cache read {count(u.cacheRead, u.cacheReadProvenance === "estimated")} · cache write {count(u.cacheWrite)} · cost <CostText usd={u.cost?.total} provenance={u.cost?.provenance} /></p>
       {events.slice(0, 4).map((e, i) => <p key={i}><Gly k={e.kind} />{EVENT_LABEL[e.kind]}: {e.text}</p>)}
       {events.length > 4 && <p>and {plural(events.length - 4, "more event")}</p>}
     </div>

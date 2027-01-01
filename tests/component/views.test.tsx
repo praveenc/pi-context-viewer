@@ -109,6 +109,15 @@ describe("the views", () => {
     expect(text("Turns")).toContain("not recorded");
   });
 
+  it("AC-20 only an estimated cache read count starts with \"~\"", () => {
+    for (const cacheEstimated of [true, false]) {
+      show(view([user("a"), reply("b", { usage: usage(1000, { cacheRead: 777, cacheEstimated }) })]));
+      expect(text("Requests")).toContain(`cache read ${cacheEstimated ? "~" : ""}777 `);
+      cleanup();
+      act(() => goHome());
+    }
+  });
+
   it("AC-20 only an estimated cost starts with \"~\"", () => {
     for (const fromProvider of [true, false]) {
       const cost = { total: 0.2, ...(fromProvider ? { totalFromProvider: true } : {}) };

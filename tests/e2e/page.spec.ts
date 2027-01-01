@@ -64,6 +64,16 @@ test("AC-20 a cost that the provider reported has no \"~\"", async ({ page, pcv 
   await expect(region(page, "Context window")).toContainText("~$");
 });
 
+test("AC-20 a cache read count that the provider estimated has a mark", async ({ page, pcv }) => {
+  const at = golden("f11-percent").requests.find((u) => (u.cacheRead ?? 0) > 0)!;
+  await pcv.open(page, "f11-percent");
+  const turns = region(page, "Turns");
+  const closed = turns.locator("button[aria-expanded=false]");
+  for (let n = await closed.count(); n > 0; n--) await closed.first().click();
+  await turns.getByRole("button", { name: `Show request ${at.request}`, exact: true }).click();
+  await expect(page.getByTestId("as-of")).toContainText(new RegExp(`cache read ${tokens(at.cacheRead!, true).source}`), { useInnerText: true });
+});
+
 test("AC-20 a block opens and closes with the keyboard", async ({ page, pcv }) => {
   await pcv.open(page, "f01-plain");
   const row = region(page, "Blocks").getByRole("button", { name: GAP });

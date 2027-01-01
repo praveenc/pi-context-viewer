@@ -25,7 +25,7 @@ The app opens on http://127.0.0.1:4681.
 
 ## Numbers
 
-- A number with "~" is an estimate. A number without it comes from the session file, or from exact arithmetic on it. One exception: a cache read count that the provider estimated has no "~" yet.
+- A number with "~" is an estimate. A number without it comes from the session file, or from exact arithmetic on it.
 - pi does not record all that it sends. The page shows the difference as "Not explained by the session file".
 - A cost is that of the session file. It is not a bill.
 

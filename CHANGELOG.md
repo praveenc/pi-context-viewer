@@ -4,6 +4,10 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- A cache read count that the provider estimated shows with "~".
+
 ## [0.1.1] - 2027-01-01
 
 ### Fixed
