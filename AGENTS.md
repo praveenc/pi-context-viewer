@@ -23,7 +23,7 @@ pcv is a local, read-only web app that shows what fills the context window of a 
 
 - Make the smallest change that does the job.
 - Use the project skills in `.claude/skills`: `check`, `real-store-check`, `ship-pr`, `release`, `parallel-workers`. When you repeat a procedure that has no skill, add one there. Correct a skill when a step turns out wrong.
-- Clean up before you report: remove each temp folder, log, screenshot and export that you or your workers made, and stop each process that you started. Record the path when you make it, and remove only those paths. Look first at anything that you are not sure you made, and ask before you remove it.
+- Clean up before you report: remove each temp folder, log, screenshot and export that you or your workers made, stop each process that you started, and close each Rex session, window, tab, pane and block that you opened. Record the path or the id when you make it, and remove only those. Look first at anything that you are not sure you made, and ask before you remove it.
 - `.pi/skills` is a link to `.claude/skills`, so pi and Claude Code use the same files. Edit them in `.claude/skills`, and raise `metadata.version` when you change a skill.
 - Ask before you decide something that the docs do not settle, above all when two readings of the contract give different numbers.
 - Record a new decision as the next D-nn line.
