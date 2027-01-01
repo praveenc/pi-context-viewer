@@ -102,6 +102,24 @@ function Facts({ view, b }: { view: SessionView; b: Block }): JSX.Element {
   return <dl className="kv">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
 
+/** What came of a failed call: its result, and what the agent did next. */
+function Failure({ sessionId, view, b, onSelect }: { sessionId: string; view: SessionView; b: Block; onSelect: (id: string) => void }): JSX.Element {
+  const results = view.blocks.filter((x) => x.call?.id === b.id && x.type !== "tool.call");
+  const next = b.call?.next;
+  const after = next && view.blocks.find((x) => x.id === next.id);
+  return (
+    <>
+      <h3>Result</h3>
+      {results.length === 0 && <p className="hint">The result has no text.</p>}
+      {results.map((r) => <BlockBody key={`${sessionId}/${r.id}`} sessionId={sessionId} block={r} />)}
+      <h3>Next tool call {after && <span>{next.same ? "same call again" : "different call"}</span>}</h3>
+      {after
+        ? <><p className="next"><button type="button" className="lnk" onClick={() => onSelect(after.id)}>{after.title}</button></p><BlockBody key={`${sessionId}/${after.id}`} sessionId={sessionId} block={after} /></>
+        : <p className="hint">The agent made no later tool call in this turn.</p>}
+    </>
+  );
+}
+
 export function BlockView({ sessionId, view, b, onSelect }: { sessionId: string; view: SessionView; b: Block; onSelect: (id: string) => void }): JSX.Element {
   const gap = b.type === "unattributed";
   return (
@@ -116,6 +134,7 @@ export function BlockView({ sessionId, view, b, onSelect }: { sessionId: string;
           <BlockBody key={`${sessionId}/${b.id}`} sessionId={sessionId} block={b} />
         </>
       )}
+      {b.status === "failed" && b.call?.id === b.id && <Failure sessionId={sessionId} view={view} b={b} onSelect={onSelect} />}
     </>
   );
 }

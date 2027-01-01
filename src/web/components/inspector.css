@@ -10,6 +10,7 @@
 .sb h3 span { font-weight: 400; color: var(--ink2); }
 .sb code { font-family: var(--pcv-mono); overflow-wrap: anywhere; }
 .why { padding: 9px 12px; border-radius: 8px; background: var(--plane); font-size: var(--t-s); margin: 8px 0; }
+.sb .next { margin-bottom: 8px; }
 .kv { font-size: var(--t-s); margin: 8px 0; display: grid; gap: 4px; }
 .kv > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
 .kv dt { color: var(--ink2); }

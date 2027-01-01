@@ -52,3 +52,4 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-37: A cost has a provenance. A sum of costs is `estimated` when one part above 0 is, else `reported`. The page puts "~" before an estimated cost only.
 - D-38: GitHub Actions runs the gates on each pull request and on `main`, on the lowest Node version of `package.json` and on a current one. It can only read the repo, and each action is fixed to a commit. This replaces the part of D-20 about CI.
 - D-39: The reason of a failed `bash` call is the status line that pi adds at the end of the text, and not the first line, which is ordinary output. Other tools keep the first line, because they begin with the error.
+- D-40: The next call after a failure is the first tool call after the failed result in the same turn, whatever its tool. It is "same call again" only when the tool and all arguments are equal, so a retry with a small change is a "different call".

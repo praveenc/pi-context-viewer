@@ -53,7 +53,7 @@ function sessionMeta(log: SessionLog, path: readonly Entry[], blocks: PathBlocks
   };
 }
 
-function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: string, failures: PathBlocks["failures"]): Block {
+function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: string, { failures, nextCalls }: PathBlocks): Block {
   const spans = walk.spans(h);
   const held = last !== undefined && spans.at(-1)?.[1] === last.point.request;
   const next = walk.isNext(h);
@@ -85,6 +85,8 @@ function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: s
     b.call = { id: h.call.id, tool: c.tool, target };
     const reason = failures.get(h.call)?.reason?.();
     if (reason) b.call.reason = reason;
+    const following = nextCalls.get(h);
+    if (following) b.call.next = { id: following.id, same: following.piece.call!.digest === c.digest };
   }
   if (h.nested) b.nested = h.nested;
   return b;
@@ -132,7 +134,7 @@ export function reduce(log: SessionLog, manifest: CompiledManifest, withBlocks =
   }
   if (withBlocks) {
     const model = last?.point.model ?? view.session.model;
-    view.blocks = walk.ordered().map((h) => toBlock(h, walk, last, model, made.failures));
+    view.blocks = walk.ordered().map((h) => toBlock(h, walk, last, model, made));
     view.window.waitingTokens = view.blocks.reduce((n, b) => n + (b.state === "waiting" ? b.tokens : 0), 0);
     if (last && last.gap > 0) view.blocks.unshift(gapBlock(last, manifest));
   }

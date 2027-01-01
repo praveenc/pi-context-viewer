@@ -119,6 +119,10 @@
       ],
       "status": "failed",
       "turnIndex": 1,
+      "next": {
+        "id": "a0000012:0",
+        "same": true
+      },
       "meta": {
         "tool": "bash"
       }

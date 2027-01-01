@@ -23,6 +23,9 @@ export const FAILED_ENTRIES: object[] = [
     reply([call(`c${i}`, f.tool, f.args)], { stopReason: "toolUse" }),
     result(`c${i}`, [{ type: "text", text: f.output }], { toolName: f.tool, isError: true }),
   ]),
+  // The last failed call again. This time it works.
+  reply([call("again", "edit", { path: "/work/demo/b.md" })], { stopReason: "toolUse" }),
+  result("again", "Changed 1 line", { toolName: "edit" }),
   reply("Done"),
 ];
 
