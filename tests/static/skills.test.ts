@@ -1,0 +1,22 @@
+// Claude Code reads .claude/skills and pi reads .pi/skills. The second is a link, so there is one copy.
+import { lstatSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+import { REPO } from "../helpers/store.js";
+
+it("each skill has its folder name and a version in its frontmatter", () => {
+  const dir = join(REPO, ".claude", "skills");
+  const names = readdirSync(dir);
+  expect(names).not.toEqual([]);
+  for (const n of names) {
+    const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(dir, n, "SKILL.md"), "utf8"))?.[1];
+    expect(frontmatter, n).toContain(`name: ${n}\n`);
+    expect(frontmatter, `${n}: metadata.version`).toMatch(/^metadata:\n {2}version: "\d+\.\d+\.\d+"$/m);
+  }
+});
+
+it(".pi/skills is a link to .claude/skills and not a copy", () => {
+  const link = join(REPO, ".pi", "skills");
+  expect(lstatSync(link).isSymbolicLink()).toBe(true);
+  expect(readlinkSync(link)).toBe("../.claude/skills");
+});

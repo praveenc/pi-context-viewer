@@ -1,6 +1,8 @@
 ---
 name: check
 description: Run the pcv gate (static, unit, build) and the smoke test of the built app with short output. Use before every commit, after a merge of worker output, and when asked whether pcv works.
+metadata:
+  version: "1.0.0"
 ---
 
 # Check pcv
