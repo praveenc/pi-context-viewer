@@ -20,6 +20,7 @@ interface Golden {
     waitingTokens: number;
   };
   blocks: { id: string; type: string; state: string; tokens: number }[];
+  requests: { request: number; cacheRead: number | null }[];
   turns: { index: number; cost: number | null }[];
   cost: { total: number | null; partial: boolean };
 }

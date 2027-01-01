@@ -179,6 +179,7 @@ function usageOf(v: unknown): Usage | undefined {
   if (!isObj(v)) return undefined;
   const u: Usage = { input: count(v.input), output: count(v.output), cacheRead: count(v.cacheRead), cacheWrite: count(v.cacheWrite), hasTokens: false };
   u.hasTokens = u.input + u.output + u.cacheRead + u.cacheWrite + count(v.totalTokens) > 0;
+  if (v.cacheEstimated === true) u.cacheEstimated = true;
   if (isNumber(v.contextPercent) && v.contextPercent > 0) u.percent = v.contextPercent;
   if (isObj(v.cost)) {
     const c = v.cost;

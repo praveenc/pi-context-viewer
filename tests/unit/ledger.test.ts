@@ -67,6 +67,16 @@ describe("sizes", () => {
     expect(v.usage.map((u) => [u.sizeTokens, u.promptProvenance])).toEqual([[200_000, "derived"], [200_000, "reported"]]);
   });
 
+  it("AC-13 a cache read count is an estimate only when the provider says so", () => {
+    const v = view([
+      user("x"),
+      reply("a", { usage: usage(100, { cacheRead: 50, cacheEstimated: true }) }),
+      reply("b", { usage: usage(100, { cacheRead: 50, cacheEstimated: false }) }),
+      reply("c", { usage: usage(100, { cacheRead: 50 }) }),
+    ]);
+    expect(v.usage.map((u) => [u.cacheRead, u.cacheReadProvenance])).toEqual([[50, "estimated"], [50, "reported"], [50, "reported"]]);
+  });
+
   it("AC-13 a registered estimator sizes the requests of its own model only", () => {
     registerEstimator("model-b", { id: "one", estimate: (c) => c });
     try {

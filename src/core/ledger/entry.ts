@@ -44,6 +44,8 @@ export interface Usage {
   input: number;
   output: number;
   cacheRead: number;
+  /** The provider guessed `cacheRead`. */
+  cacheEstimated?: boolean;
   cacheWrite: number;
   hasTokens: boolean;
   percent?: number;

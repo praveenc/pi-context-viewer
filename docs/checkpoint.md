@@ -30,7 +30,6 @@ Take the next item from the known gaps with the owner.
 - There is no `doctor` command (D-20).
 - The chart loses the mark of an edit when a later compaction drops the block.
 - The gap of an earlier request does not open in the inspector.
-- `cacheRead` has no provenance, so an estimated count shows without "~".
 - The estimate ratio is one default for all models. Nothing calibrates it per model.
 - It is not confirmed whether `contextPercent` of the pi Kiro provider includes the output tokens. Rule 1 of contract section 7 depends on it.
 
