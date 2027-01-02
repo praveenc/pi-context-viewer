@@ -1,25 +1,9 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { REPO } from "../helpers/store.js";
-
-function files(dir: string): string[] {
-  const out: string[] = [];
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const e of entries) {
-    const p = join(dir, e);
-    if (statSync(p).isDirectory()) out.push(...files(p));
-    else if (/\.(ts|tsx)$/.test(e) && !e.endsWith(".d.ts")) out.push(p);
-  }
-  return out;
-}
+import { filesIn, REPO } from "../helpers/store.js";
 
 // Whole files that are entry points: their exports are not checked.
 const ENTRY_FILES = new Set(["src/cli/pcv.ts", "src/web/main.tsx"]);
@@ -89,8 +73,8 @@ function collectUses(file: string, sf: ts.SourceFile, uses: Set<string>): void {
 
 describe("static unused exports", () => {
   it("AC-01 every export under src/ is imported by another file", () => {
-    const srcFiles = files(join(REPO, "src"));
-    const all = [...srcFiles, ...files(join(REPO, "tests")), ...files(join(REPO, "scripts"))];
+    const srcFiles = filesIn(join(REPO, "src"), /(?<!\.d)\.tsx?$/);
+    const all = [...srcFiles, ...filesIn(join(REPO, "tests")), ...filesIn(join(REPO, "scripts"))];
     const uses = new Set<string>();
     for (const f of all) collectUses(f, parse(f), uses);
     const unused: string[] = [];

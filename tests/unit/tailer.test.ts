@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FramedLine } from "../../src/core/tail/framer.js";
 import { Tailer } from "../../src/core/tail/tailer.js";
+import { until } from "../helpers/store.js";
 
 let dir: string;
 const stoppers: Array<() => void> = [];
@@ -28,11 +29,6 @@ function collect(t: Tailer) {
   t.on("reset", (r: { reason: string }) => events.push({ kind: "reset", reason: r.reason }));
   return events;
 }
-
-const waitFor = async (cond: () => boolean, ms: number) => {
-  const end = Date.now() + ms;
-  while (!cond() && Date.now() < end) await new Promise((r) => setTimeout(r, 10));
-};
 
 describe("Tailer", () => {
   it("AC-03 a truncated file resets the tailer without a crash or a duplicate", () => {
@@ -148,10 +144,10 @@ describe("Tailer", () => {
     const got: string[] = [];
     t.on("lines", (ls: FramedLine[]) => got.push(...ls.map((l) => l.bytes.toString())));
     t.start();
-    await waitFor(() => got.includes("first"), 1000);
+    await until(() => got.includes("first"), 1000);
     const t0 = Date.now();
     appendFileSync(file, "second\n");
-    await waitFor(() => got.includes("second"), 1000);
+    await until(() => got.includes("second"), 1000);
     expect(got).toEqual(["first", "second"]);
     expect(Date.now() - t0).toBeLessThan(1000);
   });
