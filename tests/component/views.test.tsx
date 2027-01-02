@@ -48,7 +48,7 @@ function show(v: SessionView, hash = "#/s/demo-1"): void {
   location.hash = hash;
   const header: SessionHeader = { id: "demo-1", live: "idle", lastActivity: "2026-03-01T10:00:00.000Z", ...v.session, ...headerFigures(v) };
   render(<App />);
-  send({ kind: "snapshot", data: snapshotOf(header, v, "m", 1) });
+  send({ kind: "snapshot", data: snapshotOf(header, v, 1) });
 }
 const events = (v: SessionView) => eventsOf(v.usage, v.blocks, failedCallsOf(v.blocks, v.usage.length));
 const region = (name: string) => screen.getByRole("region", { name });

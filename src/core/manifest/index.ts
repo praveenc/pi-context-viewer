@@ -21,7 +21,6 @@ export interface CompiledManifest {
   matchers: { def: BlockTypeDef; match: ManifestMatch }[];
   /** Why the user manifest was rejected, when it was. */
   userError?: string;
-  userTypes: number;
 }
 
 const GROUPS: readonly GroupId[] = ["always-on", "on-demand", "conversation", "tool-io", "other"];
@@ -144,14 +143,14 @@ function mergeManifests(builtin: Manifest, user?: Manifest): Manifest {
   };
 }
 
-function compileManifest(m: Manifest, userError?: string, userTypes = 0): CompiledManifest {
+function compileManifest(m: Manifest, userError?: string): CompiledManifest {
   const version = createHash("sha256").update(JSON.stringify(m)).digest("hex").slice(0, 12);
   const matchers: CompiledManifest["matchers"] = [];
   for (const def of m.types) {
     if (!def.match) continue;
     for (const match of Array.isArray(def.match) ? def.match : [def.match]) matchers.push({ def, match });
   }
-  const c: CompiledManifest = { manifest: m, version, byId: new Map(m.types.map((t) => [t.id, t])), matchers, userTypes };
+  const c: CompiledManifest = { manifest: m, version, byId: new Map(m.types.map((t) => [t.id, t])), matchers };
   if (userError) c.userError = userError;
   return c;
 }
@@ -191,7 +190,7 @@ export function loadManifest(path: string | undefined, fs: FsPort): CompiledMani
   }
   try {
     const user = validateManifest(raw);
-    return compileManifest(mergeManifests(SHIPPED, user), undefined, user.types.length);
+    return compileManifest(mergeManifests(SHIPPED, user));
   } catch (e) {
     if (e instanceof ManifestError) return compileManifest(SHIPPED, `user manifest rejected: ${e.message}`);
     throw e;
@@ -202,7 +201,7 @@ export function loadManifest(path: string | undefined, fs: FsPort): CompiledMani
 export function tryManifest(raw: unknown): { ok: true; compiled: CompiledManifest } | { ok: false; error: string } {
   try {
     const user = validateManifest(raw);
-    return { ok: true, compiled: compileManifest(mergeManifests(SHIPPED, user), undefined, user.types.length) };
+    return { ok: true, compiled: compileManifest(mergeManifests(SHIPPED, user)) };
   } catch (e) {
     if (e instanceof ManifestError) return { ok: false, error: e.message };
     throw e;

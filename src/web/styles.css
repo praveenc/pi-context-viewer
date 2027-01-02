@@ -80,8 +80,8 @@ button.brand:hover { color: var(--ink); }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .live[data-state="live"] { color: var(--okc); }
 .live[data-state="live"] i { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent); }
-.live[data-state="stale"], .live[data-state="missing"] { color: var(--ink); font-weight: 600; }
-.live[data-state="stale"] i, .live[data-state="missing"] i { background: none; border: 1.5px solid currentColor; }
+.live[data-state="stale"], .live[data-state="missing"], .live[data-state="unreadable"] { color: var(--ink); font-weight: 600; }
+.live[data-state="stale"] i, .live[data-state="missing"] i, .live[data-state="unreadable"] i { background: none; border: 1.5px solid currentColor; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: var(--t-s); color: var(--ink2); }
 .meta > span:not(:last-child)::after { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--ink3); margin: 0 10px 0 5px; }
 .meta > span { display: inline-flex; align-items: center; gap: 0 5px; }

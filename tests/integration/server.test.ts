@@ -1,5 +1,5 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
-import { mkdirSync, readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Adapter } from "../../src/core/adapter/adapter.js";
@@ -204,7 +204,7 @@ describe("content and redaction", () => {
 /** The methods of an open session as plain properties, so a test can replace one. */
 function reader(a: Adapter, ...args: Parameters<Adapter["open"]>): ReturnType<Adapter["open"]> {
   const r = a.open(...args);
-  return { apply: (l) => r.apply(l), reset: () => r.reset(), view: () => r.view() };
+  return { activity: (t) => r.activity(t), apply: (l) => r.apply(l), reset: () => r.reset(), view: () => r.view() };
 }
 
 describe("the session list", () => {
@@ -291,12 +291,21 @@ describe("the stream", () => {
 
   it("AC-09 the heartbeat shows a new live state", async () => {
     let live: SessionHeader["live"] = "live";
-    const withLive: Adapter = { ...fakeAdapter, find: (st, id, m) => { const e = fakeAdapter.find(st, id, m); return e && { ...e, header: { ...e.header, live } }; } };
+    let listed = 0;
+    const withLive: Adapter = {
+      ...fakeAdapter,
+      find: (...a) => ((listed += 1), fakeAdapter.find(...a)),
+      open: (e, m) => {
+        const r = reader(fakeAdapter, e, m);
+        return { ...r, activity: (t) => ({ ...r.activity(t), live }) };
+      },
+    };
     await restart({ adapter: withLive });
     const c = sse();
     await c.first((e) => e.event === "heartbeat" && (e.data as { live: string }).live === "live");
     live = "idle";
     await c.first((e) => e.event === "heartbeat" && (e.data as { live: string }).live === "idle", 8000);
+    expect(listed, "an open session does not read the whole list again").toBe(1);
   }, 15_000);
 
   it("AC-09 a HEAD request on a stream ends and leaves no client", async () => {
@@ -388,6 +397,20 @@ describe("errors", () => {
     writeFileSync(file, readFileSync(file, "utf8") + "{ broken\n");
     expect((await snapshot()).diagnostics).toMatchObject({ malformedLines: 1, unknownTypes: { "new-kind": 1 } });
   });
+
+  // Root can read every file, so the error does not occur there.
+  it.skipIf(process.getuid?.() === 0)("AC-09 a file that cannot be read gives the reason, and a later read gives the session", async () => {
+    chmodSync(file, 0o000);
+    const c = sse();
+    const { reason } = (await c.first((e) => e.event === "failed")).data as { reason: string };
+    expect(reason).toContain("permission");
+    expect(reason).not.toContain(home);
+    expect(c.events.filter(isSnapshot)).toEqual([]);
+    const late = sse();
+    await late.first((e) => e.event === "failed");
+    chmodSync(file, 0o600);
+    expect(fromLines((await c.first(isSnapshot, 8000)).data as Snapshot)).toEqual(fresh());
+  }, 15_000);
 
   it("an error in the adapter answers 500 or drops one update, and the server goes on", async () => {
     let fail = false;

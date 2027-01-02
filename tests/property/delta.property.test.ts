@@ -33,15 +33,15 @@ it("AC-09 a snapshot plus deltas equals a fresh snapshot, for any session", asyn
       const all: FakeEntry[] = [];
       let v = viewOf("");
       let seq = 1;
-      enqueue({ kind: "snapshot", data: snapshotOf(header(v), v, "m", seq) });
+      enqueue({ kind: "snapshot", data: snapshotOf(header(v), v, seq) });
       for (const step of steps) {
         all.push(...step);
         const next = viewOf(toText(all));
-        const d = diff(remember(v), next, ++seq);
+        const d = diff(remember(v), remember(next), next, ++seq);
         if (d === "resync") resyncs += 1;
         else if (d) deltas += 1;
         if (d === null) expect(next).toEqual(v);
-        else enqueue(d === "resync" ? { kind: "snapshot", data: snapshotOf(header(next), next, "m", seq) } : { kind: "delta", data: d });
+        else enqueue(d === "resync" ? { kind: "snapshot", data: snapshotOf(header(next), next, seq) } : { kind: "delta", data: d });
         v = next;
       }
       frame();

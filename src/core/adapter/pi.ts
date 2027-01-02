@@ -33,6 +33,9 @@ interface Row {
 /** One entry per file of a store, read with one version of the manifest. It holds headers only, never content. */
 const caches = new WeakMap<SessionStore, { version: string; files: Map<string, Read> }>();
 
+const lastActivityOf = (log: SessionLog, mtimeMs: number): string =>
+  [...log.entries.values()].at(-1)?.timestamp ?? log.header?.timestamp ?? new Date(mtimeMs).toISOString();
+
 function readFile(store: SessionStore, path: string, size: number, mtimeMs: number, manifest: CompiledManifest): Read {
   const out: Read = { size, mtimeMs, busy: false, header: null };
   const bytes = store.readFile(path);
@@ -42,9 +45,8 @@ function readFile(store: SessionStore, path: string, size: number, mtimeMs: numb
   if (!log.header) return out;
   const { id, timestamp, parentSession } = log.header;
   const { view, busy } = reduce(log, manifest, false);
-  const lastActivity = [...log.entries.values()].at(-1)?.timestamp ?? timestamp ?? new Date(mtimeMs).toISOString();
   out.busy = busy;
-  out.header = { id, lastActivity, ...view.session, ...headerFigures(view) };
+  out.header = { id, lastActivity: lastActivityOf(log, mtimeMs), ...view.session, ...headerFigures(view) };
   if (timestamp !== undefined) out.header.createdAt = timestamp;
   if (parentSession !== undefined) out.header.parentSession = parentSession;
   return out;
@@ -74,7 +76,7 @@ function scan(store: SessionStore, manifest: CompiledManifest): Row[] {
     .sort((a, b) => (a.key < b.key ? -1 : 1));
 }
 
-function liveState(r: Read): LiveState {
+function liveState(r: Pick<Read, "mtimeMs" | "busy">): LiveState {
   if (Date.now() - r.mtimeMs > LIVE_MS) return "idle";
   return r.busy ? "live" : "recent";
 }
@@ -138,10 +140,16 @@ export const piAdapter: Adapter = {
   find: (store, id, manifest) => list(store, manifest).find((e) => e.header.id === id) ?? null,
   open(_entry, manifest) {
     let log = new SessionLog(decode);
+    let busy = false;
     return {
       apply: (lines) => log.add(lines),
       reset: () => void (log = new SessionLog(decode)),
-      view: () => reduce(log, manifest).view,
+      activity: (mtimeMs) => ({ live: liveState({ mtimeMs, busy }), lastActivity: lastActivityOf(log, mtimeMs) }),
+      view: () => {
+        const r = reduce(log, manifest);
+        busy = r.busy;
+        return r.view;
+      },
     };
   },
   readBlock: (line, block) => pieceOf(line, block.id, block.chars)?.content?.() ?? null,

@@ -25,10 +25,11 @@ it("AC-09 a queued event of a closed stream does not reach the next session", ()
 it("AC-09 a delta with new session fields changes the header and keeps the live figures", () => {
   const v = viewOf(toText([{ k: "meta", title: "Old" }, { k: "user", text: "hello" }, { k: "reply", items: [], usd: 0.5 }]));
   const header: SessionHeader = { id: "s", ...v.session, live: "live", lastActivity: "", contextTokens: 1, contextPct: 1, cost: null };
-  enqueue({ kind: "snapshot", data: snapshotOf(header, v, "1", 1) });
+  enqueue({ kind: "snapshot", data: snapshotOf(header, v, 1) });
   const sent = remember(v);
-  expect(diff(sent, v, 2)).toBeNull();
-  const d = diff(sent, { ...v, session: { ...v.session, title: "New", thinkingLevel: "low" } }, 2);
+  expect(diff(sent, remember(v), v, 2)).toBeNull();
+  const next = { ...v, session: { ...v.session, title: "New", thinkingLevel: "low" } };
+  const d = diff(sent, remember(next), next, 2);
   if (d === null || d === "resync") throw new Error("expected a delta");
   expect(Object.keys(d).sort()).toEqual(["added", "removed", "seq", "session", "updated"]);
   enqueue({ kind: "delta", data: d });

@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import type { Adapter, SessionEntry, SessionReader } from "../../src/core/adapter/adapter.js";
 import { headerFigures } from "../../src/core/header.js";
 import { BUILTIN, matchType, type CompiledManifest, type MatchView } from "../../src/core/manifest/index.js";
-import { redactTitle } from "../../src/core/redact/index.js";
+import { redactText } from "../../src/core/redact/index.js";
 import type { SessionStore } from "../../src/core/store/confined.js";
 import { SESSION_ID_RE } from "../../src/core/store/ids.js";
 import { LineFramer, type FramedLine } from "../../src/core/tail/framer.js";
@@ -23,6 +23,7 @@ export type FakeEntry =
 
 const MODEL = "demo-model";
 const noGroups = () => ({ "always-on": 0, "on-demand": 0, conversation: 0, "tool-io": 0, other: 0 });
+const safe = (s: string): string => redactText(s).text;
 const str = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v));
 
 class FakeReader implements SessionReader {
@@ -49,6 +50,10 @@ class FakeReader implements SessionReader {
     return structuredClone(this.v);
   }
 
+  activity(mtimeMs: number): ReturnType<SessionReader["activity"]> {
+    return { live: Date.now() - mtimeMs < 60_000 ? "live" : "idle", lastActivity: new Date(mtimeMs).toISOString() };
+  }
+
   apply(lines: readonly FramedLine[]): void {
     for (const l of lines) {
       this.v.diagnostics.lines += 1;
@@ -68,10 +73,10 @@ class FakeReader implements SessionReader {
     const { v } = this;
     const turn = v.turns.at(-1);
     if (e.k === "meta") {
-      if (e.title !== undefined) v.session.title = redactTitle(e.title);
+      if (e.title !== undefined) v.session.title = safe(e.title);
       if (e.model !== undefined) v.session.model = e.model;
     } else if (e.k === "user") {
-      v.turns.push({ index: (turn?.index ?? 0) + 1, prompt: redactTitle(e.text), ended: false, requests: 0, failedAttempts: 0, nestedCalls: 0, model: v.session.model, thinkingLevel: "high", cost: null, contextPct: null, tools: { total: 0, ok: 0, failed: 0, missing: 0, pending: 0 } });
+      v.turns.push({ index: (turn?.index ?? 0) + 1, prompt: safe(e.text), ended: false, requests: 0, failedAttempts: 0, nestedCalls: 0, model: v.session.model, thinkingLevel: "high", cost: null, contextPct: null, tools: { total: 0, ok: 0, failed: 0, missing: 0, pending: 0 } });
       this.block({ event: "user" }, e.text, l);
     } else if (e.k === "reply") {
       e.items.forEach((x, i) => this.block({ event: "assistant", kind: x.kind }, x.text, l, i));
@@ -105,7 +110,7 @@ class FakeReader implements SessionReader {
       type: def.id,
       group: def.group,
       aspect: def.aspect,
-      title: redactTitle(text),
+      title: safe(text),
       chars: text.length,
       tokens: estimatorFor(model).estimate(text.length, { model, ratio: DEFAULT_RATIO }),
       pctOfWindow: null,

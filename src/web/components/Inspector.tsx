@@ -3,7 +3,7 @@
 // never changes the layout. On a phone it takes the whole screen.
 import { useEffect, useRef } from "react";
 import type { Block, SessionView } from "../../core/types.js";
-import { GAP_LABEL, GAP_TYPE, gapRequest } from "../lib/moment.js";
+import { GAP_LABEL, GAP_TYPE } from "../lib/moment.js";
 import { getState } from "../lib/store.js";
 import { BlockView } from "./InspectorBlock.js";
 import "./inspector.css";
@@ -11,8 +11,8 @@ import "./inspector.css";
 export interface InspectorProps {
   sessionId: string;
   view: SessionView;
-  /** The open block. The caller takes it from the current view, so its state is live. */
-  block: Block;
+  /** The open block, from the current view, so its state is live. Undefined when the view does not have it. */
+  block: Block | undefined;
   onClose: () => void;
   /** Open another block, for example the call of a result. */
   onSelect: (blockId: string) => void;
@@ -23,9 +23,7 @@ export function Inspector({ sessionId, view, block, onClose, onSelect }: Inspect
   const body = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
-  // The gap of an earlier request comes from its usage point, so the view has no block for it.
-  const present = gapRequest(block.id) !== undefined || view.blocks.some((b) => b.id === block.id);
-  const title = block.type === GAP_TYPE ? GAP_LABEL : block.title;
+  const title = block?.type === GAP_TYPE ? GAP_LABEL : (block?.title ?? "Block details");
 
   // Focus goes back to where it came from, for example the row of the table.
   useEffect(() => {
@@ -46,7 +44,7 @@ export function Inspector({ sessionId, view, block, onClose, onSelect }: Inspect
     if (body.current) body.current.scrollTop = 0;
     // The link that was pressed is gone in the new view.
     if (document.activeElement === document.body) closeButton.current?.focus({ preventScroll: true });
-  }, [block.id]);
+  }, [block?.id]);
 
   return (
     <aside className="side" aria-label="Block details">
@@ -55,7 +53,7 @@ export function Inspector({ sessionId, view, block, onClose, onSelect }: Inspect
         <button ref={closeButton} type="button" className="ib" onClick={onClose} data-tip="Close (Esc)" aria-label="Close block details">×</button>
       </div>
       <div className="sb" ref={body} tabIndex={0} role="region" aria-label="Details">
-        {present ? <BlockView sessionId={sessionId} view={view} b={block} onSelect={onSelect} /> : <p className="note" role="status">This block is no longer in the session.</p>}
+        {block ? <BlockView sessionId={sessionId} view={view} b={block} onSelect={onSelect} /> : <p className="note" role="status">This block is no longer in the session.</p>}
       </div>
     </aside>
   );

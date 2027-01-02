@@ -20,6 +20,7 @@ const STREAM_LABEL: Record<string, string> = {
 function StreamStatus(): JSX.Element {
   const stream = useStore((s) => s.stream);
   const progress = useStore((s) => s.progress);
+  const problem = useStore((s) => s.problem);
   const live = useStore((s) => s.data?.header.live);
   const updated = useStore((s) => s.data?.updatedAt);
   const [, tick] = useReducer((n: number) => n + 1, 0);
@@ -27,9 +28,10 @@ function StreamStatus(): JSX.Element {
     const t = window.setInterval(tick, 1000);
     return () => window.clearInterval(t);
   }, []);
-  const state = stream === "live" && live !== "live" ? "idle" : stream;
+  const state = problem !== undefined ? "unreadable" : stream === "live" && live !== "live" ? "idle" : stream;
   let label = state === "idle" ? (live === "recent" ? "Recent" : "Idle") : (STREAM_LABEL[stream] ?? stream);
   if (stream === "loading" && progress && progress.totalBytes > 0) label = `Loading ${Math.round((progress.loadedBytes / progress.totalBytes) * 100)}%`;
+  if (state === "unreadable") label = "Cannot read the session";
   return (
     <span className="live" data-state={state} data-tip={state === "live" ? "The page follows the session while pi writes it" : state === "idle" ? "The session is not writing" : undefined}>
       <i aria-hidden="true" />
