@@ -43,7 +43,6 @@ export const isReplaceable = (e: Entry): boolean => REPLACEABLE.includes(e.kind)
 
 export const authorOf = (e: Entry): string => JSON.stringify([e.provider, e.api, e.model]);
 
-
 export function makeBlocks(path: readonly Entry[], manifest: CompiledManifest): PathBlocks {
   const of = new Map<Entry, Held[]>();
   const turns: number[] = [];
