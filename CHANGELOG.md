@@ -36,6 +36,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 ### Security
 
 - The page masks GitHub tokens, Slack tokens and API keys that start with `sk-` or `sk_`, also in plain text.
+- `npm install` reports no vulnerabilities. Two moderate ones were in `minimatch`, which only the lint tools use. pcv itself has no runtime dependency, so it was not affected.
 
 ## [0.2.0] - 2027-01-01
 
