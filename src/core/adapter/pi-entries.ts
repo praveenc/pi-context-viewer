@@ -304,7 +304,7 @@ function body(o: Obj, keep: boolean): Partial<Entry> & Pick<Entry, "kind"> {
     case "thinking_level_change":
       return { kind: "thinking", thinkingLevel: optional(o.thinkingLevel) };
     case "session_info":
-      return { kind: "name", name: firstLine(text(o.name).trim()) };
+      return { kind: "name", name: cut(linesOf(text(o.name)).map((l) => l.trim()).join(" ")) };
     case "usage":
       return { kind: "usage", usage: usageOf(o.usage) };
     case "custom":
