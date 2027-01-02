@@ -2,7 +2,7 @@
 import type { CompiledManifest } from "../manifest/index.js";
 import type { BlockTypeDef, GroupId, Provenance, SessionView } from "../types.js";
 import { spendOf } from "./cost.js";
-import type { Usage } from "./entry.js";
+import type { Entry, Usage } from "./entry.js";
 import { scaleOf } from "./sizes.js";
 import type { RequestState } from "./window.js";
 
@@ -11,6 +11,7 @@ type GroupTokens = Record<GroupId, number>;
 
 /** A request, with what its blocks need. */
 export interface Request {
+  entry: Entry;
   point: UsagePoint;
   /** `promptTokens / sizeTokens * 100`. */
   percent: number | null;
@@ -76,5 +77,5 @@ export function readRequest(s: RequestState, request: number, turnIndex: number,
     cost: spendOf(u).cost,
     groups, byType, promptRecorded,
   };
-  return { point, percent: total === null || sizeTokens === null ? null : (total / sizeTokens) * 100, scale, gap };
+  return { entry, point, percent: total === null || sizeTokens === null ? null : (total / sizeTokens) * 100, scale, gap };
 }

@@ -48,8 +48,8 @@ async function restart(extra: Parameters<typeof start>[1]): Promise<void> {
 
 /** The parts of a snapshot that the lines of the file decide. */
 function fromLines(x: Snapshot): unknown {
-  const { blocks, turns, usage, window, cost, diagnostics, branches } = x;
-  return { blocks, turns, usage, window, cost, diagnostics, branches };
+  const { blocks, turns, usage, wasted, window, cost, diagnostics, branches } = x;
+  return { blocks, turns, usage, wasted, window, cost, diagnostics, branches };
 }
 function fresh(): unknown {
   const { session: _, ...v } = viewOf(readFileSync(file, "utf8"));

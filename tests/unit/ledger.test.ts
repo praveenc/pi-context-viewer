@@ -137,7 +137,7 @@ describe("tools, turns and cost", () => {
       reply([call("c4", "mcp__docs__search", { query: "q" })], { stopReason: "toolUse" }), result("zz", "alone"),
     ]);
     expect(["e2:0", "e2:1", "e2:2", "e5:0", "e6:0"].map((id) => block(v, id).status)).toEqual(["ok", "failed", "missing", "pending", "ok"]);
-    expect(block(v, "e4:0").call).toEqual({ id: "e2:1", tool: "bash", target: "ls", reason: "No such file" });
+    expect(block(v, "e4:0").call).toEqual({ id: "e2:1", tool: "bash", target: "ls", reason: "No such file", cause: "other" });
     expect(block(v, "e5:0").meta).toEqual({ tool: "mcp__docs__search", server: "docs" });
     expect(v.turns).toMatchObject([{ index: 1, ended: false, requests: 2, tools: { total: 4, ok: 1, failed: 1, missing: 1, pending: 1 } }]);
   });

@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { basename } from "node:path/posix";
 import { lazy, serverOf, toolMeta, type Decoded, type Entry, type EntryKind, type FileHeader, type Lazy, type Meta, type Piece, type Usage } from "../ledger/entry.js";
+import { textFactsOf, wordNamesOf } from "../ledger/causes.js";
 import { redactText } from "../redact/index.js";
 import type { Cost, NestedCall } from "../types.js";
 import type { RawContent } from "./adapter.js";
@@ -90,6 +91,15 @@ function targetOf(args: Obj): Lazy {
   return key === undefined ? NO_TITLE : titleOf(args[key] as string);
 }
 
+/** The value of `make`, made on first use. */
+function once<T>(make: () => T): () => T {
+  let v: { value: T } | undefined;
+  return () => (v ??= { value: make() }).value;
+}
+const pathOf = (args: Obj): { path?: string } => (typeof args.path === "string" ? { path: args.path } : {});
+/** The string values of a JSON value, at any depth. Keys are not values. */
+const stringsOf = (v: unknown): string[] => (typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(stringsOf) : isObj(v) ? Object.values(v).flatMap(stringsOf) : []);
+
 function skillOf(tool: string, args: Obj): string | undefined {
   const path = args.path === undefined ? args.file_path : args.path;
   return tool === "read" && typeof path === "string" && path.endsWith("/SKILL.md") ? safe(path.split("/").at(-2)!) : undefined;
@@ -107,7 +117,7 @@ function toolCall(out: Pieces, k: number, item: Obj): void {
   const args = item.arguments ?? {};
   const target = targetOf(obj(args));
   out.add(
-    { suffix: `${k}`, event: "tool_call", item: k, title: NO_TITLE, meta: toolMeta(tool), call: { id: text(item.id), tool, target, digest: digestOf(tool, args), skill: skillOf(tool, obj(args)) } },
+    { suffix: `${k}`, event: "tool_call", item: k, title: NO_TITLE, meta: toolMeta(tool), call: { id: text(item.id), tool, target, digest: digestOf(tool, args), skill: skillOf(tool, obj(args)), ...pathOf(obj(args)), names: once(() => wordNamesOf(stringsOf(args))) } },
     () => ({ json: { name: tool, arguments: args } }),
     tool.length + JSON.stringify(args).length,
   );
@@ -258,7 +268,8 @@ function message(m: Obj, keep: boolean): Partial<Entry> & Pick<Entry, "kind"> {
       const exit = said && exitWithOutput(m.toolName, text(said.text));
       return {
         kind: "result", pieces, usage: usageOf(m.usage), callId: optional(m.toolCallId), tool: optional(m.toolName), isError,
-        nested: nestedOf(m.nestedCalls), ...(said ? { reason: lazy(() => failureOf(m.toolName, text(said.text))) } : {}), ...(exit === undefined ? {} : { exitWithOutput: exit }),
+        nested: nestedOf(m.nestedCalls), ...(said ? { reason: lazy(() => failureOf(m.toolName, text(said.text))), failFacts: textFactsOf(text(said.text)) } : {}), ...(exit === undefined ? {} : { exitWithOutput: exit }),
+        ...(isNumber(m.durationMs) ? { durationMs: m.durationMs } : {}),
       };
     }
     case "bashExecution": {

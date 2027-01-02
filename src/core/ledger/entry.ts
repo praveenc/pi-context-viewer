@@ -1,6 +1,7 @@
 // What the ledger reads: session entries in neutral terms. An adapter makes them from the lines of a file.
 import type { RawContent } from "../adapter/adapter.js";
 import type { Cost, NestedCall } from "../types.js";
+import type { TextFacts } from "./causes.js";
 
 /** A text that is redacted on first use. The source text is dropped after that. */
 export type Lazy = () => string;
@@ -41,6 +42,10 @@ export interface Piece {
     target: Lazy;
     /** Equal for two calls with the same tool and equal arguments. It holds no content. */
     digest: string;
+    /** The `path` argument, when it is a string. */
+    path?: string;
+    /** The names of the words in the string values of the arguments (contract section 10). Made on first use. */
+    names: () => ReadonlySet<string>;
     /** The skill that a call reads. */
     skill?: string;
   };
@@ -88,6 +93,9 @@ export interface Entry {
   isError?: boolean;
   reason?: Lazy;
   exitWithOutput?: number;
+  /** What the rules of the failure cause need from the text of a failed result. */
+  failFacts?: TextFacts;
+  durationMs?: number;
   nested?: { calls: NestedCall[]; complete?: boolean };
   /** User shell command. */
   bashFailed?: boolean;

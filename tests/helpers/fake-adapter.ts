@@ -40,6 +40,7 @@ class FakeReader implements SessionReader {
       blocks: [],
       turns: [],
       usage: [],
+      wasted: { requests: 0, tokens: 0, provenance: null, share: null, cost: 0, costProvenance: "reported" },
       cost: null,
       branches: { other: 0 },
       diagnostics: { lines: 0, malformedLines: 0, extraHeaders: 0, duplicateIds: 0, missingParents: 0, unknownTypes: {}, missingFields: {} },

@@ -1,7 +1,8 @@
 // Every block that the active path makes, with its status and turn (contract sections 4 and 10).
 import { matchType, type CompiledManifest } from "../manifest/index.js";
 import type { Block, BlockTypeDef } from "../types.js";
-import { isFailed, toolMeta, type Entry, type EntryKind, type Meta, type Piece } from "./entry.js";
+import { causesOf, type Cause } from "./causes.js";
+import { isFailed, isRequest, toolMeta, type Entry, type EntryKind, type Meta, type Piece } from "./entry.js";
 
 /** A block and the requests that held it. */
 export interface Held {
@@ -36,6 +37,10 @@ export interface PathBlocks {
   failures: Map<Held, Entry>;
   /** The first tool call after the result of a failed call, in the turn of that result. By the call block. */
   nextCalls: Map<Held, Held>;
+  /** The cause of each failed call, by the call block. */
+  causes: Map<Held, Cause>;
+  /** The call blocks of the original reply of each request, in order. */
+  callsOf: Map<Entry, Held[]>;
 }
 
 const REPLACEABLE: readonly EntryKind[] = ["user", "assistant", "result", "extension"];
@@ -122,6 +127,22 @@ export function makeBlocks(path: readonly Entry[], manifest: CompiledManifest): 
     if (next && next.turn === turns[i]) nextCalls.set(h, next);
   }
 
+  // The calls of each request, and the next request in the same turn, for the rules of the failure cause.
+  const callsOf = new Map<Entry, Held[]>();
+  const replies = path.filter(isRequest);
+  for (const r of replies) callsOf.set(r, (of.get(r) ?? []).filter((h) => h.piece.call));
+  const siblings = new Map<Held, Held[]>();
+  const retries = new Map<Held, Held[]>();
+  replies.forEach((r, i) => {
+    const next = replies[i + 1];
+    const later = next && turns[at.get(next.id)!] === turns[at.get(r.id)!] ? callsOf.get(next)! : [];
+    for (const h of callsOf.get(r)!) {
+      siblings.set(h, callsOf.get(r)!);
+      retries.set(h, later);
+    }
+  });
+  const causes = causesOf(failures, siblings, retries, resultOf);
+
   const fromResult = (entry: Entry, owner: Entry, pieces: readonly Piece[]): Held[] => {
     const call = callOf.get(owner);
     const c = call?.piece.call;
@@ -161,5 +182,5 @@ export function makeBlocks(path: readonly Entry[], manifest: CompiledManifest): 
       }
     }
   }
-  return { of, turns, failures, nextCalls };
+  return { of, turns, failures, nextCalls, causes, callsOf };
 }

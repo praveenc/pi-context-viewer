@@ -46,7 +46,13 @@ interface CallInfo {
   exitWithOutput?: number;
   /** Only on the block of a failed call: the first tool call after its result in the turn. `same` when tool and arguments are equal. */
   next?: { id: string; same: boolean };
+  /** Only for a failed call: what kind of failure it is (contract section 10). A hint, not a status. */
+  cause?: FailureCause;
+  /** Only for the cause `race`: the block id of the call in the same reply that wrote the file. */
+  raceWith?: string;
 }
+
+export type FailureCause = "race" | "schema" | "dependency" | "exit-output" | "other";
 
 export interface NestedCall {
   name: string;
@@ -176,6 +182,19 @@ interface UsagePoint {
   byType: Record<BlockTypeId, number>;
   /** False when the file has no system prompt and no tools at this request. They are then a part of the gap. */
   promptRecorded: boolean;
+  /** True when the calls of this reply only repeat calls that failed in the request before (contract section 6). */
+  wasted?: true;
+}
+
+/** The sum of the wasted requests. */
+export interface WastedSummary {
+  requests: number;
+  tokens: number;
+  provenance: Provenance | null;
+  /** Percent of the `used` tokens of all requests. Null when they are 0. */
+  share: number | null;
+  cost: number | null;
+  costProvenance: CostProvenance | null;
 }
 
 interface ToolCounts {
@@ -251,6 +270,7 @@ export interface SessionView {
   blocks: Block[];
   turns: TurnSummary[];
   usage: UsagePoint[];
+  wasted: WastedSummary;
   cost: SessionCost | null;
   /** Branches that the page does not show. */
   branches: { other: number };
@@ -273,6 +293,7 @@ export interface Delta {
   window?: WindowState;
   turns?: TurnSummary[];
   usage?: UsagePoint[];
+  wasted?: WastedSummary;
   cost?: SessionCost | null;
   branches?: { other: number };
   diagnostics?: Diagnostics;

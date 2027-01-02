@@ -12,6 +12,7 @@ export interface Sent {
   window: string;
   turns: Map<number, string>;
   usage: Map<number, string>;
+  wasted: string;
   cost: string;
   branches: string;
   diagnostics: string;
@@ -24,6 +25,7 @@ export function remember(v: SessionView): Sent {
     window: key(v.window),
     turns: new Map(v.turns.map((t) => [t.index, key(t)])),
     usage: new Map(v.usage.map((u) => [u.request, key(u)])),
+    wasted: key(v.wasted),
     cost: key(v.cost),
     branches: key(v.branches),
     diagnostics: key(v.diagnostics),
@@ -70,6 +72,7 @@ export function diff(prev: Sent, next: Sent, v: SessionView, seq: number): Delta
   if (turns.length) d.turns = turns;
   const usage = changed(v.usage, (u) => u.request, prev.usage, next.usage);
   if (usage.length) d.usage = usage;
+  if (next.wasted !== prev.wasted) d.wasted = v.wasted;
   if (next.cost !== prev.cost) d.cost = v.cost;
   if (next.branches !== prev.branches) d.branches = v.branches;
   if (next.diagnostics !== prev.diagnostics) d.diagnostics = v.diagnostics;
