@@ -9,7 +9,7 @@ export const Diagnostics = memo(function Diagnostics({ d }: { d: SessionView["di
     if (n > 0) items.push(plural(n, one, many));
   };
   if (d.unsupportedVersion !== undefined) items.push(`Session format version ${d.unsupportedVersion} is not supported, so numbers can be wrong`);
-  add(d.malformedLines, "line that is not valid JSON", "lines that are not valid JSON");
+  add(d.malformedLines, "line that pcv could not read", "lines that pcv could not read");
   add(d.extraHeaders, "extra session header");
   add(d.duplicateIds, "entry id that is used again", "entry ids that are used again");
   add(d.missingParents, "entry whose parent is missing", "entries whose parent is missing");

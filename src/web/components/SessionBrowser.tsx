@@ -46,6 +46,7 @@ function setFilters(p: Partial<BrowseFilters>): void {
 }
 
 function Row({ s, depth, current, pick }: { s: SessionHeader; depth: number; current?: string; pick: (id: string) => void }): JSX.Element {
+  const started = startedAt(s);
   const stop = (e: MouseEvent) => e.stopPropagation();
   return (
     <tr className={s.id === current ? "sel" : undefined} data-session={s.id} onClick={() => pick(s.id)}>
@@ -55,10 +56,10 @@ function Row({ s, depth, current, pick }: { s: SessionHeader; depth: number; cur
           {STATE_LABEL[s.live]}
         </span>
       </td>
-      <td className="when" title={new Date(startedAt(s)).toLocaleString()} data-testid="session-started">
-        {fmtWhen(startedAt(s))}
+      <td className="when" title={started ? new Date(started).toLocaleString() : "Start time unknown"} data-testid="session-started">
+        {started ? fmtWhen(started) : "Unknown"}
       </td>
-      <td className="when" title={new Date(s.lastActivity).toLocaleString()}>
+      <td className="when" title={Date.parse(s.lastActivity) ? new Date(s.lastActivity).toLocaleString() : undefined}>
         {fmtAgo(s.lastActivity)}
       </td>
       <td className="title-cell" data-depth={depth} style={depth ? { paddingLeft: `${10 + Math.min(depth, 6) * 20}px` } : undefined}>

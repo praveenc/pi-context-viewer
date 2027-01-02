@@ -26,7 +26,7 @@ function isEmpty(s: SessionHeader): boolean {
   return s.contextTokens === null && s.contextPct === null && (s.cost === null || (s.cost.total === 0 && !s.cost.partial));
 }
 
-/** When the session was launched: its createdAt, or its last activity when the file has none. */
+/** When the session was launched: its createdAt, or its last activity when the file has none. 0 when no date can be read. */
 export function startedAt(s: SessionHeader): number {
   return Date.parse(s.createdAt ?? "") || Date.parse(s.lastActivity) || 0;
 }

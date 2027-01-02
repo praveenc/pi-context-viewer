@@ -105,6 +105,18 @@ describe("the shell", () => {
     expect(screen.getByTestId("stream-status").parentElement!.textContent).toBe("Live");
   });
 
+  it("says that the start time is unknown when no date can be read, and never 1970", async () => {
+    sessions = [{ ...header, createdAt: "not a date", lastActivity: "not a date" }];
+    render(<App />);
+    const cell = await screen.findByTestId("session-started");
+    expect([cell.textContent, cell.title]).toEqual(["Unknown", "Start time unknown"]);
+    expect(cell.closest("tr")!.innerHTML).not.toMatch(/1970|1969|Invalid Date/);
+    fireEvent.click(screen.getByText("Demo session"));
+    send({ kind: "snapshot", data: snapshotOf(sessions[0]!, view, 1) });
+    expect(screen.getByTestId("session-meta").textContent).toContain("Start time unknown");
+    expect(screen.getByTestId("session-meta").innerHTML).not.toMatch(/1970|1969|Invalid Date/);
+  });
+
   it("AC-20 says why a session cannot be read, and shows it when a later read works", () => {
     location.hash = "#/s/demo.session-1";
     render(<App />);
