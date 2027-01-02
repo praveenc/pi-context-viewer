@@ -55,6 +55,11 @@ describe("redaction", () => {
     }
   });
 
+  it("AC-04 a JSON key named __proto__ keeps its content, masked like any other", () => {
+    const r = redactJson(JSON.parse('{"a":1,"__proto__":{"password":"invented-value","note":"still here"}}'));
+    expect(JSON.stringify(r.value)).toBe('{"a":1,"__proto__":{"password":"[redacted: secret value, 14 chars]","note":"still here"}}');
+  });
+
   it("AC-04 JSON keys are never changed and nesting is handled", () => {
     const r = redactJson({ a: [{ api_key: 1234, b: "Bearer abcdefghijklmnop12345" }], password: true });
     expect(r.value).toEqual({

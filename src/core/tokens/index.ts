@@ -3,7 +3,7 @@
 // block are estimated from its characters. A real tokenizer can register for a model id later.
 
 interface EstimateContext {
-  /** Characters per token: measured from a reported total, or DEFAULT_RATIO before there is one. */
+  /** Characters per token. */
   ratio: number;
   model: string;
 }
@@ -13,7 +13,7 @@ export interface TokenEstimator {
   estimate(chars: number, ctx: EstimateContext): number;
 }
 
-/** Characters per token before a reported total gives a measured ratio. */
+/** Characters per token, for every model (D-17). Nothing measures it per model. */
 export const DEFAULT_RATIO = 2.6;
 
 /** Characters divided by the ratio. */
