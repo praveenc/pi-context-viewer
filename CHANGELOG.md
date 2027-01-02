@@ -20,6 +20,9 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - The page says why it cannot read a session file, and tries again every 5 seconds. Before, it stayed on "Loading the session…" with no reason.
 - A link to a block that is no longer in the session says so. Before, nothing opened.
 - A session name with more than one line shows in full, on one line.
+- A reply with an empty usage record shows its cost as not recorded, and not as $0.
+- A session with no date that can be read shows "Start time unknown", and not a date in 1970.
+- "Problems in the session file" says "could not read" for a line that is broken or nested too deep. Such a line can be valid JSON.
 - The chart keeps the mark of an edit at its request when a later edit put the block back and a compaction followed.
 
 ### Security

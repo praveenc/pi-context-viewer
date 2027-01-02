@@ -10,7 +10,7 @@ Checked against pi 1.12.0: its documentation (`session-format.md`, `message-type
 
 - One session file, JSON Lines, UTF-8. "Offset" is the byte offset of the first byte of a line.
 - Text after the last newline is not a line until its newline arrives. It makes nothing and is not malformed.
-- A blank line is ignored. A line that is not a JSON object is counted in `diagnostics.malformedLines` and otherwise ignored.
+- A blank line is ignored. A line that is not a JSON object, or that is nested too deep to read, is counted in `diagnostics.malformedLines` and otherwise ignored.
 - The first valid line must have `type: "session"` and a string `id`. If not, the file is not a session and is not listed.
 - `version` 2 and 3 are supported. Any other version, or none, gives an empty ledger with `cost` `null`. `diagnostics.unsupportedVersion` is the version, or 1 when it is missing.
 - A missing `type` or `role` has the name `undefined` in `diagnostics`, for example `message.undefined`.
@@ -333,7 +333,7 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
 
 Cost is in USD, from `usage.cost`. pi computes it from list prices, so it is `estimated`. It is `reported` when `cost.totalFromProvider` is true.
 
-- A cost with `total` 0, where the same `usage` has a token count above 0 (`totalTokens` included), is **not recorded**: `null`, never 0. A `usage` with no tokens costs 0. An assistant reply without `usage` is also not recorded: its cost is `null`.
+- A cost with `total` 0, where the same `usage` has a token count above 0 (`totalTokens` included), is **not recorded**: `null`, never 0. A `usage` with no tokens costs 0. An assistant reply without `usage`, or with an empty one (`{}`), is also not recorded: its cost is `null`.
 - Request cost: that of its reply.
 - Session cost has three parts, over every line of the file, all branches, duplicate ids included (as pi):
 
