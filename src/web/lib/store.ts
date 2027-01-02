@@ -160,8 +160,8 @@ export type StreamEvent =
   | { kind: "heartbeat"; data: { live: SessionHeader["live"]; loading: boolean } };
 
 function fromSnapshot(s: Snapshot): SessionData {
-  const { window, blocks, turns, usage, cost, branches, diagnostics } = s;
-  return { header: s.session, window, blocks, turns, usage, cost, branches, diagnostics, updatedAt: Date.parse(s.session.lastActivity) };
+  const { window, blocks, turns, usage, wasted, cost, branches, diagnostics } = s;
+  return { header: s.session, window, blocks, turns, usage, wasted, cost, branches, diagnostics, updatedAt: Date.parse(s.session.lastActivity) };
 }
 
 /** Replace items by key and append the new ones. The server sends a snapshot when the order changes. */
@@ -187,6 +187,7 @@ function applyDelta(d: SessionData, delta: Delta): SessionData {
   next.turns = mergeBy(d.turns, delta.turns, (t) => t.index);
   next.usage = mergeBy(d.usage, delta.usage, (u) => u.request);
   if (delta.window) next.window = delta.window;
+  if (delta.wasted) next.wasted = delta.wasted;
   if (delta.cost !== undefined) next.cost = delta.cost;
   if (delta.branches) next.branches = delta.branches;
   if (delta.diagnostics) next.diagnostics = delta.diagnostics;

@@ -180,6 +180,34 @@ test("AC-20 the failed calls panel lists each failed call and opens it", async (
   await expect(details).toContainText("bash: tail -f demo.log");
 });
 
+test("AC-22 the failed calls panel shows the cause, and the writer of a race", async ({ page, pcv }) => {
+  const g = golden("f30-race");
+  const calls = g.blocks.filter((b) => b.type === "tool.call" && b.cause);
+  await pcv.open(page, "f30-race");
+  const rows = region(page, "Failed calls").getByTestId("failed-row");
+  await expect(rows).toHaveCount(calls.length);
+  const races = rows.filter({ has: page.locator('[data-cause="race"]') });
+  await expect(races).toHaveCount(calls.filter((b) => b.cause === "race").length);
+  await expect(races.first().getByTestId("failed-cause")).toHaveText("race · bash");
+  // The tip is the text that the tooltip shows. A hover can scroll the row, and a scroll hides the tooltip.
+  await expect(races.first().getByTestId("failed-cause").locator("[data-tip]")).toHaveAttribute("data-tip", /Written by bash: /);
+});
+
+test("AC-24 the headline shows the wasted requests, and the chart marks each one", async ({ page, pcv }) => {
+  const { wasted, requests } = golden("f30-race");
+  expect(wasted.requests).toBeGreaterThan(0);
+  await pcv.open(page, "f30-race");
+  const head = region(page, "Context window");
+  await expect(head).toContainText(tokens(wasted.tokens), { useInnerText: true });
+  await expect(head).toContainText(`in ${wasted.requests} requests (${pct(wasted.share!)})`, { useInnerText: true });
+  await expect(page.locator('[data-testid="chart-event"][data-kind="repeat"]').first()).toBeVisible();
+  const marked = requests.filter((r) => r.wasted).map((r) => `Request ${r.request}, wasted request`);
+  const tips = await page.getByTestId("chart-event").evaluateAll((els) => els.map((e) => e.getAttribute("data-tip") ?? "").join("\n"));
+  for (const m of marked) expect(tips).toContain(m);
+  await pcv.open(page, "f01-plain");
+  await expect(head.locator(".kpi").filter({ hasText: "Wasted requests" })).toContainText("None");
+});
+
 test("AC-20 a failed call shows its result and the next call of the agent", async ({ page, pcv }) => {
   await pcv.open(page, FAILED_ID);
   const rows = region(page, "Failed calls").getByTestId("failed-row");

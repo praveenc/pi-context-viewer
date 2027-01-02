@@ -256,10 +256,11 @@ describe("the views", () => {
     expect(details().textContent).toContain("run c2");
   });
 
-  it("AC-20 the failed calls panel has one row per call, and a session with none has no panel", () => {
+  it("AC-22 the failed calls panel has one row per call with its cause, and a session with none has no panel", () => {
     show(view(FAILED_ENTRIES));
     const rows = screen.getAllByTestId("failed-row");
     expect(rows.map((r) => r.lastElementChild!.textContent)).toEqual(["exit 1, has output", ...FAILED_REASONS.slice(1)]);
+    expect(screen.getAllByTestId("failed-cause").map((c) => c.textContent)).toEqual(["exit code", "other", "other", "other", "other", "other", "bad arguments", "other"]);
     expect([...rows[5]!.children].slice(0, 4).map((c) => c.textContent)).toEqual(["1", "6", "read", "/work/demo/gone.md"]);
     fireEvent.click(rows[5]!);
     expect(screen.getByRole("complementary", { name: "Block details" }).textContent).toContain("read: /work/demo/gone.md");

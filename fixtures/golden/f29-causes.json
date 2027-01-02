@@ -1,0 +1,1787 @@
+{
+  "fixture": "f29-causes",
+  "session": {
+    "title": "Causes demo.",
+    "model": "model-a",
+    "provider": "provider-x",
+    "thinkingLevel": "off",
+    "contextTokens": 6000,
+    "contextPct": 3
+  },
+  "branches": {
+    "other": 0
+  },
+  "window": {
+    "usedTokens": 6000,
+    "usageKnown": true,
+    "usedProvenance": "reported",
+    "sizeTokens": 200000,
+    "sizeProvenance": "derived",
+    "usagePercentage": 3,
+    "waitingTokens": 7.307692,
+    "epoch": 0
+  },
+  "blocks": [
+    {
+      "id": "a0000002:s:preamble",
+      "type": "system.section",
+      "group": "always-on",
+      "aspect": "System prompt",
+      "chars": 81,
+      "tokens": 31.153846,
+      "pctOfWindow": 0.015577,
+      "pctOfUsed": 0.519231,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {
+        "section": "preamble"
+      }
+    },
+    {
+      "id": "a0000002:t:read",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.705128,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:bash",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.705128,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:grep",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.705128,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:find",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.705128,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:ls",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 106,
+      "tokens": 40.769231,
+      "pctOfWindow": 0.020385,
+      "pctOfUsed": 0.679487,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:edit",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.705128,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000003:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 12,
+      "tokens": 4.615385,
+      "pctOfWindow": 0.002308,
+      "pctOfUsed": 0.076923,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          20
+        ]
+      ],
+      "turnIndex": 1,
+      "meta": {}
+    },
+    {
+      "id": "a0000004:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 24,
+      "tokens": 9.230769,
+      "pctOfWindow": 0.004615,
+      "pctOfUsed": 0.153846,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "next": {
+        "id": "a0000006:0",
+        "same": false
+      },
+      "cause": "schema",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000005:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 114,
+      "tokens": 43.846154,
+      "pctOfWindow": 0.021923,
+      "pctOfUsed": 0.730769,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "cause": "schema",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000006:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 31,
+      "tokens": 11.923077,
+      "pctOfWindow": 0.005962,
+      "pctOfUsed": 0.198718,
+      "state": "in",
+      "spans": [
+        [
+          3,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000007:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 72,
+      "tokens": 27.692308,
+      "pctOfWindow": 0.013846,
+      "pctOfUsed": 0.461538,
+      "state": "in",
+      "spans": [
+        [
+          3,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000008:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 20,
+      "tokens": 7.692308,
+      "pctOfWindow": 0.003846,
+      "pctOfUsed": 0.128205,
+      "state": "in",
+      "spans": [
+        [
+          4,
+          20
+        ]
+      ],
+      "turnIndex": 1,
+      "meta": {}
+    },
+    {
+      "id": "a0000009:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 24,
+      "tokens": 9.230769,
+      "pctOfWindow": 0.004615,
+      "pctOfUsed": 0.153846,
+      "state": "in",
+      "spans": [
+        [
+          4,
+          20
+        ]
+      ],
+      "turnIndex": 2,
+      "meta": {}
+    },
+    {
+      "id": "a0000010:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 32,
+      "tokens": 12.307692,
+      "pctOfWindow": 0.006154,
+      "pctOfUsed": 0.205128,
+      "state": "in",
+      "spans": [
+        [
+          5,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000012:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000011:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 80,
+      "tokens": 30.769231,
+      "pctOfWindow": 0.015385,
+      "pctOfUsed": 0.512821,
+      "state": "in",
+      "spans": [
+        [
+          5,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000012:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 37,
+      "tokens": 14.230769,
+      "pctOfWindow": 0.007115,
+      "pctOfUsed": 0.237179,
+      "state": "in",
+      "spans": [
+        [
+          6,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000014:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000013:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 61,
+      "tokens": 23.461538,
+      "pctOfWindow": 0.011731,
+      "pctOfUsed": 0.391026,
+      "state": "in",
+      "spans": [
+        [
+          6,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000014:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 29,
+      "tokens": 11.153846,
+      "pctOfWindow": 0.005577,
+      "pctOfUsed": 0.185897,
+      "state": "in",
+      "spans": [
+        [
+          7,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000016:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000015:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 85,
+      "tokens": 32.692308,
+      "pctOfWindow": 0.016346,
+      "pctOfUsed": 0.544872,
+      "state": "in",
+      "spans": [
+        [
+          7,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000016:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 32,
+      "tokens": 12.307692,
+      "pctOfWindow": 0.006154,
+      "pctOfUsed": 0.205128,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000018:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000017:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 68,
+      "tokens": 26.153846,
+      "pctOfWindow": 0.013077,
+      "pctOfUsed": 0.435897,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000018:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 31,
+      "tokens": 11.923077,
+      "pctOfWindow": 0.005962,
+      "pctOfUsed": 0.198718,
+      "state": "in",
+      "spans": [
+        [
+          9,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000020:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000019:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 99,
+      "tokens": 38.076923,
+      "pctOfWindow": 0.019038,
+      "pctOfUsed": 0.634615,
+      "state": "in",
+      "spans": [
+        [
+          9,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000020:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 33,
+      "tokens": 12.692308,
+      "pctOfWindow": 0.006346,
+      "pctOfUsed": 0.211538,
+      "state": "in",
+      "spans": [
+        [
+          10,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000022:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000021:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 62,
+      "tokens": 23.846154,
+      "pctOfWindow": 0.011923,
+      "pctOfUsed": 0.397436,
+      "state": "in",
+      "spans": [
+        [
+          10,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000022:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 24,
+      "tokens": 9.230769,
+      "pctOfWindow": 0.004615,
+      "pctOfUsed": 0.153846,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000024:0",
+        "same": false
+      },
+      "cause": "dependency",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000023:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 43,
+      "tokens": 16.538462,
+      "pctOfWindow": 0.008269,
+      "pctOfUsed": 0.275641,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "dependency",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000024:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 30,
+      "tokens": 11.538462,
+      "pctOfWindow": 0.005769,
+      "pctOfUsed": 0.192308,
+      "state": "in",
+      "spans": [
+        [
+          12,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000025:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 75,
+      "tokens": 28.846154,
+      "pctOfWindow": 0.014423,
+      "pctOfUsed": 0.480769,
+      "state": "in",
+      "spans": [
+        [
+          12,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000026:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 24,
+      "tokens": 9.230769,
+      "pctOfWindow": 0.004615,
+      "pctOfUsed": 0.153846,
+      "state": "in",
+      "spans": [
+        [
+          13,
+          20
+        ]
+      ],
+      "turnIndex": 2,
+      "meta": {}
+    },
+    {
+      "id": "a0000027:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 32,
+      "tokens": 12.307692,
+      "pctOfWindow": 0.006154,
+      "pctOfUsed": 0.205128,
+      "state": "in",
+      "spans": [
+        [
+          13,
+          20
+        ]
+      ],
+      "turnIndex": 3,
+      "meta": {}
+    },
+    {
+      "id": "a0000028:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.166667,
+      "state": "in",
+      "spans": [
+        [
+          14,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000030:0",
+        "same": false
+      },
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000029:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 45,
+      "tokens": 17.307692,
+      "pctOfWindow": 0.008654,
+      "pctOfUsed": 0.288462,
+      "state": "in",
+      "spans": [
+        [
+          14,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000030:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 35,
+      "tokens": 13.461538,
+      "pctOfWindow": 0.006731,
+      "pctOfUsed": 0.224359,
+      "state": "in",
+      "spans": [
+        [
+          15,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000032:0",
+        "same": false
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000031:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 39,
+      "tokens": 15,
+      "pctOfWindow": 0.0075,
+      "pctOfUsed": 0.25,
+      "state": "in",
+      "spans": [
+        [
+          15,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "other",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000032:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.166667,
+      "state": "in",
+      "spans": [
+        [
+          16,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000034:0",
+        "same": false
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000033:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 42,
+      "tokens": 16.153846,
+      "pctOfWindow": 0.008077,
+      "pctOfUsed": 0.269231,
+      "state": "in",
+      "spans": [
+        [
+          16,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "other",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000034:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 56,
+      "tokens": 21.538462,
+      "pctOfWindow": 0.010769,
+      "pctOfUsed": 0.358974,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000036:0",
+        "same": false
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000035:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 43,
+      "tokens": 16.538462,
+      "pctOfWindow": 0.008269,
+      "pctOfUsed": 0.275641,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "other",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000035:1",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 17,
+      "tokens": 6.538462,
+      "pctOfWindow": 0.003269,
+      "pctOfUsed": 0.108974,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "other",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000036:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 56,
+      "tokens": 21.538462,
+      "pctOfWindow": 0.010769,
+      "pctOfUsed": 0.358974,
+      "state": "in",
+      "spans": [
+        [
+          18,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000038:0",
+        "same": false
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000038:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 30,
+      "tokens": 11.538462,
+      "pctOfWindow": 0.005769,
+      "pctOfUsed": 0.192308,
+      "state": "in",
+      "spans": [
+        [
+          19,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000040:0",
+        "same": false
+      },
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000039:1",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 38,
+      "tokens": 14.615385,
+      "pctOfWindow": 0.007308,
+      "pctOfUsed": 0.24359,
+      "state": "in",
+      "spans": [
+        [
+          19,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "exit-output",
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000040:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 24,
+      "tokens": 9.230769,
+      "pctOfWindow": 0.004615,
+      "pctOfUsed": 0.153846,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000040:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 38,
+      "tokens": 14.615385,
+      "pctOfWindow": 0.007308,
+      "pctOfUsed": 0.24359,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "schema",
+      "meta": {
+        "tool": "grep"
+      }
+    },
+    {
+      "id": "a0000041:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 64,
+      "tokens": 24.615385,
+      "pctOfWindow": 0.012308,
+      "pctOfUsed": 0.410256,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000042:1",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 62,
+      "tokens": 23.846154,
+      "pctOfWindow": 0.011923,
+      "pctOfUsed": 0.397436,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          20
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "schema",
+      "meta": {
+        "tool": "grep"
+      }
+    },
+    {
+      "id": "a0000043:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 19,
+      "tokens": 7.307692,
+      "pctOfWindow": null,
+      "pctOfUsed": null,
+      "state": "waiting",
+      "spans": [],
+      "turnIndex": 3,
+      "meta": {}
+    },
+    {
+      "id": "unattributed",
+      "type": "unattributed",
+      "group": "other",
+      "aspect": "Other",
+      "chars": 0,
+      "tokens": 5018.461538,
+      "pctOfWindow": 2.509231,
+      "pctOfUsed": 83.641026,
+      "state": "in",
+      "spans": [],
+      "meta": {
+        "promptRecorded": true
+      }
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "entryId": "a0000004",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2200,
+      "cost": 0.011,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 4.615385,
+        "unattributed": 1911.923077
+      }
+    },
+    {
+      "request": 2,
+      "entryId": "a0000006",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2400,
+      "cost": 0.012,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 4.615385,
+        "tool.call": 9.230769,
+        "tool.result": 43.846154,
+        "unattributed": 2058.846154
+      }
+    },
+    {
+      "request": 3,
+      "entryId": "a0000008",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2600,
+      "cost": 0.013,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 4.615385,
+        "tool.call": 21.153846,
+        "tool.result": 71.538462,
+        "unattributed": 2219.230769
+      }
+    },
+    {
+      "request": 4,
+      "entryId": "a0000010",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2800,
+      "cost": 0.014,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 21.153846,
+        "tool.result": 71.538462,
+        "assistant.response": 7.692308,
+        "unattributed": 2402.307692
+      }
+    },
+    {
+      "request": 5,
+      "entryId": "a0000012",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3000,
+      "cost": 0.015,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 33.461538,
+        "tool.result": 102.307692,
+        "assistant.response": 7.692308,
+        "unattributed": 2559.230769
+      }
+    },
+    {
+      "request": 6,
+      "entryId": "a0000014",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3200,
+      "cost": 0.016,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 47.692308,
+        "tool.result": 125.769231,
+        "assistant.response": 7.692308,
+        "unattributed": 2721.538462
+      }
+    },
+    {
+      "request": 7,
+      "entryId": "a0000016",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3400,
+      "cost": 0.017,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 58.846154,
+        "tool.result": 158.461538,
+        "assistant.response": 7.692308,
+        "unattributed": 2877.692308
+      }
+    },
+    {
+      "request": 8,
+      "entryId": "a0000018",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3600,
+      "cost": 0.018,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 71.153846,
+        "tool.result": 184.615385,
+        "assistant.response": 7.692308,
+        "unattributed": 3039.230769
+      }
+    },
+    {
+      "request": 9,
+      "entryId": "a0000020",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3800,
+      "cost": 0.019,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 83.076923,
+        "tool.result": 222.692308,
+        "assistant.response": 7.692308,
+        "unattributed": 3189.230769
+      }
+    },
+    {
+      "request": 10,
+      "entryId": "a0000022",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4000,
+      "cost": 0.02,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 95.769231,
+        "tool.result": 246.538462,
+        "assistant.response": 7.692308,
+        "unattributed": 3352.692308
+      }
+    },
+    {
+      "request": 11,
+      "entryId": "a0000024",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4200,
+      "cost": 0.021,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 105,
+        "tool.result": 263.076923,
+        "assistant.response": 7.692308,
+        "unattributed": 3526.923077
+      }
+    },
+    {
+      "request": 12,
+      "entryId": "a0000026",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4400,
+      "cost": 0.022,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 13.846154,
+        "tool.call": 116.538462,
+        "tool.result": 291.923077,
+        "assistant.response": 7.692308,
+        "unattributed": 3686.538462
+      }
+    },
+    {
+      "request": 13,
+      "entryId": "a0000028",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4600,
+      "cost": 0.023,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 116.538462,
+        "tool.result": 291.923077,
+        "assistant.response": 16.923077,
+        "unattributed": 3865
+      }
+    },
+    {
+      "request": 14,
+      "entryId": "a0000030",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4800,
+      "cost": 0.024,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 126.538462,
+        "tool.result": 309.230769,
+        "assistant.response": 16.923077,
+        "unattributed": 4037.692308
+      }
+    },
+    {
+      "request": 15,
+      "entryId": "a0000032",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5000,
+      "cost": 0.025,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 140,
+        "tool.result": 324.230769,
+        "assistant.response": 16.923077,
+        "unattributed": 4209.230769
+      }
+    },
+    {
+      "request": 16,
+      "entryId": "a0000034",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5200,
+      "cost": 0.026,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 150,
+        "tool.result": 340.384615,
+        "assistant.response": 16.923077,
+        "unattributed": 4383.076923
+      }
+    },
+    {
+      "request": 17,
+      "entryId": "a0000036",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5400,
+      "cost": 0.027,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 171.538462,
+        "tool.result": 363.461538,
+        "assistant.response": 16.923077,
+        "unattributed": 4538.461538
+      }
+    },
+    {
+      "request": 18,
+      "entryId": "a0000038",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5600,
+      "cost": 0.028,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 193.076923,
+        "tool.result": 363.461538,
+        "assistant.response": 16.923077,
+        "unattributed": 4716.923077
+      }
+    },
+    {
+      "request": 19,
+      "entryId": "a0000040",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5800,
+      "cost": 0.029,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 204.615385,
+        "tool.result": 378.076923,
+        "assistant.response": 16.923077,
+        "unattributed": 4890.769231
+      }
+    },
+    {
+      "request": 20,
+      "entryId": "a0000043",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 6000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 6000,
+      "cost": 0.03,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.153846,
+        "tool.call": 228.461538,
+        "tool.result": 426.538462,
+        "assistant.response": 16.923077,
+        "unattributed": 5018.461538
+      }
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.036,
+      "costProvenance": "estimated",
+      "contextPct": 1.3,
+      "tools": {
+        "total": 2,
+        "ok": 0,
+        "failed": 2,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 2,
+      "requests": 9,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.162,
+      "costProvenance": "estimated",
+      "contextPct": 2.2,
+      "tools": {
+        "total": 8,
+        "ok": 0,
+        "failed": 8,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 3,
+      "requests": 8,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.212,
+      "costProvenance": "estimated",
+      "contextPct": 3,
+      "tools": {
+        "total": 8,
+        "ok": 0,
+        "failed": 8,
+        "missing": 0,
+        "pending": 0
+      }
+    }
+  ],
+  "cost": {
+    "activePath": 0.41,
+    "otherBranches": 0,
+    "extra": 0,
+    "total": 0.41,
+    "partial": false,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
+  },
+  "wasted": {
+    "requests": 0,
+    "tokens": 0,
+    "provenance": null,
+    "share": null,
+    "cost": 0,
+    "costProvenance": "reported"
+  },
+  "diagnostics": {
+    "malformedLines": 0,
+    "extraHeaders": 0,
+    "duplicateIds": 0,
+    "missingParents": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  }
+}

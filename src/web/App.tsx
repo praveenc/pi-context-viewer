@@ -61,11 +61,11 @@ function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element
   return (
     <>
       <main className="wrap page" data-testid="dashboard">
-        <Headline window={data.window} cost={data.cost} branches={data.branches} requests={usage.length} blocks={blocks} />
+        <Headline window={data.window} cost={data.cost} branches={data.branches} wasted={data.wasted} requests={usage.length} blocks={blocks} />
         <Diagnostics d={data.diagnostics} />
         <ContextChart usage={usage} parts={parts} events={events} at={at ?? usage.length} />
         <Turns turns={data.turns} failedCalls={failedCalls} usage={usage} parts={parts} />
-        <FailedCalls calls={failed} />
+        <FailedCalls calls={failed} blocks={blocks} />
         <BlocksTable blocks={blocks} usage={usage} at={at} />
       </main>
       {shownId !== undefined && <Inspector sessionId={id} view={view} block={block} onClose={closeBlock} onSelect={openBlock} />}

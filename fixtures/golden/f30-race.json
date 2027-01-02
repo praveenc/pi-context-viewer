@@ -1,0 +1,5016 @@
+{
+  "fixture": "f30-race",
+  "session": {
+    "title": "Race demo.",
+    "model": "model-a",
+    "provider": "provider-x",
+    "thinkingLevel": "off",
+    "contextTokens": 11800,
+    "contextPct": 5.9
+  },
+  "branches": {
+    "other": 0
+  },
+  "window": {
+    "usedTokens": 11800,
+    "usageKnown": true,
+    "usedProvenance": "reported",
+    "sizeTokens": 200000,
+    "sizeProvenance": "derived",
+    "usagePercentage": 5.9,
+    "waitingTokens": 6.153846,
+    "epoch": 0
+  },
+  "blocks": [
+    {
+      "id": "a0000002:s:preamble",
+      "type": "system.section",
+      "group": "always-on",
+      "aspect": "System prompt",
+      "chars": 81,
+      "tokens": 31.153846,
+      "pctOfWindow": 0.015577,
+      "pctOfUsed": 0.264016,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {
+        "section": "preamble"
+      }
+    },
+    {
+      "id": "a0000002:t:read",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.35854,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:bash",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.35854,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:grep",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.35854,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:find",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.35854,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:ls",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 106,
+      "tokens": 40.769231,
+      "pctOfWindow": 0.020385,
+      "pctOfUsed": 0.345502,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:edit",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 0.35854,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000003:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          49
+        ]
+      ],
+      "turnIndex": 1,
+      "meta": {}
+    },
+    {
+      "id": "a0000004:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 109,
+      "tokens": 41.923077,
+      "pctOfWindow": 0.020962,
+      "pctOfUsed": 0.35528,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 1,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000004:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 39,
+      "tokens": 15,
+      "pctOfWindow": 0.0075,
+      "pctOfUsed": 0.127119,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "next": {
+        "id": "a0000007:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000004:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000005:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 1,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000006:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 79,
+      "tokens": 30.384615,
+      "pctOfWindow": 0.015192,
+      "pctOfUsed": 0.257497,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "cause": "race",
+      "raceWith": "a0000004:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000007:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 39,
+      "tokens": 15,
+      "pctOfWindow": 0.0075,
+      "pctOfUsed": 0.127119,
+      "state": "in",
+      "spans": [
+        [
+          3,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 1,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000008:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          3,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 1,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000009:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          4,
+          49
+        ]
+      ],
+      "turnIndex": 1,
+      "meta": {}
+    },
+    {
+      "id": "a0000010:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 40,
+      "tokens": 15.384615,
+      "pctOfWindow": 0.007692,
+      "pctOfUsed": 0.130378,
+      "state": "in",
+      "spans": [
+        [
+          4,
+          49
+        ]
+      ],
+      "turnIndex": 2,
+      "meta": {}
+    },
+    {
+      "id": "a0000011:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 44,
+      "tokens": 16.923077,
+      "pctOfWindow": 0.008462,
+      "pctOfUsed": 0.143416,
+      "state": "in",
+      "spans": [
+        [
+          5,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "next": {
+        "id": "a0000014:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000011:1",
+      "meta": {
+        "tool": "grep"
+      }
+    },
+    {
+      "id": "a0000011:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 91,
+      "tokens": 35,
+      "pctOfWindow": 0.0175,
+      "pctOfUsed": 0.29661,
+      "state": "in",
+      "spans": [
+        [
+          5,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 2,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000012:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 39,
+      "tokens": 15,
+      "pctOfWindow": 0.0075,
+      "pctOfUsed": 0.127119,
+      "state": "in",
+      "spans": [
+        [
+          5,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 2,
+      "cause": "race",
+      "raceWith": "a0000011:1",
+      "meta": {
+        "tool": "grep"
+      }
+    },
+    {
+      "id": "a0000013:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          5,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 2,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000014:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 44,
+      "tokens": 16.923077,
+      "pctOfWindow": 0.008462,
+      "pctOfUsed": 0.143416,
+      "state": "in",
+      "spans": [
+        [
+          6,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 2,
+      "meta": {
+        "tool": "grep"
+      }
+    },
+    {
+      "id": "a0000015:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          6,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 2,
+      "meta": {
+        "tool": "grep"
+      }
+    },
+    {
+      "id": "a0000016:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          7,
+          49
+        ]
+      ],
+      "turnIndex": 2,
+      "meta": {}
+    },
+    {
+      "id": "a0000017:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 20,
+      "tokens": 7.692308,
+      "pctOfWindow": 0.003846,
+      "pctOfUsed": 0.065189,
+      "state": "in",
+      "spans": [
+        [
+          7,
+          49
+        ]
+      ],
+      "turnIndex": 3,
+      "meta": {}
+    },
+    {
+      "id": "a0000018:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 39,
+      "tokens": 15,
+      "pctOfWindow": 0.0075,
+      "pctOfUsed": 0.127119,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 3,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000018:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 25,
+      "tokens": 9.615385,
+      "pctOfWindow": 0.004808,
+      "pctOfUsed": 0.081486,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "next": {
+        "id": "a0000022:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000018:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000018:2",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 40,
+      "tokens": 15.384615,
+      "pctOfWindow": 0.007692,
+      "pctOfUsed": 0.130378,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 3,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000019:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 3,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000020:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 65,
+      "tokens": 25,
+      "pctOfWindow": 0.0125,
+      "pctOfUsed": 0.211864,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 3,
+      "cause": "race",
+      "raceWith": "a0000018:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000021:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          8,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 3,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000022:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 25,
+      "tokens": 9.615385,
+      "pctOfWindow": 0.004808,
+      "pctOfUsed": 0.081486,
+      "state": "in",
+      "spans": [
+        [
+          9,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 3,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000023:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          9,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 3,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000024:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          10,
+          49
+        ]
+      ],
+      "turnIndex": 3,
+      "meta": {}
+    },
+    {
+      "id": "a0000025:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 54,
+      "tokens": 20.769231,
+      "pctOfWindow": 0.010385,
+      "pctOfUsed": 0.17601,
+      "state": "in",
+      "spans": [
+        [
+          10,
+          49
+        ]
+      ],
+      "turnIndex": 4,
+      "meta": {}
+    },
+    {
+      "id": "a0000026:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 40,
+      "tokens": 15.384615,
+      "pctOfWindow": 0.007692,
+      "pctOfUsed": 0.130378,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 4,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000026:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 4,
+      "next": {
+        "id": "a0000030:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000026:2",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000026:2",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 41,
+      "tokens": 15.769231,
+      "pctOfWindow": 0.007885,
+      "pctOfUsed": 0.133638,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 4,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000027:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 4,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000028:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 66,
+      "tokens": 25.384615,
+      "pctOfWindow": 0.012692,
+      "pctOfUsed": 0.215124,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 4,
+      "cause": "race",
+      "raceWith": "a0000026:2",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000029:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          11,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 4,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000030:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          12,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 4,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000031:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          12,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 4,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000032:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          13,
+          49
+        ]
+      ],
+      "turnIndex": 4,
+      "meta": {}
+    },
+    {
+      "id": "a0000033:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 42,
+      "tokens": 16.153846,
+      "pctOfWindow": 0.008077,
+      "pctOfUsed": 0.136897,
+      "state": "in",
+      "spans": [
+        [
+          13,
+          49
+        ]
+      ],
+      "turnIndex": 5,
+      "meta": {}
+    },
+    {
+      "id": "a0000034:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 88,
+      "tokens": 33.846154,
+      "pctOfWindow": 0.016923,
+      "pctOfUsed": 0.286832,
+      "state": "in",
+      "spans": [
+        [
+          14,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 5,
+      "meta": {
+        "tool": "write_all"
+      }
+    },
+    {
+      "id": "a0000034:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          14,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 5,
+      "next": {
+        "id": "a0000037:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000034:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000035:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 5,
+      "tokens": 1.923077,
+      "pctOfWindow": 0.000962,
+      "pctOfUsed": 0.016297,
+      "state": "in",
+      "spans": [
+        [
+          14,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 5,
+      "meta": {
+        "tool": "write_all"
+      }
+    },
+    {
+      "id": "a0000036:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 66,
+      "tokens": 25.384615,
+      "pctOfWindow": 0.012692,
+      "pctOfUsed": 0.215124,
+      "state": "in",
+      "spans": [
+        [
+          14,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 5,
+      "cause": "race",
+      "raceWith": "a0000034:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000037:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          15,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 5,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000038:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          15,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 5,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000039:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          16,
+          49
+        ]
+      ],
+      "turnIndex": 5,
+      "meta": {}
+    },
+    {
+      "id": "a0000040:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 31,
+      "tokens": 11.923077,
+      "pctOfWindow": 0.005962,
+      "pctOfUsed": 0.101043,
+      "state": "in",
+      "spans": [
+        [
+          16,
+          49
+        ]
+      ],
+      "turnIndex": 6,
+      "meta": {}
+    },
+    {
+      "id": "a0000041:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 46,
+      "tokens": 17.692308,
+      "pctOfWindow": 0.008846,
+      "pctOfUsed": 0.149935,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 6,
+      "meta": {
+        "tool": "write_all"
+      }
+    },
+    {
+      "id": "a0000041:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 25,
+      "tokens": 9.615385,
+      "pctOfWindow": 0.004808,
+      "pctOfUsed": 0.081486,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 6,
+      "next": {
+        "id": "a0000044:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000042:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 5,
+      "tokens": 1.923077,
+      "pctOfWindow": 0.000962,
+      "pctOfUsed": 0.016297,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 6,
+      "meta": {
+        "tool": "write_all"
+      }
+    },
+    {
+      "id": "a0000043:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 65,
+      "tokens": 25,
+      "pctOfWindow": 0.0125,
+      "pctOfUsed": 0.211864,
+      "state": "in",
+      "spans": [
+        [
+          17,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 6,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000044:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 25,
+      "tokens": 9.615385,
+      "pctOfWindow": 0.004808,
+      "pctOfUsed": 0.081486,
+      "state": "in",
+      "spans": [
+        [
+          18,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 6,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000045:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          18,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 6,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000046:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          19,
+          49
+        ]
+      ],
+      "turnIndex": 6,
+      "meta": {}
+    },
+    {
+      "id": "a0000047:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          19,
+          49
+        ]
+      ],
+      "turnIndex": 7,
+      "meta": {}
+    },
+    {
+      "id": "a0000048:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 38,
+      "tokens": 14.615385,
+      "pctOfWindow": 0.007308,
+      "pctOfUsed": 0.123859,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000048:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 7,
+      "next": {
+        "id": "a0000053:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000048:0",
+      "meta": {
+        "tool": "ls"
+      }
+    },
+    {
+      "id": "a0000048:2",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 43,
+      "tokens": 16.538462,
+      "pctOfWindow": 0.008269,
+      "pctOfUsed": 0.140156,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000048:3",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 42,
+      "tokens": 16.153846,
+      "pctOfWindow": 0.008077,
+      "pctOfUsed": 0.136897,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 7,
+      "next": {
+        "id": "a0000053:0",
+        "same": false
+      },
+      "cause": "race",
+      "raceWith": "a0000048:2",
+      "meta": {
+        "tool": "find"
+      }
+    },
+    {
+      "id": "a0000049:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000050:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 40,
+      "tokens": 15.384615,
+      "pctOfWindow": 0.007692,
+      "pctOfUsed": 0.130378,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 7,
+      "cause": "race",
+      "raceWith": "a0000048:0",
+      "meta": {
+        "tool": "ls"
+      }
+    },
+    {
+      "id": "a0000051:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 5,
+      "tokens": 1.923077,
+      "pctOfWindow": 0.000962,
+      "pctOfUsed": 0.016297,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000052:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 37,
+      "tokens": 14.230769,
+      "pctOfWindow": 0.007115,
+      "pctOfUsed": 0.1206,
+      "state": "in",
+      "spans": [
+        [
+          20,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 7,
+      "cause": "race",
+      "raceWith": "a0000048:2",
+      "meta": {
+        "tool": "find"
+      }
+    },
+    {
+      "id": "a0000053:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          21,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "ls"
+      }
+    },
+    {
+      "id": "a0000053:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 42,
+      "tokens": 16.153846,
+      "pctOfWindow": 0.008077,
+      "pctOfUsed": 0.136897,
+      "state": "in",
+      "spans": [
+        [
+          21,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "find"
+      }
+    },
+    {
+      "id": "a0000054:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          21,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "ls"
+      }
+    },
+    {
+      "id": "a0000055:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          21,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 7,
+      "meta": {
+        "tool": "find"
+      }
+    },
+    {
+      "id": "a0000056:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          22,
+          49
+        ]
+      ],
+      "turnIndex": 7,
+      "meta": {}
+    },
+    {
+      "id": "a0000057:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 22,
+      "tokens": 8.461538,
+      "pctOfWindow": 0.004231,
+      "pctOfUsed": 0.071708,
+      "state": "in",
+      "spans": [
+        [
+          22,
+          49
+        ]
+      ],
+      "turnIndex": 8,
+      "meta": {}
+    },
+    {
+      "id": "a0000058:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 56,
+      "tokens": 21.538462,
+      "pctOfWindow": 0.010769,
+      "pctOfUsed": 0.182529,
+      "state": "in",
+      "spans": [
+        [
+          23,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 8,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000058:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          23,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 8,
+      "next": {
+        "id": "a0000061:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000059:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          23,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 8,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000060:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          23,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 8,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000061:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          24,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 8,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000062:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          24,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 8,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000063:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          25,
+          49
+        ]
+      ],
+      "turnIndex": 8,
+      "meta": {}
+    },
+    {
+      "id": "a0000064:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          25,
+          49
+        ]
+      ],
+      "turnIndex": 9,
+      "meta": {}
+    },
+    {
+      "id": "a0000065:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          26,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 9,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000065:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          26,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 9,
+      "next": {
+        "id": "a0000068:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000066:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          26,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 9,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000067:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          26,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 9,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000068:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          27,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 9,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000069:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          27,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 9,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000070:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": 0.002885,
+      "pctOfUsed": 0.048892,
+      "state": "in",
+      "spans": [
+        [
+          28,
+          49
+        ]
+      ],
+      "turnIndex": 9,
+      "meta": {}
+    },
+    {
+      "id": "a0000071:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 34,
+      "tokens": 13.076923,
+      "pctOfWindow": 0.006538,
+      "pctOfUsed": 0.110821,
+      "state": "in",
+      "spans": [
+        [
+          28,
+          49
+        ]
+      ],
+      "turnIndex": 10,
+      "meta": {}
+    },
+    {
+      "id": "a0000072:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          29,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 10,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000072:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          29,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 10,
+      "next": {
+        "id": "a0000075:0",
+        "same": true
+      },
+      "cause": "race",
+      "raceWith": "a0000072:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000073:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          29,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 10,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000074:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          29,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 10,
+      "cause": "race",
+      "raceWith": "a0000072:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000075:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          30,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 10,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000076:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          30,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 10,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000077:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": 0.003077,
+      "pctOfUsed": 0.052151,
+      "state": "in",
+      "spans": [
+        [
+          31,
+          49
+        ]
+      ],
+      "turnIndex": 10,
+      "meta": {}
+    },
+    {
+      "id": "a0000078:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 25,
+      "tokens": 9.615385,
+      "pctOfWindow": 0.004808,
+      "pctOfUsed": 0.081486,
+      "state": "in",
+      "spans": [
+        [
+          31,
+          49
+        ]
+      ],
+      "turnIndex": 11,
+      "meta": {}
+    },
+    {
+      "id": "a0000079:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          32,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 11,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000079:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          32,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 11,
+      "next": {
+        "id": "a0000082:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000080:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          32,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 11,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000081:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          32,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 11,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000082:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          33,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 11,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000083:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          33,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 11,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000084:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": 0.003077,
+      "pctOfUsed": 0.052151,
+      "state": "in",
+      "spans": [
+        [
+          34,
+          49
+        ]
+      ],
+      "turnIndex": 11,
+      "meta": {}
+    },
+    {
+      "id": "a0000085:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 44,
+      "tokens": 16.923077,
+      "pctOfWindow": 0.008462,
+      "pctOfUsed": 0.143416,
+      "state": "in",
+      "spans": [
+        [
+          34,
+          49
+        ]
+      ],
+      "turnIndex": 12,
+      "meta": {}
+    },
+    {
+      "id": "a0000086:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          35,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 12,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000086:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          35,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 12,
+      "next": {
+        "id": "a0000089:0",
+        "same": false
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000087:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          35,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 12,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000088:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          35,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 12,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000089:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 21,
+      "tokens": 8.076923,
+      "pctOfWindow": 0.004038,
+      "pctOfUsed": 0.068449,
+      "state": "in",
+      "spans": [
+        [
+          36,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 12,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000090:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          36,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 12,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000091:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          37,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 12,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000092:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          37,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 12,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000093:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": 0.003077,
+      "pctOfUsed": 0.052151,
+      "state": "in",
+      "spans": [
+        [
+          38,
+          49
+        ]
+      ],
+      "turnIndex": 12,
+      "meta": {}
+    },
+    {
+      "id": "a0000094:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 45,
+      "tokens": 17.307692,
+      "pctOfWindow": 0.008654,
+      "pctOfUsed": 0.146675,
+      "state": "in",
+      "spans": [
+        [
+          38,
+          49
+        ]
+      ],
+      "turnIndex": 13,
+      "meta": {}
+    },
+    {
+      "id": "a0000095:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          39,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 13,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000095:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          39,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 13,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000096:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          39,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 13,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000097:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          39,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 13,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000098:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 24,
+      "tokens": 9.230769,
+      "pctOfWindow": 0.004615,
+      "pctOfUsed": 0.078227,
+      "state": "in",
+      "spans": [
+        [
+          39,
+          49
+        ]
+      ],
+      "turnIndex": 14,
+      "meta": {}
+    },
+    {
+      "id": "a0000099:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          40,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 14,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000100:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          40,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 14,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000101:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": 0.003077,
+      "pctOfUsed": 0.052151,
+      "state": "in",
+      "spans": [
+        [
+          41,
+          49
+        ]
+      ],
+      "turnIndex": 14,
+      "meta": {}
+    },
+    {
+      "id": "a0000102:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 19,
+      "tokens": 7.307692,
+      "pctOfWindow": 0.003654,
+      "pctOfUsed": 0.06193,
+      "state": "in",
+      "spans": [
+        [
+          41,
+          49
+        ]
+      ],
+      "turnIndex": 15,
+      "meta": {}
+    },
+    {
+      "id": "a0000103:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          42,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 15,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000103:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          42,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 15,
+      "next": {
+        "id": "a0000106:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000104:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          42,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 15,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000105:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          42,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 15,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000106:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          43,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 15,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000107:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          43,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 15,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000108:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": 0.003077,
+      "pctOfUsed": 0.052151,
+      "state": "in",
+      "spans": [
+        [
+          44,
+          49
+        ]
+      ],
+      "turnIndex": 15,
+      "meta": {}
+    },
+    {
+      "id": "a0000109:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 73,
+      "tokens": 28.076923,
+      "pctOfWindow": 0.014038,
+      "pctOfUsed": 0.23794,
+      "state": "in",
+      "spans": [
+        [
+          44,
+          49
+        ]
+      ],
+      "turnIndex": 16,
+      "meta": {}
+    },
+    {
+      "id": "a0000110:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 35,
+      "tokens": 13.461538,
+      "pctOfWindow": 0.006731,
+      "pctOfUsed": 0.114081,
+      "state": "in",
+      "spans": [
+        [
+          45,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 16,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000110:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          45,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 16,
+      "next": {
+        "id": "a0000114:0",
+        "same": false
+      },
+      "cause": "race",
+      "raceWith": "a0000110:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000111:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          45,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 16,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000112:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 66,
+      "tokens": 25.384615,
+      "pctOfWindow": 0.012692,
+      "pctOfUsed": 0.215124,
+      "state": "in",
+      "spans": [
+        [
+          45,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 16,
+      "cause": "race",
+      "raceWith": "a0000110:0",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000114:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 21,
+      "tokens": 8.076923,
+      "pctOfWindow": 0.004038,
+      "pctOfUsed": 0.068449,
+      "state": "in",
+      "spans": [
+        [
+          46,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 16,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000114:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 26,
+      "tokens": 10,
+      "pctOfWindow": 0.005,
+      "pctOfUsed": 0.084746,
+      "state": "in",
+      "spans": [
+        [
+          46,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 16,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000115:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          46,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 16,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000116:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          46,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 16,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000117:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": 0.003077,
+      "pctOfUsed": 0.052151,
+      "state": "in",
+      "spans": [
+        [
+          47,
+          49
+        ]
+      ],
+      "turnIndex": 16,
+      "meta": {}
+    },
+    {
+      "id": "a0000118:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 40,
+      "tokens": 15.384615,
+      "pctOfWindow": 0.007692,
+      "pctOfUsed": 0.130378,
+      "state": "in",
+      "spans": [
+        [
+          47,
+          49
+        ]
+      ],
+      "turnIndex": 17,
+      "meta": {}
+    },
+    {
+      "id": "a0000119:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 36,
+      "tokens": 13.846154,
+      "pctOfWindow": 0.006923,
+      "pctOfUsed": 0.11734,
+      "state": "in",
+      "spans": [
+        [
+          48,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 17,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000119:1",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          48,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 17,
+      "next": {
+        "id": "a0000122:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000120:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 11,
+      "tokens": 4.230769,
+      "pctOfWindow": 0.002115,
+      "pctOfUsed": 0.035854,
+      "state": "in",
+      "spans": [
+        [
+          48,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 17,
+      "meta": {
+        "tool": "bash"
+      }
+    },
+    {
+      "id": "a0000121:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 67,
+      "tokens": 25.769231,
+      "pctOfWindow": 0.012885,
+      "pctOfUsed": 0.218383,
+      "state": "in",
+      "spans": [
+        [
+          48,
+          49
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 17,
+      "cause": "other",
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000122:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 27,
+      "tokens": 10.384615,
+      "pctOfWindow": 0.005192,
+      "pctOfUsed": 0.088005,
+      "state": "in",
+      "spans": [
+        [
+          49,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 17,
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000123:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.032595,
+      "state": "in",
+      "spans": [
+        [
+          49,
+          49
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 17,
+      "meta": {
+        "tool": "edit"
+      }
+    },
+    {
+      "id": "a0000124:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 16,
+      "tokens": 6.153846,
+      "pctOfWindow": null,
+      "pctOfUsed": null,
+      "state": "waiting",
+      "spans": [],
+      "turnIndex": 17,
+      "meta": {}
+    },
+    {
+      "id": "unattributed",
+      "type": "unattributed",
+      "group": "other",
+      "aspect": "Other",
+      "chars": 0,
+      "tokens": 9880.384615,
+      "pctOfWindow": 4.940192,
+      "pctOfUsed": 83.732073,
+      "state": "in",
+      "spans": [],
+      "meta": {
+        "promptRecorded": true
+      }
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "entryId": "a0000004",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2200,
+      "cost": 0.011,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 3.846154,
+        "unattributed": 1912.692308
+      }
+    },
+    {
+      "request": 2,
+      "entryId": "a0000007",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2400,
+      "cost": 0.012,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 3.846154,
+        "tool.call": 56.923077,
+        "tool.result": 34.615385,
+        "unattributed": 2021.153846
+      }
+    },
+    {
+      "request": 3,
+      "entryId": "a0000009",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2600,
+      "cost": 0.013,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 3.846154,
+        "tool.call": 71.923077,
+        "tool.result": 38.461538,
+        "unattributed": 2202.307692
+      }
+    },
+    {
+      "request": 4,
+      "entryId": "a0000011",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2800,
+      "cost": 0.014,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 19.230769,
+        "tool.call": 71.923077,
+        "tool.result": 38.461538,
+        "assistant.response": 5.769231,
+        "unattributed": 2381.153846
+      }
+    },
+    {
+      "request": 5,
+      "entryId": "a0000014",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3000,
+      "cost": 0.015,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 19.230769,
+        "tool.call": 123.846154,
+        "tool.result": 57.692308,
+        "assistant.response": 5.769231,
+        "unattributed": 2510
+      }
+    },
+    {
+      "request": 6,
+      "entryId": "a0000016",
+      "turnIndex": 2,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3200,
+      "cost": 0.016,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 19.230769,
+        "tool.call": 140.769231,
+        "tool.result": 61.538462,
+        "assistant.response": 5.769231,
+        "unattributed": 2689.230769
+      }
+    },
+    {
+      "request": 7,
+      "entryId": "a0000018",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3400,
+      "cost": 0.017,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.923077,
+        "tool.call": 140.769231,
+        "tool.result": 61.538462,
+        "assistant.response": 11.538462,
+        "unattributed": 2875.769231
+      }
+    },
+    {
+      "request": 8,
+      "entryId": "a0000022",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3600,
+      "cost": 0.018,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.923077,
+        "tool.call": 180.769231,
+        "tool.result": 95,
+        "assistant.response": 11.538462,
+        "unattributed": 3002.307692
+      }
+    },
+    {
+      "request": 9,
+      "entryId": "a0000024",
+      "turnIndex": 3,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 3800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 3800,
+      "cost": 0.019,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 26.923077,
+        "tool.call": 190.384615,
+        "tool.result": 98.846154,
+        "assistant.response": 11.538462,
+        "unattributed": 3188.846154
+      }
+    },
+    {
+      "request": 10,
+      "entryId": "a0000026",
+      "turnIndex": 4,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4000,
+      "cost": 0.02,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 47.692308,
+        "tool.call": 190.384615,
+        "tool.result": 98.846154,
+        "assistant.response": 17.307692,
+        "unattributed": 3362.307692
+      }
+    },
+    {
+      "request": 11,
+      "entryId": "a0000030",
+      "turnIndex": 4,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4200,
+      "cost": 0.021,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 47.692308,
+        "tool.call": 231.538462,
+        "tool.result": 132.692308,
+        "assistant.response": 17.307692,
+        "unattributed": 3487.307692
+      }
+    },
+    {
+      "request": 12,
+      "entryId": "a0000032",
+      "turnIndex": 4,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4400,
+      "cost": 0.022,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 47.692308,
+        "tool.call": 241.538462,
+        "tool.result": 136.538462,
+        "assistant.response": 17.307692,
+        "unattributed": 3673.461538
+      }
+    },
+    {
+      "request": 13,
+      "entryId": "a0000034",
+      "turnIndex": 5,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4600,
+      "cost": 0.023,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 63.846154,
+        "tool.call": 241.538462,
+        "tool.result": 136.538462,
+        "assistant.response": 23.076923,
+        "unattributed": 3851.538462
+      }
+    },
+    {
+      "request": 14,
+      "entryId": "a0000037",
+      "turnIndex": 5,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 4800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 4800,
+      "cost": 0.024,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 63.846154,
+        "tool.call": 285.384615,
+        "tool.result": 163.846154,
+        "assistant.response": 23.076923,
+        "unattributed": 3980.384615
+      }
+    },
+    {
+      "request": 15,
+      "entryId": "a0000039",
+      "turnIndex": 5,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5000,
+      "cost": 0.025,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 63.846154,
+        "tool.call": 295.384615,
+        "tool.result": 167.692308,
+        "assistant.response": 23.076923,
+        "unattributed": 4166.538462
+      }
+    },
+    {
+      "request": 16,
+      "entryId": "a0000041",
+      "turnIndex": 6,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5200,
+      "cost": 0.026,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 75.769231,
+        "tool.call": 295.384615,
+        "tool.result": 167.692308,
+        "assistant.response": 28.846154,
+        "unattributed": 4348.846154
+      }
+    },
+    {
+      "request": 17,
+      "entryId": "a0000044",
+      "turnIndex": 6,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5400,
+      "cost": 0.027,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 75.769231,
+        "tool.call": 322.692308,
+        "tool.result": 194.615385,
+        "assistant.response": 28.846154,
+        "unattributed": 4494.615385
+      }
+    },
+    {
+      "request": 18,
+      "entryId": "a0000046",
+      "turnIndex": 6,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5600,
+      "cost": 0.028,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 75.769231,
+        "tool.call": 332.307692,
+        "tool.result": 198.461538,
+        "assistant.response": 28.846154,
+        "unattributed": 4681.153846
+      }
+    },
+    {
+      "request": 19,
+      "entryId": "a0000048",
+      "turnIndex": 7,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 5800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 5800,
+      "cost": 0.029,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 86.153846,
+        "tool.call": 332.307692,
+        "tool.result": 198.461538,
+        "assistant.response": 34.615385,
+        "unattributed": 4865
+      }
+    },
+    {
+      "request": 20,
+      "entryId": "a0000053",
+      "turnIndex": 7,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 6000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 6000,
+      "cost": 0.03,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 86.153846,
+        "tool.call": 389.615385,
+        "tool.result": 234.230769,
+        "assistant.response": 34.615385,
+        "unattributed": 4971.923077
+      }
+    },
+    {
+      "request": 21,
+      "entryId": "a0000056",
+      "turnIndex": 7,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 6200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 6200,
+      "cost": 0.031,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 86.153846,
+        "tool.call": 415.769231,
+        "tool.result": 241.923077,
+        "assistant.response": 34.615385,
+        "unattributed": 5138.076923
+      }
+    },
+    {
+      "request": 22,
+      "entryId": "a0000058",
+      "turnIndex": 8,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 6400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 6400,
+      "cost": 0.032,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 94.615385,
+        "tool.call": 415.769231,
+        "tool.result": 241.923077,
+        "assistant.response": 40.384615,
+        "unattributed": 5323.846154
+      }
+    },
+    {
+      "request": 23,
+      "entryId": "a0000061",
+      "turnIndex": 8,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 6600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 6600,
+      "cost": 0.033,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 94.615385,
+        "tool.call": 447.692308,
+        "tool.result": 271.923077,
+        "assistant.response": 40.384615,
+        "unattributed": 5461.923077
+      }
+    },
+    {
+      "request": 24,
+      "entryId": "a0000063",
+      "turnIndex": 8,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 6800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 6800,
+      "cost": 0.034,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 94.615385,
+        "tool.call": 458.076923,
+        "tool.result": 275.769231,
+        "assistant.response": 40.384615,
+        "unattributed": 5647.692308
+      }
+    },
+    {
+      "request": 25,
+      "entryId": "a0000065",
+      "turnIndex": 9,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 7000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 7000,
+      "cost": 0.035,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 104.615385,
+        "tool.call": 458.076923,
+        "tool.result": 275.769231,
+        "assistant.response": 46.153846,
+        "unattributed": 5831.923077
+      }
+    },
+    {
+      "request": 26,
+      "entryId": "a0000068",
+      "turnIndex": 9,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 7200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 7200,
+      "cost": 0.036,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 104.615385,
+        "tool.call": 482.307692,
+        "tool.result": 305.769231,
+        "assistant.response": 46.153846,
+        "unattributed": 5977.692308
+      }
+    },
+    {
+      "request": 27,
+      "entryId": "a0000070",
+      "turnIndex": 9,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 7400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 7400,
+      "cost": 0.037,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 104.615385,
+        "tool.call": 492.692308,
+        "tool.result": 309.615385,
+        "assistant.response": 46.153846,
+        "unattributed": 6163.461538
+      }
+    },
+    {
+      "request": 28,
+      "entryId": "a0000072",
+      "turnIndex": 10,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 7600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 7600,
+      "cost": 0.038,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 117.692308,
+        "tool.call": 492.692308,
+        "tool.result": 309.615385,
+        "assistant.response": 51.923077,
+        "unattributed": 6344.615385
+      }
+    },
+    {
+      "request": 29,
+      "entryId": "a0000075",
+      "turnIndex": 10,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 7800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 7800,
+      "cost": 0.039,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 117.692308,
+        "tool.call": 516.923077,
+        "tool.result": 339.615385,
+        "assistant.response": 51.923077,
+        "unattributed": 6490.384615
+      }
+    },
+    {
+      "request": 30,
+      "entryId": "a0000077",
+      "turnIndex": 10,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 8000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 8000,
+      "cost": 0.04,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 117.692308,
+        "tool.call": 527.307692,
+        "tool.result": 343.461538,
+        "assistant.response": 51.923077,
+        "unattributed": 6676.153846
+      }
+    },
+    {
+      "request": 31,
+      "entryId": "a0000079",
+      "turnIndex": 11,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 8200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 8200,
+      "cost": 0.041,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 127.307692,
+        "tool.call": 527.307692,
+        "tool.result": 343.461538,
+        "assistant.response": 58.076923,
+        "unattributed": 6860.384615
+      }
+    },
+    {
+      "request": 32,
+      "entryId": "a0000082",
+      "turnIndex": 11,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 8400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 8400,
+      "cost": 0.042,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 127.307692,
+        "tool.call": 551.538462,
+        "tool.result": 373.461538,
+        "assistant.response": 58.076923,
+        "unattributed": 7006.153846
+      }
+    },
+    {
+      "request": 33,
+      "entryId": "a0000084",
+      "turnIndex": 11,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 8600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 8600,
+      "cost": 0.043,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 127.307692,
+        "tool.call": 561.923077,
+        "tool.result": 399.230769,
+        "assistant.response": 58.076923,
+        "unattributed": 7170
+      }
+    },
+    {
+      "request": 34,
+      "entryId": "a0000086",
+      "turnIndex": 12,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 8800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 8800,
+      "cost": 0.044,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 144.230769,
+        "tool.call": 561.923077,
+        "tool.result": 399.230769,
+        "assistant.response": 64.230769,
+        "unattributed": 7346.923077
+      }
+    },
+    {
+      "request": 35,
+      "entryId": "a0000089",
+      "turnIndex": 12,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 9000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 9000,
+      "cost": 0.045,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 144.230769,
+        "tool.call": 586.153846,
+        "tool.result": 429.230769,
+        "assistant.response": 64.230769,
+        "unattributed": 7492.692308
+      }
+    },
+    {
+      "request": 36,
+      "entryId": "a0000091",
+      "turnIndex": 12,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 9200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 9200,
+      "cost": 0.046,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 144.230769,
+        "tool.call": 594.230769,
+        "tool.result": 433.076923,
+        "assistant.response": 64.230769,
+        "unattributed": 7680.769231
+      }
+    },
+    {
+      "request": 37,
+      "entryId": "a0000093",
+      "turnIndex": 12,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 9400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 9400,
+      "cost": 0.047,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 144.230769,
+        "tool.call": 604.615385,
+        "tool.result": 436.923077,
+        "assistant.response": 64.230769,
+        "unattributed": 7866.538462
+      }
+    },
+    {
+      "request": 38,
+      "entryId": "a0000095",
+      "turnIndex": 13,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 9600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 9600,
+      "cost": 0.048,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 161.538462,
+        "tool.call": 604.615385,
+        "tool.result": 436.923077,
+        "assistant.response": 70.384615,
+        "unattributed": 8043.076923
+      }
+    },
+    {
+      "request": 39,
+      "entryId": "a0000099",
+      "turnIndex": 14,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 9800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 9800,
+      "cost": 0.049,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 170.769231,
+        "tool.call": 628.846154,
+        "tool.result": 466.923077,
+        "assistant.response": 70.384615,
+        "unattributed": 8179.615385
+      }
+    },
+    {
+      "request": 40,
+      "entryId": "a0000101",
+      "turnIndex": 14,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 10000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 10000,
+      "cost": 0.05,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 170.769231,
+        "tool.call": 639.230769,
+        "tool.result": 470.769231,
+        "assistant.response": 70.384615,
+        "unattributed": 8365.384615
+      }
+    },
+    {
+      "request": 41,
+      "entryId": "a0000103",
+      "turnIndex": 15,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 10200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 10200,
+      "cost": 0.051,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 178.076923,
+        "tool.call": 639.230769,
+        "tool.result": 470.769231,
+        "assistant.response": 76.538462,
+        "unattributed": 8551.923077
+      }
+    },
+    {
+      "request": 42,
+      "entryId": "a0000106",
+      "turnIndex": 15,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 10400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 10400,
+      "cost": 0.052,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 178.076923,
+        "tool.call": 663.461538,
+        "tool.result": 500.769231,
+        "assistant.response": 76.538462,
+        "unattributed": 8697.692308
+      }
+    },
+    {
+      "request": 43,
+      "entryId": "a0000108",
+      "turnIndex": 15,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 10600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 10600,
+      "cost": 0.053,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 178.076923,
+        "tool.call": 673.846154,
+        "tool.result": 504.615385,
+        "assistant.response": 76.538462,
+        "unattributed": 8883.461538
+      }
+    },
+    {
+      "request": 44,
+      "entryId": "a0000110",
+      "turnIndex": 16,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 10800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 10800,
+      "cost": 0.054,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 206.153846,
+        "tool.call": 673.846154,
+        "tool.result": 504.615385,
+        "assistant.response": 82.692308,
+        "unattributed": 9049.230769
+      }
+    },
+    {
+      "request": 45,
+      "entryId": "a0000114",
+      "turnIndex": 16,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 11000,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 11000,
+      "cost": 0.055,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 206.153846,
+        "tool.call": 697.307692,
+        "tool.result": 534.230769,
+        "assistant.response": 82.692308,
+        "unattributed": 9196.153846
+      }
+    },
+    {
+      "request": 46,
+      "entryId": "a0000117",
+      "turnIndex": 16,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 11200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 11200,
+      "cost": 0.056,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 206.153846,
+        "tool.call": 715.384615,
+        "tool.result": 541.923077,
+        "assistant.response": 82.692308,
+        "unattributed": 9370.384615
+      }
+    },
+    {
+      "request": 47,
+      "entryId": "a0000119",
+      "turnIndex": 17,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 11400,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 11400,
+      "cost": 0.057,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 221.538462,
+        "tool.call": 715.384615,
+        "tool.result": 541.923077,
+        "assistant.response": 88.846154,
+        "unattributed": 9548.846154
+      }
+    },
+    {
+      "request": 48,
+      "entryId": "a0000122",
+      "turnIndex": 17,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 11600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 11600,
+      "cost": 0.058,
+      "costProvenance": "estimated",
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 221.538462,
+        "tool.call": 739.615385,
+        "tool.result": 571.923077,
+        "assistant.response": 88.846154,
+        "unattributed": 9694.615385
+      }
+    },
+    {
+      "request": 49,
+      "entryId": "a0000124",
+      "turnIndex": 17,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 11800,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 11800,
+      "cost": 0.059,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 221.538462,
+        "tool.call": 750,
+        "tool.result": 575.769231,
+        "assistant.response": 88.846154,
+        "unattributed": 9880.384615
+      }
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.036,
+      "costProvenance": "estimated",
+      "contextPct": 1.3,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 2,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.045,
+      "costProvenance": "estimated",
+      "contextPct": 1.6,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 3,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.054,
+      "costProvenance": "estimated",
+      "contextPct": 1.9,
+      "tools": {
+        "total": 4,
+        "ok": 3,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 4,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.063,
+      "costProvenance": "estimated",
+      "contextPct": 2.2,
+      "tools": {
+        "total": 4,
+        "ok": 3,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 5,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.072,
+      "costProvenance": "estimated",
+      "contextPct": 2.5,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 6,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.081,
+      "costProvenance": "estimated",
+      "contextPct": 2.8,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 7,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.09,
+      "costProvenance": "estimated",
+      "contextPct": 3.1,
+      "tools": {
+        "total": 6,
+        "ok": 4,
+        "failed": 2,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 8,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.099,
+      "costProvenance": "estimated",
+      "contextPct": 3.4,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 9,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.108,
+      "costProvenance": "estimated",
+      "contextPct": 3.7,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 10,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.117,
+      "costProvenance": "estimated",
+      "contextPct": 4,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 11,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.126,
+      "costProvenance": "estimated",
+      "contextPct": 4.3,
+      "tools": {
+        "total": 3,
+        "ok": 1,
+        "failed": 2,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 12,
+      "requests": 4,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.182,
+      "costProvenance": "estimated",
+      "contextPct": 4.7,
+      "tools": {
+        "total": 4,
+        "ok": 3,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 13,
+      "requests": 1,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "toolUse",
+      "ended": true,
+      "cost": 0.048,
+      "costProvenance": "estimated",
+      "contextPct": 4.8,
+      "tools": {
+        "total": 2,
+        "ok": 1,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 14,
+      "requests": 2,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.099,
+      "costProvenance": "estimated",
+      "contextPct": 5,
+      "tools": {
+        "total": 1,
+        "ok": 1,
+        "failed": 0,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 15,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.156,
+      "costProvenance": "estimated",
+      "contextPct": 5.3,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 16,
+      "requests": 3,
+      "failedAttempts": 1,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.22,
+      "costProvenance": "estimated",
+      "contextPct": 5.6,
+      "tools": {
+        "total": 4,
+        "ok": 3,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    },
+    {
+      "index": 17,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.174,
+      "costProvenance": "estimated",
+      "contextPct": 5.9,
+      "tools": {
+        "total": 3,
+        "ok": 2,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    }
+  ],
+  "cost": {
+    "activePath": 1.77,
+    "otherBranches": 0,
+    "extra": 0,
+    "total": 1.77,
+    "partial": false,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
+  },
+  "wasted": {
+    "requests": 13,
+    "tokens": 81400,
+    "provenance": "reported",
+    "share": 23.731778,
+    "cost": 0.407,
+    "costProvenance": "estimated"
+  },
+  "diagnostics": {
+    "malformedLines": 0,
+    "extraHeaders": 0,
+    "duplicateIds": 0,
+    "missingParents": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  }
+}

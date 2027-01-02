@@ -202,6 +202,7 @@
       ],
       "status": "failed",
       "turnIndex": 2,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -292,6 +293,7 @@
       ],
       "status": "failed",
       "turnIndex": 2,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -716,6 +718,14 @@
       "extra": "reported",
       "total": "estimated"
     }
+  },
+  "wasted": {
+    "requests": 0,
+    "tokens": 0,
+    "provenance": null,
+    "share": null,
+    "cost": 0,
+    "costProvenance": "reported"
   },
   "diagnostics": {
     "malformedLines": 0,

@@ -10,6 +10,7 @@ import { GAP, gapGroup, noGroups, readRequest, type Request } from "./requests.j
 import { rawTokens } from "./sizes.js";
 import { readTree } from "./tree.js";
 import { isBusyAfter, readTurns } from "./turns.js";
+import { markWasted } from "./wasted.js";
 import { ContextWalk } from "./window.js";
 
 interface Reduced {
@@ -26,6 +27,7 @@ const emptyView = (log: SessionLog): SessionView => ({
   blocks: [],
   turns: [],
   usage: [],
+  wasted: { requests: 0, tokens: 0, provenance: null, share: null, cost: 0, costProvenance: "reported" },
   cost: null,
   branches: { other: 0 },
   diagnostics: {
@@ -53,7 +55,7 @@ function sessionMeta(log: SessionLog, path: readonly Entry[], blocks: PathBlocks
   };
 }
 
-function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: string, { failures, nextCalls }: PathBlocks): Block {
+function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: string, { failures, nextCalls, causes }: PathBlocks): Block {
   const spans = walk.spans(h);
   const held = last !== undefined && spans.at(-1)?.[1] === last.point.request;
   const next = walk.isNext(h);
@@ -91,6 +93,9 @@ function toBlock(h: Held, walk: ContextWalk, last: Request | undefined, model: s
     if (failure?.exitWithOutput !== undefined) b.call.exitWithOutput = failure.exitWithOutput;
     const following = nextCalls.get(h);
     if (following) b.call.next = { id: following.id, same: following.piece.call!.digest === c.digest };
+    const cause = causes.get(h.call);
+    if (cause) b.call.cause = cause.cause;
+    if (cause?.raceWith) b.call.raceWith = cause.raceWith.id;
   }
   if (h.nested) b.nested = h.nested;
   return b;
@@ -123,6 +128,7 @@ export function reduce(log: SessionLog, manifest: CompiledManifest, withBlocks =
   const last = requests.at(-1);
 
   view.session = sessionMeta(log, path, made.of);
+  view.wasted = markWasted(requests, made);
   view.usage = requests.map((r) => r.point);
   view.turns = readTurns(path, made, requests);
   view.cost = sessionCost(log.entries.values(), log.replaced, new Set(path));

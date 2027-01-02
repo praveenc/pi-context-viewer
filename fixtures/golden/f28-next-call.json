@@ -101,6 +101,7 @@
         "id": "a0000006:0",
         "same": true
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -123,6 +124,7 @@
       ],
       "status": "failed",
       "turnIndex": 1,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -231,6 +233,7 @@
         "id": "a0000012:0",
         "same": false
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -253,6 +256,7 @@
       ],
       "status": "failed",
       "turnIndex": 2,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -361,6 +365,7 @@
         "id": "a0000018:0",
         "same": false
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -383,6 +388,7 @@
       ],
       "status": "failed",
       "turnIndex": 3,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -491,6 +497,7 @@
         "id": "a0000024:0",
         "same": false
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -513,6 +520,7 @@
       ],
       "status": "failed",
       "turnIndex": 4,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -621,6 +629,7 @@
         "id": "a0000031:1",
         "same": false
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -647,6 +656,7 @@
         "id": "a0000031:1",
         "same": true
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -669,6 +679,7 @@
       ],
       "status": "failed",
       "turnIndex": 5,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -691,6 +702,7 @@
       ],
       "status": "failed",
       "turnIndex": 5,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -862,6 +874,7 @@
         "id": "a0000039:0",
         "same": true
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -884,6 +897,7 @@
       ],
       "status": "failed",
       "turnIndex": 6,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -988,6 +1002,7 @@
       ],
       "status": "failed",
       "turnIndex": 7,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -1010,6 +1025,7 @@
       ],
       "status": "failed",
       "turnIndex": 7,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -1070,6 +1086,7 @@
         "id": "a0000050:0",
         "same": false
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -1092,6 +1109,7 @@
       ],
       "status": "failed",
       "turnIndex": 8,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -1114,6 +1132,7 @@
       ],
       "status": "failed",
       "turnIndex": 8,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -1234,6 +1253,7 @@
       "used": 450,
       "cost": 0.01,
       "costProvenance": "estimated",
+      "wasted": true,
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -1556,6 +1576,7 @@
       "used": 1050,
       "cost": 0.01,
       "costProvenance": "estimated",
+      "wasted": true,
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -1637,6 +1658,7 @@
       "used": 1250,
       "cost": 0.01,
       "costProvenance": "estimated",
+      "wasted": true,
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -1976,6 +1998,14 @@
       "extra": "reported",
       "total": "estimated"
     }
+  },
+  "wasted": {
+    "requests": 3,
+    "tokens": 2750,
+    "provenance": "reported",
+    "share": 12.387387,
+    "cost": 0.03,
+    "costProvenance": "estimated"
   },
   "diagnostics": {
     "malformedLines": 0,

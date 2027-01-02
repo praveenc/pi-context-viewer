@@ -209,6 +209,14 @@
       "total": "estimated"
     }
   },
+  "wasted": {
+    "requests": 0,
+    "tokens": 0,
+    "provenance": null,
+    "share": null,
+    "cost": 0,
+    "costProvenance": "reported"
+  },
   "diagnostics": {
     "malformedLines": 2,
     "extraHeaders": 1,

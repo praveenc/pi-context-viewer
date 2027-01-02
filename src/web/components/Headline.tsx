@@ -1,6 +1,6 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
-// The headline: the window of the last request, what waits for the next one, the gap, the cost and
-// the other branches. It always shows the last request, also when the page shows an earlier one.
+// The headline: the window of the last request, what waits for the next one, the gap, the wasted
+// requests, the cost and the other branches. It always shows the last request, also when the page shows an earlier one.
 import { memo, type JSX, type ReactNode } from "react";
 import type { Block, SessionView } from "../../core/types.js";
 import { fmtPct, fmtTokens, plural } from "../lib/format.js";
@@ -25,9 +25,9 @@ function show(state: "waiting" | "leaving"): void {
   document.getElementById("h-blocks")?.scrollIntoView?.({ block: "center" });
 }
 
-type Props = Pick<SessionView, "window" | "cost" | "branches"> & { requests: number; blocks: Block[] };
+type Props = Pick<SessionView, "window" | "cost" | "branches" | "wasted"> & { requests: number; blocks: Block[] };
 
-export const Headline = memo(function Headline({ window: w, cost, branches, requests, blocks }: Props): JSX.Element {
+export const Headline = memo(function Headline({ window: w, cost, branches, wasted, requests, blocks }: Props): JSX.Element {
   useNumberStyle();
   const gap = blocks.find((b) => b.type === GAP_TYPE);
   const waiting = blocks.filter((b) => b.state === "waiting").length;
@@ -49,6 +49,10 @@ export const Headline = memo(function Headline({ window: w, cost, branches, requ
         {gap && gap.meta.promptRecorded === false && <p>The file does not record the system prompt and tool schemas of this request</p>}
         {gap && <button type="button" className="lnk" onClick={() => openBlock(gap.id)}>What this is</button>}
         {!gap && <p>{w.usageKnown ? "The blocks explain every token" : "It needs the token total of the last request"}</p>}
+      </Figure>
+      <Figure label="Wasted requests" value={wasted.requests ? <Tok v={wasted.tokens} p={wasted.provenance ?? "estimated"} /> : <span className="words">None</span>}>
+        {wasted.requests > 0 && <p>in <b>{plural(wasted.requests, "request")}</b>{wasted.share !== null && ` (${fmtPct(wasted.share)})`}</p>}
+        <p>{wasted.requests > 0 ? "only to repeat failed calls" : "No request only repeated a failed call"}</p>
       </Figure>
       <Figure label="Session cost" value={cost && cost.total !== null ? <CostText usd={cost.total} provenance={cost.provenance.total} partial={cost.partial} /> : <span className="words">not recorded</span>}>
         {cost && <p>This branch: <CostText usd={cost.activePath} provenance={cost.provenance.activePath} /></p>}

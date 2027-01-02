@@ -1,7 +1,7 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
 // Shared building blocks: the part mark, event and status marks, and numbers with their provenance.
 import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
-import type { Aspect, Block, Provenance, CostProvenance } from "../../core/types.js";
+import type { Aspect, Block, CostProvenance, FailureCause, Provenance } from "../../core/types.js";
 import { fmtCost, fmtTokens, PROVENANCE } from "../lib/format.js";
 import { GAP_LABEL, GAP_TYPE, type EventKind } from "../lib/moment.js";
 import { partColor } from "../lib/parts.js";
@@ -39,12 +39,13 @@ const line = { fill: "none", stroke: "currentColor" } as const;
 /** The mark of an event. Shape tells them apart, not only color. */
 export const GLYPH: Record<EventKind, JSX.Element> = {
   failed: <path d="M-4.5,-4.5L4.5,4.5M4.5,-4.5L-4.5,4.5" strokeWidth={2.2} strokeLinecap="round" {...line} />,
+  repeat: <path d="M4.5,-1.5A4.5,4.5,0,1,0,3,3.4M4.5,-5V-1.5H1" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" {...line} />,
   compact: <path d="M-4.5,-5L0,-1.2L4.5,-5M-4.5,5L0,1.2L4.5,5" strokeWidth={1.6} {...line} />,
   edit: <path d="M-4.5,4.5L-3.5,1L2.5,-5L5,-2.5L-1,3.5Z" strokeWidth={1.5} strokeLinejoin="round" {...line} />,
   model: <path d="M0,-5L5,0L0,5L-5,0Z" strokeWidth={1.5} {...line} />,
 };
 
-export const EVENT_LABEL: Record<EventKind, string> = { failed: "Failed call", compact: "Compaction", edit: "Context edit", model: "Model change" };
+export const EVENT_LABEL: Record<EventKind, string> = { failed: "Failed call", repeat: "Wasted request", compact: "Compaction", edit: "Context edit", model: "Model change" };
 
 export function Gly({ k }: { k: EventKind }): JSX.Element {
   return <svg className="gly" viewBox="-6 -6 12 12" width={12} height={12} data-kind={k} aria-hidden="true">{GLYPH[k]}</svg>;
@@ -79,6 +80,15 @@ export function CostText({ usd, provenance, partial = false }: { usd: number | n
 }
 
 /** The label of a failed bash call that printed something. The call stays failed. */
+export const CAUSE_TEXT: Record<FailureCause, string> = { race: "race", schema: "bad arguments", dependency: "missing dependency", "exit-output": "exit code", other: "other" };
+export const CAUSE_TIP: Record<FailureCause, string> = {
+  race: "Another call of the same reply writes this file. pi runs them at the same time, so the read came first. The same read passed in the next request",
+  schema: "The arguments do not fit the schema of the tool, so the tool did not run",
+  dependency: "A module, package or command is not installed",
+  "exit-output": "Only the exit code says that it failed. The command printed output, which can still be useful",
+  other: "No rule of pcv fits this failure",
+};
+
 export const exitLabel = (b: Block): string | undefined => (b.call?.exitWithOutput === undefined ? undefined : `exit ${b.call.exitWithOutput}, has output`);
 
 export const blockTitle = (b: Block): string => (b.type === GAP_TYPE ? GAP_LABEL : b.title || b.type);

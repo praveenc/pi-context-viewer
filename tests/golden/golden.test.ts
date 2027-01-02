@@ -46,6 +46,7 @@ interface Golden {
   requests: Json[];
   turns: Json[];
   cost: Json | null;
+  wasted: Json;
   diagnostics: Json;
 }
 
@@ -57,14 +58,15 @@ function golden(v: SessionView): Golden {
     session: { ...pick(v.session, ["title", "model", "provider", "thinkingLevel"]), contextTokens, contextPct },
     branches: { ...v.branches },
     window: pick(v.window, ["usedTokens", "usageKnown", "usedProvenance", "sizeTokens", "sizeProvenance", "usagePercentage", "waitingTokens", "epoch"]),
-    blocks: v.blocks.map((b) => ({ ...(b.call?.next ? { next: b.call.next } : {}), ...pick(b, ["id", "type", "group", "aspect", "chars", "tokens", "pctOfWindow", "pctOfUsed", "state", "spans", "reason", "status", "turnIndex", "meta", "nested"]) })),
+    blocks: v.blocks.map((b) => ({ ...(b.call?.next ? { next: b.call.next } : {}), ...(b.call ? pick(b.call, ["cause", "raceWith"]) : {}), ...pick(b, ["id", "type", "group", "aspect", "chars", "tokens", "pctOfWindow", "pctOfUsed", "state", "spans", "reason", "status", "turnIndex", "meta", "nested"]) })),
     requests: v.usage.map((u) => ({
-      ...pick(u, ["request", "entryId", "turnIndex", "provider", "model", "thinkingLevel", "epoch", "promptTokens", "promptProvenance", "outputTokens", "cacheRead", "cacheWrite", "sizeTokens", "used", "byType"]),
+      ...pick(u, ["request", "entryId", "turnIndex", "provider", "model", "thinkingLevel", "epoch", "promptTokens", "promptProvenance", "outputTokens", "cacheRead", "cacheWrite", "sizeTokens", "used", "byType", "wasted"]),
       cost: u.cost?.total ?? null,
       costProvenance: u.cost?.provenance ?? null,
     })),
     turns: v.turns.map((t) => ({ ...pick(t, ["index", "requests", "failedAttempts", "nestedCalls", "model", "stopReason", "ended", "contextPct", "tools"]), cost: t.cost?.total ?? null, costProvenance: t.cost?.provenance ?? null })),
     cost: v.cost && { ...v.cost },
+    wasted: { ...v.wasted },
     diagnostics,
   };
 }
@@ -75,6 +77,8 @@ const TOLERANCE: Record<string, number> = {
   ...Object.fromEntries(["pctOfWindow", "pctOfUsed", "usagePercentage", "contextPct"].map((k) => [k, 0.0001])),
   ...Object.fromEntries(["cost", "activePath", "otherBranches", "extra"].map((k) => [k, 0.000001])),
   "cost/total": 0.000001,
+  "wasted/tokens": TOKENS,
+  "wasted/share": 0.0001,
 };
 
 /** The differences, as "path: got, want". A field that is on one side only is a difference. */
@@ -97,6 +101,7 @@ const PARTS = {
   items: ["type", "group", "aspect", "chars", "meta"],
   sizes: ["tokens", "pctOfWindow", "pctOfUsed"],
   tools: ["status", "turnIndex", "nested", "next"],
+  causes: ["cause", "raceWith"],
 };
 
 describe("golden files", () => {
@@ -149,6 +154,8 @@ describe("golden files", () => {
         expect(differences(byKey(g.turns, "index"), byKey(want.turns, "index"), "turns")).toEqual([]);
         expect(differences(g.cost, want.cost, "cost")).toEqual([]);
       });
+      it("AC-21 the cause of each failed call and the writer of each race", () => expect(blocks(got(), "causes")).toEqual([]));
+      it("AC-23 wasted requests, their tokens, share and cost", () => expect(differences(got().wasted, want.wasted, "wasted")).toEqual([]));
       it("AC-19 the diagnostics", () => expect(differences(got().diagnostics, want.diagnostics, "diagnostics")).toEqual([]));
     });
   }
