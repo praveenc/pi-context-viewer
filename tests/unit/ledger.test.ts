@@ -59,6 +59,15 @@ describe("the context", () => {
     expect(first(reply("three"), compact("e1"), reply("four"))).toMatchObject({ reason: "edit", spans: [[1, 2]], editedOutAt: 3 });
   });
 
+  it("AC-11 a compaction does not move the request where an edit took a block out", () => {
+    const bash = { type: "message", message: { role: "bashExecution", command: "ls", output: "" } };
+    // pi cannot replace a bashExecution, so the second edit puts the block back.
+    const entries = [bash, reply("one"), edit("e1", null), reply("two"), edit("e1", "text"), reply("three")];
+    const want = { spans: [[1, 1], [3, 3]], editedOutAt: 2 };
+    expect(block(view(entries), "e1:0")).toMatchObject(want);
+    expect(block(view([...entries, compaction("e1")]), "e1:0")).toMatchObject(want);
+  });
+
   it("AC-11 only an edit that took a block out of a request gives editedOutAt", () => {
     const at = (v: ReturnType<typeof view>, id: string) => block(v, id).editedOutAt;
     expect(at(view([user("go"), reply("one"), { type: "compaction", summary: "s", firstKeptEntryId: "e2" }, edit("e1", null), reply("two")]), "e1:0")).toBeUndefined();
