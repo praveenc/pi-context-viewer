@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SessionHeader, Snapshot } from "../../src/core/types.js";
 import { get, SseClient } from "../helpers/http.js";
+import { call, chain, HEAD, reply, result, user } from "../helpers/pi.js";
 import { SECRET_TEXTS, SECRETS } from "../helpers/secrets.js";
 import { DECOY, removeHome, REPO, sleep, tempHome, until, writeSession } from "../helpers/store.js";
 
@@ -65,22 +66,20 @@ function expectUntouched(): void {
 
 beforeAll(() => {
   home = tempHome();
-  writeSession(home, "first", [{ k: "meta", title: "A private title" }, { k: "user", text: "hello" }, { k: "reply", items: [{ kind: "text", text: "hi" }], usd: 0.1 }]);
-  writeSession(home, "second", SECRET_TEXTS.map((t) => ({ k: "result", tool: "demo", output: t })));
+  const session = (id: string, entries: object[]) => writeSession(home, id, [{ ...HEAD, id }, ...chain(entries)]);
+  session("first", [{ type: "session_info", name: "A private title" }, user("hello"), reply("hi")]);
+  session("second", SECRET_TEXTS.flatMap((t, i) => [user(t), reply([call(`c${i}`)], { stopReason: "toolUse" }), result(`c${i}`, t)]));
+  writeSession(home, "other-format", [{ k: "user", text: "hello" }]);
   before = stamps(home);
   sandbox = mkdtempSync(join(tmpdir(), "pcv-audit-env-"));
   for (const d of DIRS) mkdirSync(join(sandbox, d));
-  // Compile the production code and the fake adapter into a folder outside the sandbox.
+  // Compile the production code into a folder outside the sandbox.
   build = mkdtempSync(join(tmpdir(), "pcv-audit-build-"));
   const config = join(build, "tsconfig.json");
-  writeFileSync(config, JSON.stringify({ extends: join(REPO, "tsconfig.build.json"), compilerOptions: { outDir: build, rootDir: REPO, typeRoots: [join(REPO, "node_modules", "@types")] }, include: [], files: ["src/cli/pcv.ts", "src/server/serve.ts", "tests/helpers/fake-adapter.ts"].map((f) => join(REPO, f)) }));
+  writeFileSync(config, JSON.stringify({ extends: join(REPO, "tsconfig.build.json"), compilerOptions: { outDir: build, rootDir: REPO, typeRoots: [join(REPO, "node_modules", "@types")] }, include: [], files: [join(REPO, "src/cli/pcv.ts")] }));
   const tsc = spawnSync(process.execPath, [join(REPO, "node_modules", "typescript", "bin", "tsc"), "-p", config], { encoding: "utf8" });
   if (tsc.status !== 0) throw new Error(tsc.stdout + tsc.stderr);
   writeFileSync(join(build, "package.json"), JSON.stringify({ type: "module" }));
-  writeFileSync(
-    join(build, "fake.js"),
-    'import { serve } from "./src/server/serve.js";\nimport { fakeAdapter } from "./tests/helpers/fake-adapter.js";\nawait serve({ port: 0, piHome: process.argv[2], open: false }, fakeAdapter);\n',
-  );
 }, 60_000);
 
 afterAll(() => {
@@ -92,9 +91,9 @@ afterAll(() => {
 
 describe("read-only audit", () => {
   it("AC-06 serving every session and block changes no byte and no mtime, and writes no file", async () => {
-    const { child, port, out } = await run(join(build, "fake.js"), [home]);
+    const { child, port, out } = await run(join(build, "src", "cli", "pcv.js"), ["--port", "0", "--pi-home", home]);
     const { sessions } = JSON.parse((await get(port, "/api/sessions")).body) as { sessions: SessionHeader[] };
-    expect(sessions.map((s) => s.id).sort()).toEqual(["first", "second"]);
+    expect(sessions.map((s) => s.id).sort()).toEqual(["first", "second"]); // not the file of another format
     let bodies = "";
     for (const s of sessions) {
       const c = new SseClient(port, `/api/sessions/${s.id}/stream`);
@@ -112,14 +111,7 @@ describe("read-only audit", () => {
     await stop(child);
     expectUntouched();
     expect(bodies).not.toContain(DECOY);
+    for (const { value } of SECRETS) expect(bodies, "the blocks hold the secrets").toContain(JSON.stringify(value).slice(1, -1));
     for (const text of ["A private title", DECOY, ...SECRETS.map((s) => s.value)]) expect(out()).not.toContain(text);
   }, 60_000);
-
-  it("AC-06 the command starts, answers, lists no file of another format and writes no file", async () => {
-    const { child, port } = await run(join(build, "src", "cli", "pcv.js"), ["--port", "0", "--pi-home", home]);
-    expect(JSON.parse((await get(port, "/healthz")).body)).toEqual({ ok: true });
-    expect(JSON.parse((await get(port, "/api/sessions")).body)).toEqual({ sessions: [] });
-    await stop(child);
-    expectUntouched();
-  }, 30_000);
 });
