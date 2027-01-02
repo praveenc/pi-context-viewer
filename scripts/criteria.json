@@ -25,5 +25,6 @@
   { "id": "AC-24", "text": "The headline shows the wasted requests and their tokens, and the chart marks them" },
   { "id": "AC-25", "text": "When a request is on show, the table can list only the blocks that it added, largest first" },
   { "id": "AC-26", "text": "pcv report prints the findings of a fixture session and of a period as JSON, with no secret of the fixture, and exits 0" },
-  { "id": "AC-27", "text": "A report of a period counts an entry that a fork repeats once" }
+  { "id": "AC-27", "text": "A report of a period counts an entry that a fork repeats once" },
+  { "id": "AC-28", "text": "The self-review skill has disable-model-invocation: true and calls only pcv report" }
 ]
