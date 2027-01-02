@@ -24,6 +24,10 @@ it("each action is fixed to a full commit hash, with its version in a comment", 
   }
 });
 
+it("a test.only that was left in fails in CI, and does not skip the other browser tests", () => {
+  expect(readFileSync(join(REPO, "playwright.config.ts"), "utf8")).toContain("forbidOnly: Boolean(process.env.CI)");
+});
+
 it("the workflow runs each gate, on the lowest Node version that package.json allows", () => {
   const ci = workflows.find((w) => w.f === "ci.yml")!.text;
   for (const gate of ["npm ci", "npm run build", "--part static", "--part unit", "--part e2e"]) expect(ci).toContain(gate);

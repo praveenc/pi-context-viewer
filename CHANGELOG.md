@@ -7,6 +7,11 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 ### Fixed
 
 - The row "Not explained by the session file" of an earlier request opens its details, with the tokens, shares and explanation of that request. A link to it shows the request too.
+- A session whose last entry has a time that is not a date opens. The page was blank before.
+- The content of a block shows a JSON key with the name `__proto__`. It was left out before.
+- One line with data that is nested too deep no longer stops the session list. The line counts as a problem in the session file.
+- A second session header with no id counts as an extra header, and not as an entry without an id.
+- The session list says "1 session", and not "1 sessions".
 
 ## [0.2.0] - 2027-01-01
 

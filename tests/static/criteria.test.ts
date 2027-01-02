@@ -18,6 +18,12 @@ it("AC-01 every AC id in a test name is a criterion, and every criterion has a t
   expect([...used].sort()).toEqual(ids);
 });
 
+it("AC-01 the table in the spec and scripts/criteria.json name the same criteria", () => {
+  const ids = (JSON.parse(readFileSync(join(REPO, "scripts", "criteria.json"), "utf8")) as { id: string }[]).map((c) => c.id);
+  const spec = readFileSync(join(REPO, "docs", "spec.md"), "utf8");
+  expect([...spec.matchAll(/^\| (AC-\d+) \|/gm)].map((m) => m[1])).toEqual(ids);
+});
+
 it("AC-01 git ignores evidence/ and context/", () => {
   expect(readFileSync(join(REPO, ".gitignore"), "utf8").split("\n")).toEqual(expect.arrayContaining(["evidence/", "context/"]));
 });

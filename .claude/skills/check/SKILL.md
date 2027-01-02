@@ -2,7 +2,7 @@
 name: check
 description: Run the pcv gate (static, unit, build) and the smoke test of the built app with short output. Use before every commit, after a merge of worker output, and when asked whether pcv works.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Check pcv
@@ -28,7 +28,7 @@ metadata:
    for i in $(seq 20); do curl -s -o /dev/null http://127.0.0.1:4699/healthz && break; sleep .3; done
    curl -s -o /dev/null -w 'health %{http_code}\n' http://127.0.0.1:4699/healthz
    curl -s -o /dev/null -w 'foreign host %{http_code}\n' -H 'Host: evil.example' http://127.0.0.1:4699/healthz
-   ss -ltnp | grep "pid=$P," | awk '{print $4}'
+   if command -v lsof >/dev/null; then lsof -nP -a -p $P -iTCP -sTCP:LISTEN | awk 'NR>1 {print $9}'; else ss -ltnp | grep "pid=$P," | awk '{print $4}'; fi
    kill $P; wait $P; find $H -type f | wc -l; rm -r $H $H.log
    ```
 

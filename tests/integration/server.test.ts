@@ -1,5 +1,5 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
-import { readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Adapter } from "../../src/core/adapter/adapter.js";
@@ -87,6 +87,27 @@ describe("guards", () => {
     expect((await get(s.port, "/api/sessions", { origin: "http://evil.test" })).status).toBe(403);
     expect((await get(s.port, "/api/sessions", { "sec-fetch-site": "same-origin", origin: `http://127.0.0.1:${s.port}` })).status).toBe(200);
     for (const m of ["POST", "PUT", "DELETE", "OPTIONS"]) expect((await get(s.port, "/api/sessions", {}, m)).status, m).toBe(405);
+  });
+
+  it("AC-05 the page files are served by name, and nothing outside their folder is", async () => {
+    const webRoot = join(home, "web");
+    mkdirSync(join(webRoot, "assets"), { recursive: true });
+    writeFileSync(join(webRoot, "index.html"), "the page");
+    writeFileSync(join(webRoot, "assets", "a.js"), "the script");
+    writeFileSync(join(webRoot, "notes.md"), DECOY); // not a type of the page
+    writeFileSync(join(home, "outside.json"), DECOY);
+    const web = await start(home, { webRoot });
+    try {
+      expect(await get(web.port, "/")).toMatchObject({ status: 200, body: "the page" });
+      expect(await get(web.port, "/assets/a.js")).toMatchObject({ status: 200, body: "the script", headers: { "content-type": "text/javascript; charset=utf-8" } });
+      for (const p of ["/../outside.json", "/%2e%2e/outside.json", "/assets/../../outside.json", "/..%2Foutside.json", "/../auth.json", join(home, "outside.json"), "/notes.md", "/assets"]) {
+        const r = await get(web.port, p);
+        expect(r.status, p).toBe(404);
+        expect(r.body, p).not.toContain(DECOY);
+      }
+    } finally {
+      await web.app.close();
+    }
   });
 
   it("AC-05 traversal paths are refused and no request value becomes a path", async () => {

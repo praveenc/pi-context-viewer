@@ -27,7 +27,7 @@ Out of scope for version 1:
 - C-2: It never writes below `~/.pi` or `~/.kiro`.
 - C-3: It contacts no network host. The server binds to 127.0.0.1, with no option to change that. For remote use, forward the port over SSH.
 - C-4: Session content stays in memory. No cache, export or log line holds content. Content leaves the server only after redaction.
-- C-5: TypeScript strict, Node 22 or later, React 19, Vite. No runtime dependency. `src/core` and `src/server` use the Node standard library only.
+- C-5: TypeScript strict, the Node versions of `package.json`, React 19, Vite. No runtime dependency. `src/core` and `src/server` use the Node standard library only.
 - C-6: Only `src/core/adapter` knows the field names of a pi session file. Something unknown is counted and shown, and never stops the view.
 
 ## 4. Terms
@@ -40,7 +40,7 @@ Out of scope for version 1:
 | Turn | A user message and all that follows until the next one. pi's docs call this a "user-message span", and use "turn" for one reply |
 | Window | The context window of the model that answered a request |
 | Block | One unit in the window: a prompt section, a tool declaration, a message item, a tool result |
-| Gap | Tokens that the provider reported and pcv cannot assign to a block. Shown as "Unattributed" |
+| Gap | Tokens that the provider reported and pcv cannot assign to a block. Shown as "Not explained by the session file" |
 | Waiting | A block that no request has carried yet |
 | Harness part | One of ten groups that the page colors and filters by |
 | Child session | A session file in the folder of another session |
@@ -114,27 +114,27 @@ src/cli             arguments
 
 ## 8. Acceptance criteria
 
-Each has one machine check, with the id in the name of the test. "Now" means that the check exists. "Next" comes with the views.
+Each has one machine check, with the id in the name of the test.
 
-| Id | Criterion | Check | When |
-|---|---|---|---|
-| AC-01 | Type check, lint and the module boundaries pass | Static | Now |
-| AC-02 | The tailer gives the same lines for every chunking of the same bytes | Property | Now |
-| AC-03 | A truncated or replaced file resets the tailer, with no crash and no duplicate | Unit | Now |
-| AC-04 | Secrets are masked by default, and reveal gives the original | Unit | Now |
-| AC-05 | The server refuses a foreign `Host`, a cross-site request and a traversal, and binds only 127.0.0.1 | Integration | Now |
-| AC-06 | A run changes no byte and no mtime in the store, and writes no file with session content | Integration | Now |
-| AC-07 | A user manifest adds a block type, and a bad one is rejected with a reason | Unit | Now |
-| AC-08 | A stub estimator changes token values and no UI code | Unit | Now |
-| AC-09 | A snapshot plus its deltas equals a fresh snapshot, with heartbeat and resume | Integration | Now |
-| AC-10 | Only `.jsonl` files below `sessions/` can be opened, also through a link | Unit | Now |
-| AC-11 | The active path, compactions, edits, failed replies and last copies match the golden files | Golden | Now |
-| AC-12 | Items, skills, files, prompt sections and tools match the golden files | Golden | Now |
-| AC-13 | Totals, window sizes, provenance, scaling and the gap match the golden files | Golden | Now |
-| AC-14 | For generated sessions, the blocks of each request add up to its total within 1 token, and no size is negative | Property | Now |
-| AC-15 | For generated sessions, appending line by line equals a fresh load, also when the leaf moves to another branch | Property | Now |
-| AC-16 | Turns, tool status, nested calls and cost match the golden files | Golden | Now |
-| AC-17 | A child session is listed under its parent and changes no number of the parent | Unit | Now |
-| AC-18 | Liveness follows the last message and the age of the file | Unit | Now |
-| AC-19 | A malformed line, an unknown type and a missing field are counted and shown | Golden | Now |
-| AC-20 | The page shows the headline, waiting blocks, the gap and "not recorded" for the fixture sessions | End-to-end | Now |
+| Id | Criterion | Check |
+|---|---|---|
+| AC-01 | Type check, lint and the module boundaries pass | Static |
+| AC-02 | The tailer gives the same lines for every chunking of the same bytes | Property |
+| AC-03 | A truncated or replaced file resets the tailer, with no crash and no duplicate | Unit |
+| AC-04 | Secrets are masked by default, and reveal gives the original | Unit |
+| AC-05 | The server refuses a foreign `Host`, a cross-site request and a traversal, and binds only 127.0.0.1 | Integration |
+| AC-06 | A run changes no byte and no mtime in the store, and writes no file with session content | Integration |
+| AC-07 | A user manifest adds a block type, and a bad one is rejected with a reason | Unit |
+| AC-08 | A stub estimator changes token values and no UI code | Unit |
+| AC-09 | A snapshot plus its deltas equals a fresh snapshot, with heartbeat and resume | Integration |
+| AC-10 | Only `.jsonl` files below `sessions/` can be opened, also through a link | Unit |
+| AC-11 | The active path, compactions, edits, failed replies and last copies match the golden files | Golden |
+| AC-12 | Items, skills, files, prompt sections and tools match the golden files | Golden |
+| AC-13 | Totals, window sizes, provenance, scaling and the gap match the golden files | Golden |
+| AC-14 | For generated sessions, the blocks of each request add up to its total within 1 token, and no size is negative | Property |
+| AC-15 | For generated sessions, appending line by line equals a fresh load, also when the leaf moves to another branch | Property |
+| AC-16 | Turns, tool status, nested calls and cost match the golden files | Golden |
+| AC-17 | A child session is listed under its parent and changes no number of the parent | Unit |
+| AC-18 | Liveness follows the last message and the age of the file | Unit |
+| AC-19 | A malformed line, an unknown type and a missing field are counted and shown | Golden |
+| AC-20 | The page shows the headline, waiting blocks, the gap and "not recorded" for the fixture sessions | End-to-end |
