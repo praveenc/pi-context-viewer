@@ -47,6 +47,6 @@ jobs:
         with:
           node-version: "24"
       - run: npm ci
-      - run: npm run build
       - run: npx playwright install --with-deps chromium
+      # This part builds first.
       - run: node scripts/verify.mjs --part e2e

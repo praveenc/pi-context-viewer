@@ -28,9 +28,16 @@ it("a test.only that was left in fails in CI, and does not skip the other browse
   expect(readFileSync(join(REPO, "playwright.config.ts"), "utf8")).toContain("forbidOnly: Boolean(process.env.CI)");
 });
 
+it("an install does not build, so each build is a step that one can see", () => {
+  const { scripts } = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")) as { scripts: Record<string, string> };
+  for (const hook of ["prepare", "preinstall", "install", "postinstall"]) expect(scripts).not.toHaveProperty(hook);
+  expect(scripts.prepack).toBe("npm run build");
+});
+
 it("the workflow runs each gate, on the lowest Node version that package.json allows", () => {
   const ci = workflows.find((w) => w.f === "ci.yml")!.text;
   for (const gate of ["npm ci", "npm run build", "--part static", "--part unit", "--part e2e"]) expect(ci).toContain(gate);
+  expect(ci.match(/npm run build/g), "verify.mjs builds for the browser tests").toHaveLength(1);
   const { engines } = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")) as { engines: { node: string } };
   expect(ci).toContain(`node: ["${/\d+\.\d+\.\d+/.exec(engines.node)![0]}", `);
 });

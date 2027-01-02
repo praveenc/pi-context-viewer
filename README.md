@@ -9,9 +9,9 @@ You need Node 22.22.2 or later in the 22 line, 24.15 or later in the 24 line, or
 ```sh
 git clone https://github.com/praveenc/pi-context-viewer.git
 cd pi-context-viewer
-npm ci
-npm run build
-node dist/cli/pcv.js --open
+npm ci                          # install the build tools
+npm run build                   # build the server and the page into dist/
+node dist/cli/pcv.js --open     # start pcv and open the browser
 ```
 
 The app opens on http://127.0.0.1:4681.

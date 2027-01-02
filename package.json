@@ -23,7 +23,7 @@
     "test": "vitest run",
     "verify": "node scripts/verify.mjs",
     "pcv": "tsx src/cli/pcv.ts",
-    "prepare": "npm run build",
+    "prepack": "npm run build",
     "start": "node dist/cli/pcv.js"
   },
   "devDependencies": {
