@@ -123,6 +123,7 @@
         "id": "a0000012:0",
         "same": true
       },
+      "cause": "other",
       "meta": {
         "tool": "bash"
       }
@@ -212,6 +213,7 @@
       ],
       "status": "failed",
       "turnIndex": 1,
+      "cause": "other",
       "meta": {
         "tool": "bash"
       }
@@ -376,6 +378,7 @@
       "used": 500,
       "cost": 0.01,
       "costProvenance": "estimated",
+      "wasted": true,
       "byType": {
         "system.section": 100,
         "tools.spec": 100,
@@ -420,6 +423,14 @@
       "extra": "reported",
       "total": "estimated"
     }
+  },
+  "wasted": {
+    "requests": 1,
+    "tokens": 500,
+    "provenance": "reported",
+    "share": 62.5,
+    "cost": 0.01,
+    "costProvenance": "estimated"
   },
   "diagnostics": {
     "malformedLines": 0,

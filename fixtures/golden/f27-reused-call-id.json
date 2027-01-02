@@ -101,6 +101,7 @@
         "id": "a0000006:0",
         "same": false
       },
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -123,6 +124,7 @@
       ],
       "status": "failed",
       "turnIndex": 1,
+      "cause": "other",
       "meta": {
         "tool": "read"
       }
@@ -470,6 +472,14 @@
       "extra": "reported",
       "total": "estimated"
     }
+  },
+  "wasted": {
+    "requests": 0,
+    "tokens": 0,
+    "provenance": null,
+    "share": null,
+    "cost": 0,
+    "costProvenance": "reported"
   },
   "diagnostics": {
     "malformedLines": 0,

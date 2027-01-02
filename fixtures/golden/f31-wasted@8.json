@@ -1,0 +1,424 @@
+{
+  "fixture": "f31-wasted",
+  "session": {
+    "title": "Wasted demo.",
+    "model": "model-a",
+    "provider": "provider-x",
+    "thinkingLevel": "off",
+    "contextTokens": 2600,
+    "contextPct": 1.3
+  },
+  "branches": {
+    "other": 0
+  },
+  "window": {
+    "usedTokens": 2600,
+    "usageKnown": true,
+    "usedProvenance": "reported",
+    "sizeTokens": 200000,
+    "sizeProvenance": "derived",
+    "usagePercentage": 1.3,
+    "waitingTokens": 5.769231,
+    "epoch": 0
+  },
+  "blocks": [
+    {
+      "id": "a0000002:s:preamble",
+      "type": "system.section",
+      "group": "always-on",
+      "aspect": "System prompt",
+      "chars": 81,
+      "tokens": 31.153846,
+      "pctOfWindow": 0.015577,
+      "pctOfUsed": 1.198225,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {
+        "section": "preamble"
+      }
+    },
+    {
+      "id": "a0000002:t:read",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 1.627219,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:bash",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 1.627219,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:grep",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 1.627219,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:find",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 1.627219,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:ls",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 106,
+      "tokens": 40.769231,
+      "pctOfWindow": 0.020385,
+      "pctOfUsed": 1.568047,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000002:t:edit",
+      "type": "tools.spec",
+      "group": "always-on",
+      "aspect": "Tool schemas",
+      "chars": 110,
+      "tokens": 42.307692,
+      "pctOfWindow": 0.021154,
+      "pctOfUsed": 1.627219,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "meta": {}
+    },
+    {
+      "id": "a0000003:0",
+      "type": "user.prompt",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 12,
+      "tokens": 4.615385,
+      "pctOfWindow": 0.002308,
+      "pctOfUsed": 0.177515,
+      "state": "in",
+      "spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "turnIndex": 1,
+      "meta": {}
+    },
+    {
+      "id": "a0000004:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 21,
+      "tokens": 8.076923,
+      "pctOfWindow": 0.004038,
+      "pctOfUsed": 0.310651,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          3
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "next": {
+        "id": "a0000006:0",
+        "same": true
+      },
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000005:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 13,
+      "tokens": 5,
+      "pctOfWindow": 0.0025,
+      "pctOfUsed": 0.192308,
+      "state": "in",
+      "spans": [
+        [
+          2,
+          3
+        ]
+      ],
+      "status": "failed",
+      "turnIndex": 1,
+      "cause": "other",
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000006:0",
+      "type": "tool.call",
+      "group": "tool-io",
+      "aspect": "Tool calls",
+      "chars": 21,
+      "tokens": 8.076923,
+      "pctOfWindow": 0.004038,
+      "pctOfUsed": 0.310651,
+      "state": "in",
+      "spans": [
+        [
+          3,
+          3
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 1,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000007:0",
+      "type": "tool.result",
+      "group": "tool-io",
+      "aspect": "Tool output",
+      "chars": 10,
+      "tokens": 3.846154,
+      "pctOfWindow": 0.001923,
+      "pctOfUsed": 0.147929,
+      "state": "in",
+      "spans": [
+        [
+          3,
+          3
+        ]
+      ],
+      "status": "ok",
+      "turnIndex": 1,
+      "meta": {
+        "tool": "read"
+      }
+    },
+    {
+      "id": "a0000008:0",
+      "type": "assistant.response",
+      "group": "conversation",
+      "aspect": "Conversation",
+      "chars": 15,
+      "tokens": 5.769231,
+      "pctOfWindow": null,
+      "pctOfUsed": null,
+      "state": "waiting",
+      "spans": [],
+      "turnIndex": 1,
+      "meta": {}
+    },
+    {
+      "id": "unattributed",
+      "type": "unattributed",
+      "group": "other",
+      "aspect": "Other",
+      "chars": 0,
+      "tokens": 2286.923077,
+      "pctOfWindow": 1.143462,
+      "pctOfUsed": 87.95858,
+      "state": "in",
+      "spans": [],
+      "meta": {
+        "promptRecorded": true
+      }
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "entryId": "a0000004",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2200,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2200,
+      "cost": 0.011,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 4.615385,
+        "unattributed": 1911.923077
+      }
+    },
+    {
+      "request": 2,
+      "entryId": "a0000006",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": null,
+      "promptProvenance": "estimated",
+      "outputTokens": null,
+      "cacheRead": null,
+      "cacheWrite": null,
+      "sizeTokens": 200000,
+      "used": 301.153846,
+      "cost": null,
+      "costProvenance": null,
+      "wasted": true,
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 4.615385,
+        "tool.call": 8.076923,
+        "tool.result": 5
+      }
+    },
+    {
+      "request": 3,
+      "entryId": "a0000008",
+      "turnIndex": 1,
+      "provider": "provider-x",
+      "model": "model-a",
+      "thinkingLevel": "off",
+      "epoch": 0,
+      "promptTokens": 2600,
+      "promptProvenance": "reported",
+      "outputTokens": 10,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "sizeTokens": 200000,
+      "used": 2600,
+      "cost": 0.013,
+      "costProvenance": "estimated",
+      "byType": {
+        "system.section": 31.153846,
+        "tools.spec": 252.307692,
+        "user.prompt": 4.615385,
+        "tool.call": 16.153846,
+        "tool.result": 8.846154,
+        "unattributed": 2286.923077
+      }
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "requests": 3,
+      "failedAttempts": 0,
+      "nestedCalls": 0,
+      "model": "model-a",
+      "stopReason": "stop",
+      "ended": true,
+      "cost": 0.024,
+      "costProvenance": "estimated",
+      "contextPct": 1.3,
+      "tools": {
+        "total": 2,
+        "ok": 1,
+        "failed": 1,
+        "missing": 0,
+        "pending": 0
+      }
+    }
+  ],
+  "cost": {
+    "activePath": 0.024,
+    "otherBranches": 0,
+    "extra": 0,
+    "total": 0.024,
+    "partial": true,
+    "provenance": {
+      "activePath": "estimated",
+      "otherBranches": "reported",
+      "extra": "reported",
+      "total": "estimated"
+    }
+  },
+  "wasted": {
+    "requests": 1,
+    "tokens": 301.153846,
+    "provenance": "estimated",
+    "share": 5.903642,
+    "cost": null,
+    "costProvenance": null
+  },
+  "diagnostics": {
+    "malformedLines": 0,
+    "extraHeaders": 0,
+    "duplicateIds": 0,
+    "missingParents": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  }
+}
