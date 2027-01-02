@@ -23,6 +23,17 @@ The app opens on http://127.0.0.1:4681.
 | `--session <id>` | Start with this session |
 | `--open` | Open the browser |
 
+## Report
+
+`pcv report` prints the findings of a session as JSON and exits. An agent can read them to review a run.
+
+```sh
+node dist/cli/pcv.js report "$PI_SESSION_ID" --json      # one session
+node dist/cli/pcv.js report --since 7d --json            # the sessions of the last 7 days
+```
+
+It lists the wasted requests, the failed calls with their cause, the largest blocks and the files that were read more than once. The report masks secrets as the page does, and holds no block content. `--top <n>` sets the length of each list.
+
 ## Numbers
 
 - A number with "~" is an estimate. A number without it comes from the session file, or from exact arithmetic on it.

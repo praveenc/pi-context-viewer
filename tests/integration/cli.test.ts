@@ -41,7 +41,7 @@ describe("command line", () => {
     expect(() => parseArgs(["--port", "70000"])).toThrow(/--port/);
     expect(() => parseArgs(["--session", "../../etc"])).toThrow(/--session/);
     expect(() => parseArgs(["--port", "--open"])).toThrow(/needs a value/);
-    expect(() => parseArgs(["report"])).toThrow(/unknown command/);
+    expect(() => parseArgs(["status"])).toThrow(/unknown command/);
     expect(parseArgs(["serve", "--open", "--pi-home", "/tmp/demo", "--session=demo.session-1"])).toEqual({ command: "serve", open: true, port: 4681, piHome: "/tmp/demo", session: "demo.session-1" });
     expect(pcv(["--help"]).stdout).toMatch(/Usage:/);
     expect(pcv(["--version"]).stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
