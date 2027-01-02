@@ -126,6 +126,8 @@ describe("the header", () => {
     const titles = headers().map((h) => h.title);
     expect(titles.slice(0, 4)).toEqual(["New name", "Hello", "plan", "none"]);
     expect(titles[4]).toHaveLength(120);
+    write("e/a.jsonl", "two-lines", [{ type: "session_info", name: " Fix the\n\n  login page " }]);
+    expect(headers().find((h) => h.id === "two-lines")?.title).toBe("Fix the login page");
     expect(titles[5]).not.toContain("hunter2");
   });
 

@@ -356,7 +356,7 @@ Cost is in USD, from `usage.cost`. pi computes it from list prices, so it is `es
 
 ## 12. Session header and liveness
 
-- `title`: the trimmed `name` of the last `session_info` in the file. When it is empty or there is none, the first line that is not blank of the first `user.prompt` block on the active path (after 4.3), masked by `src/core/redact`, at most 120 characters: a longer title is cut to 119 and `…`. With no such block, the name of the first skill that the user started. Else the id.
+- `title`: the trimmed `name` of the last `session_info` in the file, with its lines joined by one space. When it is empty or there is none, the first line that is not blank of the first `user.prompt` block on the active path (after 4.3), masked by `src/core/redact`, at most 120 characters: a longer title is cut to 119 and `…`. With no such block, the name of the first skill that the user started. Else the id.
 - `model`, `provider`: the last of `model_change` and assistant entries on the active path (as pi), else `""`.
 - `thinkingLevel`: the last `thinking_level_change` on the active path, else `off`.
 - `workspace`: `cwd` of the header. `createdAt`: `timestamp` of the header. `lastActivity`: the timestamp of the last entry.
