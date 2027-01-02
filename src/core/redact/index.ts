@@ -73,6 +73,12 @@ const COOKIE_HEADER = /(?<![A-Za-z0-9-])((?:set-)?cookie[ \t]*:[ \t]*)([^\r\n]{1
 const URL_USERINFO = /(?<![A-Za-z0-9+.-])([A-Za-z][A-Za-z0-9+.-]{0,20}:\/\/)([^\s/@:?#]{1,256}:[^\s/@]{1,256})@/g;
 const KEY_VALUE =
   /(?<![A-Za-z0-9_-])([A-Za-z0-9_-]{1,64})(["']?)([ \t]{0,3}[:=][ \t]{0,3})("[^"\r\n]{0,4096}"|'[^'\r\n]{0,4096}'|[^\s"',;&)}\]{[][^\s"',;&)}\]]{0,2047})/g;
+/** Tokens with a known prefix. One with no digit is a name, for example a CSS class. */
+const PREFIXED: [kind: string, re: RegExp][] = [
+  ["github token", /(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{30,4096}|github_pat_[A-Za-z0-9_]{30,4096})/g],
+  ["api key", /(?<![A-Za-z0-9_-])sk[-_][A-Za-z0-9_-]{20,4096}/g],
+  ["slack token", /(?<![A-Za-z0-9_-])xox[a-z]-[A-Za-z0-9-]{12,4096}/g],
+];
 
 export function redactText(text: string): { text: string; findings: Finding[] } {
   const findings: Finding[] = [];
@@ -134,6 +140,14 @@ export function redactText(text: string): { text: string; findings: Finding[] } 
     findings.push({ kind: "secret value", length: inner.length });
     return `${key}${quote}${sep}${q}${mask("secret value", inner.length)}${q}`;
   });
+
+  for (const [kind, re] of PREFIXED) {
+    t = sub(t, re, (m) => {
+      if (!/\d/.test(m[0])) return null;
+      findings.push({ kind, length: m[0].length });
+      return mask(kind, m[0].length);
+    });
+  }
 
   return { text: t, findings };
 }
@@ -212,9 +226,4 @@ export function redactContent(text: string): {
   }
   const r = redactText(text);
   return { text: r.text, contentType: kind.contentType, findings: r.findings };
-}
-
-export function redactTitle(text: string, max = 120): string {
-  const t = redactText(text).text;
-  return t.length <= max ? t : t.slice(0, Math.max(0, max - 1)) + "…";
 }

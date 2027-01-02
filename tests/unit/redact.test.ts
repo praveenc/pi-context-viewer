@@ -1,12 +1,12 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
 import { describe, expect, it } from "vitest";
-import { redactContent, redactJson, redactText, redactTitle } from "../../src/core/redact/index.js";
+import { redactContent, redactJson, redactText } from "../../src/core/redact/index.js";
 import { SECRET_TEXTS as contents, SECRETS as secrets } from "../helpers/secrets.js";
 
 describe("redaction", () => {
   it("AC-04 every planted secret is masked with its kind and length", () => {
     const out = contents.map((c) => redactContent(c).text).join("\n=====\n");
-    expect(secrets.length).toBe(19);
+    expect(secrets.length).toBe(22);
     for (const s of secrets) {
       expect(out, s.kind).not.toContain(s.value);
       expect(out, s.kind).toContain(`[redacted: ${s.kind}, ${s.value.length} chars]`);
@@ -46,6 +46,7 @@ describe("redaction", () => {
       "See https://example.com/path?a=1 and http://host:8080/x for details.",
       "commit 0123456789abcdef0123456789abcdef01234567 fixes it",
       "The tokenizer splits words; a token is a unit of text.",
+      "class sk-loading-spinner-container, task-sk-1 and the prefixes ghp_, sk- and xoxb-",
       "Exit Code: 0\nContent-Type: text/plain",
     ];
     for (const s of samples) {
@@ -72,13 +73,6 @@ describe("redaction", () => {
     expect(redactContent('{"a":1}').contentType).toBe("json");
     expect(redactContent("# Title\n\ntext").contentType).toBe("markdown");
     expect(redactContent("plain words").contentType).toBe("text");
-  });
-
-  it("AC-04 titles are redacted and cut", () => {
-    expect(redactTitle("key AKIAIOSFODNN7EXAMPLE")).toBe("key [redacted: aws access key id, 20 chars]");
-    const t = redactTitle("x".repeat(300), 50);
-    expect(t.length).toBe(50);
-    expect(t.endsWith("…")).toBe(true);
   });
 
   it("AC-04 a 1 MB input of near-matches finishes in under 500 ms", () => {
