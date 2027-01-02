@@ -26,6 +26,8 @@ export class ContextWalk {
   /** Position of the first entry that it keeps. */
   private keptFrom = 0;
   private epoch = 0;
+  /** True while a compaction adds the entries that it keeps again. */
+  private replaying = false;
   private readonly tally = new Tally();
   private readonly pos = new Map<string, number>();
   /** The entries in the range so far, and their blocks in the window. */
@@ -79,7 +81,9 @@ export class ContextWalk {
     this.keptFrom = kept !== undefined && kept < at ? kept : at;
     this.epoch += 1;
     this.include(c);
+    this.replaying = true;
     for (const e of this.path.slice(this.keptFrom, at)) if (e.kind !== "system" && e.kind !== "compaction") this.include(e);
+    this.replaying = false;
   }
 
   /** Add an entry to the range. */
@@ -163,8 +167,8 @@ export class ContextWalk {
     const edit = this.editOf(e);
     for (const h of before) {
       if (keep.has(h)) continue;
-      // A compaction puts an edited block back for a moment. Only a block that a request held counts.
-      if (edit && edit !== h.entry && h.since <= this.requests.length) h.editedOutAt = this.requests.length + 1;
+      // Only a block that a request held counts. A compaction adds old edits again: they have their request already.
+      if (!this.replaying && edit && edit !== h.entry && h.since <= this.requests.length) h.editedOutAt = this.requests.length + 1;
       this.leave(h);
     }
     for (const h of now) if (h.since === 0) this.enter(h);
