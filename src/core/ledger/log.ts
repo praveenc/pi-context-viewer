@@ -43,7 +43,16 @@ export class SessionLog {
       const o = parseLine(l.bytes);
       if (o === undefined) continue;
       if (o === null) this.malformed += 1;
-      else if (!this.foreign && (!this.header || this.supported)) this.take(this.decode(o, l.offset, l.length));
+      else if (!this.foreign && (!this.header || this.supported)) {
+        let d: Decoded;
+        try {
+          d = this.decode(o, l.offset, l.length);
+        } catch {
+          this.malformed += 1; // nested too deep to walk: one line must not stop the view or the listing
+          continue;
+        }
+        this.take(d);
+      }
     }
   }
 
@@ -54,7 +63,8 @@ export class SessionLog {
     } else if (!this.header) {
       this.foreign = true;
     } else if ("noId" in d) {
-      bump(this.missingFields, `${d.noId}.id`);
+      if (d.noId === "session") this.extraHeaders += 1;
+      else bump(this.missingFields, `${d.noId}.id`);
     } else {
       const old = this.entries.get(d.entry.id);
       if (old) {

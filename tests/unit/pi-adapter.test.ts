@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { piAdapter } from "../../src/core/adapter/pi.js";
 import { BUILTIN, tryManifest } from "../../src/core/manifest/index.js";
 import { confinedFs, type SessionStore } from "../../src/core/store/confined.js";
+import { LineFramer } from "../../src/core/tail/framer.js";
+import type { SessionHeader } from "../../src/core/types.js";
 import { call, chain, HEAD, reply, result, system, usage, user } from "../helpers/pi.js";
 import { append, removeHome, tempHome, toText } from "../helpers/store.js";
 
@@ -52,6 +54,32 @@ describe("child sessions", () => {
     expect(headers()).toMatchObject([{ id: "same" }, { id: second, parentSession: "a.jsonl" }, { id: `session-${hash("--work-demo--/b/run.jsonl")}`, childOf: second }]);
     expect(piAdapter.find(store, second, BUILTIN)?.path).toMatch(/b\.jsonl$/);
     expect(piAdapter.find(store, "no-such-id", BUILTIN)).toBeNull();
+  });
+});
+
+describe("a line that cannot be read", () => {
+  // JSON.parse reads this depth, but a recursive walk and JSON.stringify do not. So the text goes in at a mark.
+  const DEEP = `${'{"a":'.repeat(50_000)}1${"}".repeat(50_000)}`;
+  const text = (entries: object[]): string => toText([{ ...HEAD, id: "odd" }, ...chain(entries)]).replace('"DEEP"', DEEP);
+
+  it("AC-19 arguments nested too deep are counted, and every session stays in the list", () => {
+    write("--work-demo--/a.jsonl", "good", TALK);
+    const file = write("--work-demo--/b.jsonl", "odd", TALK);
+    const odd = call("c1", "bash", "DEEP" as unknown as object);
+    for (const bad of [reply([odd]), { type: "context_edit", targetId: "e2", replacement: { content: [odd] } }]) {
+      writeFileSync(file, text([...TALK, bad]));
+      expect(headers().map((h) => h.id)).toEqual(["good", "odd"]);
+      const reader = piAdapter.open({ header: headers()[1]!, path: file }, BUILTIN);
+      reader.apply(new LineFramer().push(Buffer.from(text([...TALK, bad]))));
+      expect(reader.view().diagnostics.malformedLines).toBe(1);
+      expect(reader.view().usage).toHaveLength(1);
+    }
+  });
+
+  it("AC-19 a later session line with no id is an extra header", () => {
+    const reader = piAdapter.open({ header: {} as SessionHeader, path: "" }, BUILTIN);
+    reader.apply(new LineFramer().push(Buffer.from(toText([HEAD, ...chain(TALK), { type: "session", version: 3 }]))));
+    expect(reader.view().diagnostics).toMatchObject({ extraHeaders: 1, missingFields: {} });
   });
 });
 

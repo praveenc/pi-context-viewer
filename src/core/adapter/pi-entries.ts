@@ -295,7 +295,9 @@ function body(o: Obj, keep: boolean): Partial<Entry> & Pick<Entry, "kind"> {
       return { kind: "branch", pieces: text(o.summary) ? summary("branch_summary", text(o.summary), 99, "Branch summary", keep) : [], usage: usageOf(o.usage) };
     case "context_edit": {
       const { replacement } = o;
-      return { kind: "edit", edit: { target: text(o.targetId), make: replacement === null ? null : (kind) => contentPieces(obj(replacement).content, kind, keep) } };
+      const make = (kind: EntryKind): Piece[] => contentPieces(obj(replacement).content, kind, keep);
+      if (replacement !== null) make("assistant"); // content that cannot be read fails here, where its line is counted
+      return { kind: "edit", edit: { target: text(o.targetId), make: replacement === null ? null : make } };
     }
     case "model_change":
       return { kind: "model", provider: text(o.provider), model: text(o.modelId) };
