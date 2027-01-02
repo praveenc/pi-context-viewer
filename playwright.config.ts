@@ -7,6 +7,7 @@ export default defineConfig({
   globalSetup: "./tests/e2e/setup.ts",
   timeout: 30_000,
   globalTimeout: 180_000,
+  forbidOnly: Boolean(process.env.CI),
   fullyParallel: true,
   workers: process.env.CI ? 1 : "50%",
   reporter: [["list"], ["json", { outputFile: "evidence/playwright.json" }]],

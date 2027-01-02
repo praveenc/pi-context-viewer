@@ -12,8 +12,8 @@ These files come from kirocli-context-viewer, commit a79a45d. JSON files and fon
 |---|---|---|
 | `.npmrc` | `.npmrc` | copied |
 | `eslint.config.js` | `eslint.config.js` | adapted: rules for pcv; adapter rule added |
-| `package-lock.json` | `package-lock.json` | adapted: the same entries removed |
-| `package.json` | `package.json` | adapted: name, commands, no Playwright, axe or react-virtual |
+| `package-lock.json` | `package-lock.json` | adapted: follows `package.json` |
+| `package.json` | `package.json` | adapted: name, commands, packages |
 | `scripts/criteria.json` | `scripts/criteria.json` | adapted: criteria of pcv |
 | `scripts/verify.mjs` | `scripts/verify.mjs` | adapted: three parts, build and summary only |
 | `playwright.config.ts` | `playwright.config.ts` | adapted: one project; installed Chromium only |

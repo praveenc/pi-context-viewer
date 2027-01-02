@@ -29,6 +29,12 @@ it("the instructions for agents hold no path or container of one machine", () =>
   expect(bad).toEqual([]);
 });
 
+it("a script in a skill that uses ss has lsof too, because macOS has no ss", () => {
+  const dir = join(REPO, ".claude", "skills");
+  const scripts = readdirSync(dir).flatMap((n) => [...readFileSync(join(dir, n, "SKILL.md"), "utf8").matchAll(/```sh\n([\s\S]*?)```/g)].map((m) => ({ n, script: m[1]! })));
+  expect(scripts.filter(({ script }) => /\bss -/.test(script) && !/\blsof\b/.test(script)).map(({ n }) => n)).toEqual([]);
+});
+
 it("a script in a skill stops when it gets no temporary folder, and removes each one that it makes", () => {
   const dir = join(REPO, ".claude", "skills");
   const left: string[] = [];
