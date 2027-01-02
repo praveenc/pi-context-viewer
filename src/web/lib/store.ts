@@ -23,6 +23,8 @@ export type StateChoice = "in" | "leaving" | "waiting" | "out";
 
 interface BlockFilter {
   state: StateChoice;
+  /** Only the blocks that the request on show added: a span of theirs starts there. */
+  added?: boolean;
   part?: Aspect;
   turn?: number;
 }

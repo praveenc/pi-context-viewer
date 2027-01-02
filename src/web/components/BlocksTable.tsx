@@ -4,7 +4,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { memo, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { ASPECTS, type Aspect, type Block, type BlockTypeDef } from "../../core/types.js";
 import { fmtPct, fmtTokens, plural } from "../lib/format.js";
-import { GAP_TYPE, rowNow, rowsAt, type Row } from "../lib/moment.js";
+import { addedAt, GAP_TYPE, rowNow, rowsAt, type Row } from "../lib/moment.js";
 import { openBlock } from "../lib/nav.js";
 import { PART_TIP, partColor } from "../lib/parts.js";
 import { setFilter, useStore, type SessionData, type StateChoice } from "../lib/store.js";
@@ -108,16 +108,17 @@ export const BlocksTable = memo(function BlocksTable({ blocks, usage, at }: Pick
   const scroller = useRef<HTMLDivElement>(null);
   const point = at === undefined ? usage.at(-1) : usage[at - 1];
   const { state, part, turn } = filter;
+  const added = Boolean(filter.added) && point !== undefined;
 
   const counts = useMemo(() => {
     const n = { in: 0, leaving: 0, waiting: 0, out: 0 };
     for (const b of blocks) n[b.state] += 1;
     return { ...n, in: n.in + n.leaving };
   }, [blocks]);
-  const pool = useMemo(
-    () => (at !== undefined && point ? rowsAt(blocks, point) : blocks.filter((b) => belongs(b, state)).map(rowNow)),
-    [blocks, at, at === undefined ? undefined : point, state],
-  );
+  const pool = useMemo(() => {
+    if (added) return (at === undefined ? blocks.map(rowNow) : rowsAt(blocks, point)).filter((r) => addedAt(r.block, point.request));
+    return at !== undefined && point ? rowsAt(blocks, point) : blocks.filter((b) => belongs(b, state)).map(rowNow);
+  }, [blocks, at, point, state, added]);
   const rows = useMemo(() => {
     const val = VALUE[sort.key];
     const dir = sort.desc ? -1 : 1;
@@ -129,7 +130,7 @@ export const BlocksTable = memo(function BlocksTable({ blocks, usage, at }: Pick
   const v = useVirtualizer({ count: rows.length, getScrollElement: () => scroller.current, estimateSize: () => ROW_PX, overscan: 10 });
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
-  }, [at, state, part, turn, sort]);
+  }, [at, state, part, turn, sort, added]);
   const shown = v.getVirtualItems();
   const before = (shown[0]?.index ?? 0) * ROW_PX;
   const after = (rows.length - 1 - (shown.at(-1)?.index ?? -1)) * ROW_PX;
@@ -155,9 +156,16 @@ export const BlocksTable = memo(function BlocksTable({ blocks, usage, at }: Pick
         <h2 id="h-blocks" tabIndex={-1}>Blocks</h2>
         <span className="hint">{at === undefined ? "now" : `in request ${at}. The state is that of now`}</span>
         <span className="sp" />
-        {at === undefined && <Seg label="Blocks by state" value={state} options={choices} onChange={(s) => setFilter({ state: s })} testId="state-filter" />}
+        {point && (
+          <div className="seg" role="group" aria-label="Growth">
+            <button type="button" aria-pressed={added} data-testid="added-filter" data-tip="Only the blocks that this request added: they were not in the request before it" onClick={() => setFilter({ added: !added })}>
+              Added in request {point.request}
+            </button>
+          </div>
+        )}
+        {at === undefined && !added && <Seg label="Blocks by state" value={state} options={choices} onChange={(s) => setFilter({ state: s })} testId="state-filter" />}
       </div>
-      <Parts rows={pool} part={part} used={at !== undefined || state === "in"} />
+      <Parts rows={pool} part={part} used={!added && (at !== undefined || state === "in")} />
       <div className="tctl">
         <span data-testid="block-count">{`${rows.length.toLocaleString("en-US")} of ${plural(pool.length, "block")}, ${sum > 0 ? "~" : ""}${fmtTokens(sum)} tokens`}</span>
         {part !== undefined && <button type="button" className="chip" aria-label={`Clear the filter ${part}`} onClick={() => setFilter({ part: undefined })}>{part} <span aria-hidden="true">×</span></button>}

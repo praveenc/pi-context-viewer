@@ -20,7 +20,7 @@ interface Golden {
     usageKnown: boolean;
     waitingTokens: number;
   };
-  blocks: { id: string; type: string; state: string; tokens: number; cause?: string; raceWith?: string }[];
+  blocks: { id: string; type: string; state: string; tokens: number; spans: [number, number][]; cause?: string; raceWith?: string }[];
   requests: { request: number; cacheRead: number | null; wasted?: boolean }[];
   wasted: { requests: number; tokens: number; share: number | null };
   turns: { index: number; cost: number | null }[];

@@ -22,5 +22,6 @@
   { "id": "AC-21", "text": "The cause of each failed call and the writer of each race match the golden files" },
   { "id": "AC-22", "text": "The list of failed calls shows the cause of each call, and names the writer of a race" },
   { "id": "AC-23", "text": "Wasted requests, their tokens, share and cost match the golden files" },
-  { "id": "AC-24", "text": "The headline shows the wasted requests and their tokens, and the chart marks them" }
+  { "id": "AC-24", "text": "The headline shows the wasted requests and their tokens, and the chart marks them" },
+  { "id": "AC-25", "text": "When a request is on show, the table can list only the blocks that it added, largest first" }
 ]

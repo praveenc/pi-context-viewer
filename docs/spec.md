@@ -195,6 +195,7 @@ Each has one machine check, with the id in the name of the test.
 | AC-22 | The list of failed calls shows the cause of each call, and names the writer of a race | End-to-end |
 | AC-23 | Wasted requests, their tokens, share and cost match the golden files | Golden |
 | AC-24 | The headline shows the wasted requests and their tokens, and the chart marks them | End-to-end |
+| AC-25 | When a request is on show, the table can list only the blocks that it added, largest first | End-to-end |
 
 ### 8.1 Planned
 
@@ -202,7 +203,6 @@ Each criterion moves to the table above with the pull request that adds its chec
 
 | Id | Criterion | Check |
 |---|---|---|
-| `AC-25` | When a request is on show, the table can list only the blocks that it added, largest first | End-to-end |
 | `AC-26` | `pcv report` prints the findings of a fixture session and of a period as JSON, with no secret of the fixture, and exits 0 | Integration |
 | `AC-27` | A report of a period counts an entry that a fork repeats once | Unit |
 | `AC-28` | The self-review skill has `disable-model-invocation: true` and calls only `pcv report` | Static |
