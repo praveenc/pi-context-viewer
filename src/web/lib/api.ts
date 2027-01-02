@@ -51,10 +51,10 @@ function listen(es: EventSource, kind: StreamEvent["kind"]): void {
 /** Follow one session. EventSource reconnects by itself and resumes with Last-Event-ID. */
 export function follow(id: string): void {
   unfollow();
-  setState({ ...FRESH_VIEW, currentId: id, data: undefined, stream: "connecting", lastEventAt: performance.now(), progress: undefined });
+  setState({ ...FRESH_VIEW, currentId: id, data: undefined, stream: "connecting", lastEventAt: performance.now(), progress: undefined, problem: undefined });
   const es = new EventSource(`/api/sessions/${encodeURIComponent(id)}/stream`);
   source = es;
-  for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);
+  for (const k of ["snapshot", "delta", "progress", "failed", "heartbeat"] as const) listen(es, k);
   // A lost connection reopens by itself. The browser closes the stream only when the server refuses it.
   es.addEventListener("error", () => {
     if (source !== es || es.readyState !== EventSource.CLOSED) return;
@@ -70,7 +70,7 @@ export function follow(id: string): void {
 /** Close the open session and show the session list (the home page). */
 export function goHome(): void {
   unfollow();
-  setState({ ...FRESH_VIEW, currentId: undefined, data: undefined, stream: "idle", progress: undefined, pickerOpen: false });
+  setState({ ...FRESH_VIEW, currentId: undefined, data: undefined, stream: "idle", progress: undefined, problem: undefined, pickerOpen: false });
   if (location.hash && location.hash !== "#/") location.hash = "/";
 }
 

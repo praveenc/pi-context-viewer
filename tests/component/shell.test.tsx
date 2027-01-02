@@ -73,7 +73,7 @@ describe("the shell", () => {
     expect(screen.getByTestId("loading")).toBeTruthy();
     send({ kind: "progress", data: { loadedBytes: 50, totalBytes: 100 } });
     expect(status()).toBe("Loading 50%");
-    send({ kind: "snapshot", data: snapshotOf(header, view, "m", 1) });
+    send({ kind: "snapshot", data: snapshotOf(header, view, 1) });
     expect(status()).toBe("Live");
     for (const name of ["Context window", "Requests", "Blocks", "Turns"]) expect(screen.getByRole("region", { name })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Demo session");
@@ -100,9 +100,31 @@ describe("the shell", () => {
   it("a last activity that is not a date does not stop the page", () => {
     location.hash = "#/s/demo.session-1";
     render(<App />);
-    send({ kind: "snapshot", data: snapshotOf({ ...header, lastActivity: "not a date" }, view, "m", 1) });
+    send({ kind: "snapshot", data: snapshotOf({ ...header, lastActivity: "not a date" }, view, 1) });
     expect(screen.getByTestId("dashboard")).toBeTruthy();
     expect(screen.getByTestId("stream-status").parentElement!.textContent).toBe("Live");
+  });
+
+  it("AC-20 says why a session cannot be read, and shows it when a later read works", () => {
+    location.hash = "#/s/demo.session-1";
+    render(<App />);
+    send({ kind: "failed", data: { reason: "No permission." } });
+    send({ kind: "heartbeat", data: { live: "live", loading: true } });
+    expect(screen.getByRole("alert").textContent).toContain("No permission.");
+    expect(screen.queryByTestId("loading")).toBeNull();
+    expect(status()).toBe("Cannot read the session");
+    send({ kind: "snapshot", data: snapshotOf(header, view, 1) });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(status()).toBe("Live");
+  });
+
+  it("AC-20 a link to a block that is not there says so, and closes", () => {
+    location.hash = "#/s/demo.session-1?b=gone";
+    render(<App />);
+    send({ kind: "snapshot", data: snapshotOf(header, view, 1) });
+    expect(screen.getByText("This block is no longer in the session.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close block details" }));
+    expect(screen.queryByRole("complementary")).toBeNull();
   });
 
   it("opens a session from the address, and says when it does not exist", () => {

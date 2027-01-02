@@ -38,6 +38,8 @@ interface State {
   stream: StreamState;
   lastEventAt: number;
   progress?: { loadedBytes: number; totalBytes: number };
+  /** Why the server cannot read the open session. */
+  problem?: string;
   manifestError?: string;
   viewerVersion?: string;
   /** Block types of the manifest, for their labels and icons. */
@@ -154,6 +156,7 @@ export type StreamEvent =
   | { kind: "snapshot"; data: Snapshot }
   | { kind: "delta"; data: Delta }
   | { kind: "progress"; data: { loadedBytes: number; totalBytes: number } }
+  | { kind: "failed"; data: { reason: string } }
   | { kind: "heartbeat"; data: { live: SessionHeader["live"]; loading: boolean } };
 
 function fromSnapshot(s: Snapshot): SessionData {
@@ -210,12 +213,15 @@ function flushQueue(): void {
   const events = queue;
   queue = [];
   if (!events.length) return;
-  let { data, stream, progress } = state;
+  let { data, stream, progress, problem } = state;
   for (const e of events) {
     if (e.kind === "snapshot") {
       data = fromSnapshot(e.data);
       stream = "live";
       progress = undefined;
+      problem = undefined;
+    } else if (e.kind === "failed") {
+      problem = e.data.reason;
     } else if (e.kind === "delta" && data) {
       data = applyDelta(data, e.data);
       stream = "live";
@@ -230,5 +236,6 @@ function flushQueue(): void {
   const patch: Partial<State> = { stream, lastEventAt: performance.now() };
   if (data) patch.data = data;
   patch.progress = progress;
+  patch.problem = problem;
   setState(patch);
 }

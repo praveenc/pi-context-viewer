@@ -259,7 +259,6 @@ export interface SessionView {
 
 export interface Snapshot extends Omit<SessionView, "session"> {
   session: SessionHeader;
-  manifestVersion: string;
   seq: number;
 }
 

@@ -3,7 +3,7 @@
 // chart, the turns and the blocks, with the inspector over it.
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { follow, goHome, loadManifest } from "./lib/api.js";
-import { eventsOf, failedCallsOf, firstFailedCalls, gapAt, gapRequest, partsByType } from "./lib/moment.js";
+import { eventsOf, failedCallsOf, firstFailedCalls, GAP_TYPE, gapAt, gapRequest, partsByType } from "./lib/moment.js";
 import { closeBlock, openBlock, readRoute } from "./lib/nav.js";
 import { getState, setState, useStore, type SessionData } from "./lib/store.js";
 import { BlocksTable } from "./components/BlocksTable.js";
@@ -55,7 +55,9 @@ function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element
     const request = gapRequest(openId);
     return request === undefined ? blocks.find((b) => b.id === openId) : gapAt(usage[request - 1]);
   }, [blocks, usage, openId]);
-  useFocusBack(block && openId);
+  // A gap is not a block: a request without one has nothing to show.
+  const shownId = block || !openId?.startsWith(GAP_TYPE) ? openId : undefined;
+  useFocusBack(shownId);
   return (
     <>
       <main className="wrap page" data-testid="dashboard">
@@ -66,7 +68,7 @@ function Dashboard({ data, id }: { data: SessionData; id: string }): JSX.Element
         <FailedCalls calls={failed} />
         <BlocksTable blocks={blocks} usage={usage} at={at} />
       </main>
-      {block && <Inspector sessionId={id} view={view} block={block} onClose={closeBlock} onSelect={openBlock} />}
+      {shownId !== undefined && <Inspector sessionId={id} view={view} block={block} onClose={closeBlock} onSelect={openBlock} />}
     </>
   );
 }
@@ -76,6 +78,7 @@ export function App(): JSX.Element {
   const data = useStore((s) => s.data);
   const pickerOpen = useStore((s) => s.pickerOpen);
   const missing = useStore((s) => s.stream === "missing");
+  const problem = useStore((s) => s.problem);
   useEffect(() => {
     void loadManifest();
     syncRoute();
@@ -87,7 +90,12 @@ export function App(): JSX.Element {
       <div className={current ? "shell" : "shell home"} inert={Boolean(current && pickerOpen)}>
         <TopBar />
         {!current && <main className="home-main"><SessionBrowser mode="page" /></main>}
-        {current && !data && !missing && <p className="empty" role="status" data-testid="loading">Loading the session…</p>}
+        {current && problem !== undefined && (
+          <p className="empty" role="alert" data-testid="problem">
+            This session cannot be read. {problem} pcv tries again every 5 seconds.{data && " The page shows the last data that it read."}
+          </p>
+        )}
+        {current && !data && !missing && problem === undefined && <p className="empty" role="status" data-testid="loading">Loading the session…</p>}
         {current && !data && missing && (
           <p className="empty" role="alert" data-testid="missing">
             This session does not exist. <button type="button" className="lnk" onClick={goHome}>Show all sessions</button>

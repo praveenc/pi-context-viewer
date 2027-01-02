@@ -28,11 +28,11 @@ const fetched = vi.fn(async (url: string, _init?: RequestInit) => {
 
 function Page({ first, v = view }: { first: string; v?: SessionView }) {
   const [id, setId] = useState<string>();
-  const open = blocks.find((b) => b.id === id);
+  const open = v.blocks.find((b) => b.id === id);
   return (
     <>
       <button type="button" onClick={() => setId(first)}>row</button>
-      {open && <Inspector sessionId="demo" view={v} block={open} onClose={() => setId(undefined)} onSelect={setId} />}
+      {id && <Inspector sessionId="demo" view={v} block={open} onClose={() => setId(undefined)} onSelect={setId} />}
     </>
   );
 }

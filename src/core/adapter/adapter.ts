@@ -18,6 +18,8 @@ export interface SessionReader {
   apply(lines: readonly FramedLine[]): void;
   /** Forget every line. The next `apply` starts again at byte 0. */
   reset(): void;
+  /** The live state and the last activity, from the last `view` and the time of the file. It reads no file. */
+  activity(mtimeMs: number): Pick<SessionHeader, "live" | "lastActivity">;
   /** The current state. Titles, prompts and call targets in it are redacted. */
   view(): SessionView;
 }

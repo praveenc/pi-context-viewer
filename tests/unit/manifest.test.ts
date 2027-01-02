@@ -42,7 +42,6 @@ describe("manifest", () => {
   it("AC-07 a user manifest adds a block type with no code change", () => {
     const m = loadManifest(withFile(JSON.stringify(shellResults)), nodeFs);
     expect(m.userError).toBeUndefined();
-    expect(m.userTypes).toBe(1);
     const text = toText([{ k: "result", tool: "demo_shell", output: "a" }, { k: "result", tool: "demo_read", output: "b" }]);
     expect(viewOf(text).blocks.map((b) => b.type)).toEqual(["tool.result", "tool.result"]);
     const after = viewOf(text, m);

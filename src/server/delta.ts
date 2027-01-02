@@ -30,12 +30,12 @@ export function remember(v: SessionView): Sent {
   };
 }
 
-export function snapshotOf(header: SessionHeader, v: SessionView, manifestVersion: string, seq: number): Snapshot {
-  return { ...v, session: header, manifestVersion, seq };
+export function snapshotOf(header: SessionHeader, v: SessionView, seq: number): Snapshot {
+  return { ...v, session: header, seq };
 }
 
-function changed<T, K>(items: T[], idOf: (t: T) => K, prev: Map<K, string>): T[] {
-  return items.filter((t) => prev.get(idOf(t)) !== key(t));
+function changed<T, K>(items: T[], idOf: (t: T) => K, prev: Map<K, string>, next: Map<K, string>): T[] {
+  return items.filter((t) => prev.get(idOf(t)) !== next.get(idOf(t)));
 }
 
 /** Is `next` the surviving ids of `prev` in the same order, then new ids? A client can only merge that. */
@@ -46,13 +46,13 @@ function appendOnly<K>(prev: Map<K, string>, next: K[]): boolean {
 }
 
 /**
- * The delta from `prev` to `v`, or null when nothing changed. "resync" when a delta cannot say it: a
+ * The delta from `prev` to `v`, whose JSON is `next`, or null when nothing changed. "resync" when a delta cannot say it: a
  * block moved, or a turn or a request is gone, for example after a branch. Then a snapshot is needed.
  */
-export function diff(prev: Sent, v: SessionView, seq: number): Delta | "resync" | null {
-  const ids = v.blocks.map((b) => b.id);
-  const turnIds = v.turns.map((t) => t.index);
-  const requests = v.usage.map((u) => u.request);
+export function diff(prev: Sent, next: Sent, v: SessionView, seq: number): Delta | "resync" | null {
+  const ids = [...next.blocks.keys()];
+  const turnIds = [...next.turns.keys()];
+  const requests = [...next.usage.keys()];
   const gone = <K>(before: Map<K, string>, now: K[]): K[] => {
     const set = new Set(now);
     return [...before.keys()].filter((id) => !set.has(id));
@@ -62,17 +62,17 @@ export function diff(prev: Sent, v: SessionView, seq: number): Delta | "resync" 
 
   const added: Block[] = [];
   const updated: Block[] = [];
-  for (const b of changed(v.blocks, (x) => x.id, prev.blocks)) (prev.blocks.has(b.id) ? updated : added).push(b);
+  for (const b of changed(v.blocks, (x) => x.id, prev.blocks, next.blocks)) (prev.blocks.has(b.id) ? updated : added).push(b);
   const d: Delta = { seq, added, updated, removed: gone(prev.blocks, ids) };
-  if (key(v.session) !== prev.session) d.session = v.session;
-  if (key(v.window) !== prev.window) d.window = v.window;
-  const turns = changed(v.turns, (t) => t.index, prev.turns);
+  if (next.session !== prev.session) d.session = v.session;
+  if (next.window !== prev.window) d.window = v.window;
+  const turns = changed(v.turns, (t) => t.index, prev.turns, next.turns);
   if (turns.length) d.turns = turns;
-  const usage = changed(v.usage, (u) => u.request, prev.usage);
+  const usage = changed(v.usage, (u) => u.request, prev.usage, next.usage);
   if (usage.length) d.usage = usage;
-  if (key(v.cost) !== prev.cost) d.cost = v.cost;
-  if (key(v.branches) !== prev.branches) d.branches = v.branches;
-  if (key(v.diagnostics) !== prev.diagnostics) d.diagnostics = v.diagnostics;
+  if (next.cost !== prev.cost) d.cost = v.cost;
+  if (next.branches !== prev.branches) d.branches = v.branches;
+  if (next.diagnostics !== prev.diagnostics) d.diagnostics = v.diagnostics;
   const same = !added.length && !updated.length && !d.removed.length && Object.keys(d).length === 4;
   return same ? null : d;
 }

@@ -16,7 +16,7 @@ import { diff, remember, snapshotOf, type Sent } from "./delta.js";
 import { SECURITY_HEADERS } from "./guards.js";
 
 const HEARTBEAT_MS = 500;
-/** The listing entry (live state, last activity) is read again every this many heartbeats. */
+/** The live state is read again every this many heartbeats, and a load that failed starts again. */
 const REFRESH_BEATS = 10;
 const RING = 512;
 const GRACE_MS = 10_000;
@@ -32,6 +32,13 @@ function safely(fn: () => void): void {
   } catch {
     // see above
   }
+}
+
+/** Why a load failed, for the page. It never holds a path. */
+function reasonOf(e: unknown): string {
+  const code = (e as NodeJS.ErrnoException | undefined)?.code;
+  if (code === "EACCES" || code === "EPERM") return "pcv has no permission to read the session file. Give your user read access to it.";
+  return code ? `The system could not read the session file (${code}).` : "pcv could not process the session file.";
 }
 
 export interface RegistryOptions {
@@ -76,6 +83,9 @@ class Follower extends EventEmitter {
   private gen = 0;
   private loading: Promise<void> | undefined;
   loaded = false;
+  /** Why the last load failed. Undefined again when a load is complete. */
+  private problem: string | undefined;
+  private retry = false;
   private stopped = false;
   private beats = 0;
 
@@ -105,8 +115,17 @@ class Follower extends EventEmitter {
 
   /** Load the file and start watching. Resolves when the first load is complete. */
   start(): Promise<void> {
-    this.loading ??= this.load();
+    this.loading ??= this.load().catch((e: unknown) => {
+      this.failed(e);
+      throw e;
+    });
     return this.loading;
+  }
+
+  private failed(e: unknown): void {
+    this.problem = reasonOf(e);
+    this.retry = true;
+    for (const res of this.clients) write(res, "failed", { reason: this.problem });
   }
 
   private async load(): Promise<void> {
@@ -126,8 +145,10 @@ class Follower extends EventEmitter {
     tailer.on("error", () => undefined);
     tailer.start();
     if (gen !== this.gen) return this.start(); // the first read of the tailer found a new file
+    const v = this.reader.view();
     this.loaded = true;
-    this.mark(this.reader.view());
+    this.problem = undefined;
+    this.mark(v);
     this.broadcastSnapshot();
   }
 
@@ -136,8 +157,9 @@ class Follower extends EventEmitter {
     let fd: number;
     try {
       fd = this.store.open(this.file);
-    } catch {
-      return { startOffset: 0, startLine: 0 };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      return { startOffset: 0, startLine: 0 }; // the tailer waits for the file
     }
     const framer = new LineFramer();
     try {
@@ -183,26 +205,27 @@ class Follower extends EventEmitter {
   }
 
   /** Record a view that the clients get as a snapshot. No older delta leads to it. */
-  private mark(v: SessionView): void {
+  private mark(v: SessionView, sent = remember(v)): void {
     this.seq += 1;
     this.last = v;
-    this.sent = remember(v);
+    this.sent = sent;
     this.ring = [];
   }
 
   /** Compute the view and send what changed. */
   private flush(): void {
     const v = this.reader.view();
-    const d = diff(this.sent, v, this.seq + 1);
+    const now = remember(v);
+    const d = diff(this.sent, now, v, this.seq + 1);
     if (d === null) return;
     if (d === "resync") {
-      this.mark(v);
+      this.mark(v, now);
       this.broadcastSnapshot();
       return;
     }
     this.seq = d.seq;
     this.last = v;
-    this.sent = remember(v);
+    this.sent = now;
     this.ring.push({ seq: d.seq, delta: d });
     if (this.ring.length > RING) this.ring.shift();
     for (const res of this.clients) write(res, "delta", d, this.eid());
@@ -218,7 +241,7 @@ class Follower extends EventEmitter {
   }
 
   private snapshot() {
-    return snapshotOf(this.header(), this.last, this.manifest.version, this.seq);
+    return snapshotOf(this.header(), this.last, this.seq);
   }
 
   private broadcastSnapshot(): void {
@@ -231,9 +254,12 @@ class Follower extends EventEmitter {
 
   private beat(): void {
     if (++this.beats % REFRESH_BEATS === 0) {
-      safely(() => {
-        this.entry = this.adapter.find(this.store, this.entry.header.id, this.manifest) ?? this.entry;
-      });
+      if (this.retry) {
+        this.retry = false;
+        void this.rebuild().catch(ignore);
+      }
+      const st = this.loaded ? this.store.stat(this.file) : null;
+      if (st) safely(() => (this.entry = { ...this.entry, header: { ...this.entry.header, ...this.reader.activity(st.mtimeMs) } }));
     }
     for (const res of this.clients) write(res, "heartbeat", { live: this.entry.header.live, loading: !this.loaded });
   }
@@ -247,7 +273,8 @@ class Follower extends EventEmitter {
     this.clients.add(res);
     res.on("close", () => this.detach(res));
     if (!this.loaded) {
-      write(res, "progress", { loadedBytes: 0, totalBytes: this.store.stat(this.file)?.size ?? 0 });
+      if (this.problem === undefined) write(res, "progress", { loadedBytes: 0, totalBytes: this.store.stat(this.file)?.size ?? 0 });
+      else write(res, "failed", { reason: this.problem });
       return; // the snapshot follows when the load completes
     }
     const m = /^([0-9a-f]{12})\.(\d{1,12})$/.exec(lastEventId);
