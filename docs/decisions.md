@@ -62,3 +62,14 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-47: `npm ci` does not build. The build is a step of its own in the README and in CI, and `prepack` builds before a package is made.
 - D-48: A line that is nested too deep to read counts as malformed. It can be valid JSON, so the page says "could not read" and not "not valid JSON". One line must not hide a session.
 - D-49: An empty `usage` (`{}`) is the same as no `usage`: the cost is not recorded. A cost of 0 would say that the request was free. A `usage` with zeros that pi wrote still costs 0.
+
+## Failure causes and the report (2027-01-02)
+
+- D-50: A failed call has one cause, from rules on its result text and the arguments in the session file: `schema`, `race`, `dependency`, `exit-output`, then `other`. The first rule that fits wins. The rules live in `src/core/ledger` and use the Node standard library only. A cause is a hint and changes no status and no number, as D-41.
+- D-51: A race matches the last part of the path, not the whole path. The writer is mostly a `bash` command with a relative path, a `cd` or a heredoc, so the whole path found less than half of the races in the real store. A retry that passes and the duration (D-52) keep out a file of the same name in another folder.
+- D-52: `durationMs` can only rule out a race: when both results have it and the failed read took as long as the writer or longer. Older pi versions write no `durationMs`, so the rule cannot require it. A race also needs a retry: the reply of the next request in the turn has an equal call, and it passes.
+- D-53: A request is wasted when each call of its reply repeats a call that failed in the request before it. A reply that repeats a call and also does new work is not wasted. The waste is the `used` of the wasted request: the model spent a whole prompt to repeat a call.
+- D-54: `pcv report` is a one-shot command with JSON output and no state. Its strings go through the same redaction as the page, because an agent sends them to a model provider. It prints no block content. A report of a period counts an entry that a fork repeats once, by its id and timestamp. This extends C-4 to the report.
+- D-55: The growth of a request is a filter of the page: the blocks with a span that starts at that request. The ledger already has the spans, so the contract does not change.
+- D-56: The self-review skill has `disable-model-invocation: true`. It runs `pcv report` on `PI_SESSION_ID` and proposes changes to AGENTS.md or to skills. It never edits a file. It ships in the pcv package, in `skills/pcv-self-review/`, listed in `pi.skills` of `package.json` and in `files`, so `pi install` of pcv brings it. The skills in `.claude/skills` stay for work on pcv only.
+- D-57: The lint extension is designed and not built (`docs/lint-extension.md`). To build it, the owner must replace the part of D-02 that keeps pcv out of the pi process.

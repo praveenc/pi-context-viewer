@@ -183,6 +183,19 @@ Not modelled, because the file has no trace of it: extensions that change a requ
 - The blocks of request `r`, whose entry is `a`, are `context(parent of a)` with `M` = the `provider`, `api` and `model` of `a`. The reply itself is not in its own request.
 - The **next** request is `context(leaf)` with `M` = that of the last request. When there is no request, step 6 of section 5 is skipped.
 
+**Wasted requests.** D-53. A request `r` is **wasted** when all of these hold:
+
+- Request `r - 1` exists and is in the same turn as `r`.
+- The original reply of `r - 1` has at least one `tool.call` block with the status `failed`.
+- The original reply of `r` has at least one `tool.call` block, and each of them has the same tool and equal arguments as a failed call of the reply of `r - 1` (as `same` of `call.next`). Text and thinking in the reply do not count.
+
+The prompt of `r` is the cost of the recovery: the model spent a request to make a call again, and a call that had passed would have made that request unnecessary.
+
+- The usage point of a wasted request has `wasted: true`. Other points do not have the field.
+- `wasted` of the view sums the wasted requests: `requests` (their number), `tokens` (the sum of their `used`), `provenance` (that of the sum, section 8), `share` (`tokens` divided by the sum of `used` over all requests, times 100, `null` when that sum is 0) and `cost` with `costProvenance` (their request costs, by the rules of section 11).
+- With no wasted request, `requests`, `tokens` and `cost` are 0, and `provenance` and `share` are `null`.
+- A replacement block of an edit does not count as a call. A reply that an edit replaced still counts by its original calls.
+
 Each request makes one usage point:
 
 | Field | Value |
@@ -316,6 +329,27 @@ Let `L` be the blocks of the last request and `N` the blocks of the next request
   - `id` is the first `tool.call` block of an original reply that comes on the active path after the result that decides the status, in the turn of that result. Another call of the same reply comes before the result, so it is not the next call. A replacement block of an edit and a call in a failed attempt do not count.
   - `same` is true when the tool names are equal and the arguments are equal as JSON values. The order of the keys of an object does not count, and the order of an array does. Arguments are compared before redaction.
   - Without such a call, `next` is absent. It changes no status and no number.
+
+**Failure cause.** D-50 to D-52. `call.cause` of a failed call and of its result blocks says what kind of failure it is. Only a block with `call` and the status `failed` has it. A result of a call in a failed attempt has no `call` (section 10, tool status), so it has no cause. The **text** is the first text item with text of the result that decides the status, as for `call.reason`, before redaction. An item whose text is only white space counts as an item with text. A **line** of it is a line without its white space at the start and the end. "The first line" is the first line that is not empty. Take the first rule that applies.
+
+1. `schema`: the first line starts with `Validation failed for tool "`. pi writes this when the arguments do not fit the schema, and the tool does not run.
+2. `race`: all of these hold.
+   - The tool is `read`, `grep`, `find` or `ls`.
+   - The first line starts with `ENOENT` or `Path not found: `. pi 1.12.0 writes these when a path names nothing.
+   - The argument `path` is a string. Its **name** is the text after the last `/`, once the `/` characters at the end are removed. The name is not empty.
+   - A **writer** exists: another `tool.call` block of the same reply, before or after the call, with a string value in its arguments, at any depth of objects and arrays, that holds a **word** whose name is the same. Keys do not count. A word is a part of the string between these characters: space, tab, newline, `'`, `"`, `` ` ``, `;`, `&`, `|`, `<`, `>`, `(`, `)`, `=` and `,`. The name of a word is found as for the path.
+   - The writer can be any tool, also another `read`. The file does not say which tools write.
+   - `durationMs` is the field of that name on the `toolResult` message.
+   - A sibling is not a writer when both results have `durationMs` and the value of the failed call is equal to or above that of the sibling. When one of the two has no `durationMs`, this test does not apply.
+   - A **retry** exists: the next request on the active path after the reply of the call is in the same turn, and its reply has a `tool.call` block with the same tool and equal arguments (as `same` of `call.next`), and its status is `ok`. It does not need to be the first call of that reply.
+   - `call.raceWith` is the block id of the first writer in the order of the reply.
+3. `dependency`: a line of the text holds `ModuleNotFoundError`, `No module named `, `Cannot find module `, `ERR_MODULE_NOT_FOUND`, `Cannot find package ` or `command not found`.
+4. `exit-output`: the call has `call.exitWithOutput`.
+5. `other`: no rule above applies. This includes a failed result with no text.
+
+- A cause is a hint from the text, as `exitWithOutput` is (D-41). It changes no status and no number.
+- `call.raceWith` is only on blocks with the cause `race`.
+- Each block whose `call` is that of a failed call has `call.cause`, and `call.raceWith` where it applies, as for `call.reason`. This includes the replacement blocks of an edit. `durationMs` is that of the result that decides the status of each call. A call with no result has none.
 - `user.bash` is `failed` when it was cancelled or its `exitCode` is a number other than 0, else `ok`. Other blocks have no status.
 - `meta.tool` is the name of the call, or `toolName` of a result with no call. A result with no call on the path has the status from `isError`. This includes a call in a failed attempt.
 - A name like `mcp__<server>__<tool>` (`/^mcp__(.+?)__(.+)$/`) gives `meta.server`. Other names give none.
@@ -422,6 +456,9 @@ One file per fixture: `fixtures/golden/<fixture>.json`. The list of fixtures is 
 - `blocks` lists every block of section 9. A block that is not in the golden file must not be in the ledger. Order does not matter.
 - `meta` is that of section 4.2, `{}` when empty. `nested` and `reason` are fields of the block, listed where they apply.
 - `next` is a field of the block: `call.next` of section 10. Each failed call that has one lists it, and no other block has it.
+- `cause` and `raceWith` are fields of the block: `call.cause` and `call.raceWith` of section 10. Each failed call block and each of its result blocks lists `cause`. Only blocks with the cause `race` list `raceWith`.
+- `requests[].wasted` is `true` for a wasted request (section 6) and absent for the others.
+- The top-level `wasted` is the summary of section 6: `{ "requests": 0, "tokens": 0, "provenance": null, "share": null, "cost": 0, "costProvenance": "reported" }`.
 - `byType` has the tokens of the request per block type, the gap included. A type with 0 tokens is absent.
 - The costs in `requests`, `turns` and `cost` are totals. `costProvenance` is `null` when the cost is `null`. For the cost of one entry it is that of the entry, by the first rule of section 11, also when the cost is 0.
 - Omit `status`, `turnIndex`, `reason`, `stopReason` and `model` where this file gives none.
