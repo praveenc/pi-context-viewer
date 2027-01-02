@@ -1,26 +1,16 @@
 // Adapted from kirocli-context-viewer, commit a79a45d. Copyright (c) 2026 Praveen Chamarthi. MIT License.
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ASPECTS } from "../../src/core/types.js";
 import { GAP_LABEL } from "../../src/web/lib/moment.js";
-import { REPO } from "../helpers/store.js";
+import { filesIn, REPO } from "../helpers/store.js";
 
 const IDS_MODULE = join("src", "core", "store", "ids.ts");
 
-function files(dir: string): string[] {
-  const out: string[] = [];
-  for (const e of readdirSync(dir)) {
-    const p = join(dir, e);
-    if (statSync(p).isDirectory()) out.push(...files(p));
-    else if (/\.(ts|tsx)$/.test(e)) out.push(p);
-  }
-  return out;
-}
-
 describe("single definitions", () => {
   /** The files under `dir` that match, one entry per match. */
-  const hits = (dir: string, re: RegExp): string[] => files(join(REPO, dir)).flatMap((f) => [...readFileSync(f, "utf8").matchAll(re)].map(() => relative(REPO, f)));
+  const hits = (dir: string, re: RegExp): string[] => filesIn(join(REPO, dir)).flatMap((f) => [...readFileSync(f, "utf8").matchAll(re)].map(() => relative(REPO, f)));
 
   it("AC-01 the session id pattern has one definition", () => {
     expect(hits("src", /A-Za-z0-9\._-/g)).toEqual([IDS_MODULE]);
@@ -39,7 +29,7 @@ describe("single definitions", () => {
   });
 
   it("AC-01 each hook under src/web has one definition", () => {
-    const names = files(join(REPO, "src", "web")).flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bfunction (use[A-Z]\w*)/g)].map((m) => m[1]!));
+    const names = filesIn(join(REPO, "src", "web")).flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bfunction (use[A-Z]\w*)/g)].map((m) => m[1]!));
     expect(names.length).toBeGreaterThan(0);
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   });

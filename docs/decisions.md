@@ -60,3 +60,5 @@ One line per decision, append-only. To replace one, add a new line that names th
 - D-45: A session name with more than one line shows all its lines, joined by one space. The contract says "the trimmed name", and the cut to the first line lost text. The title of a prompt stays its first line.
 - D-46: An open session gets its live state from its own file time and from the entries that are in memory. Before, each open session read the list of all sessions again every 5 s, and read its own changed file in full. The list still does that when the page asks for it (D-44). The parent of a session is set when the session opens.
 - D-47: `npm ci` does not build. The build is a step of its own in the README and in CI, and `prepack` builds before a package is made.
+- D-48: A line that is nested too deep to read counts as malformed. It can be valid JSON, so the page says "could not read" and not "not valid JSON". One line must not hide a session.
+- D-49: An empty `usage` (`{}`) is the same as no `usage`: the cost is not recorded. A cost of 0 would say that the request was free. A `usage` with zeros that pi wrote still costs 0.

@@ -286,7 +286,7 @@ describe("the views", () => {
     cleanup();
     act(() => goHome());
     show({ ...v, diagnostics: { ...v.diagnostics, malformedLines: 2, unknownTypes: { odd: 1 } } });
-    expect(screen.getByTestId("diagnostics").textContent).toMatch(/2 lines that are not valid JSON.*1 entry of the unknown type odd/);
+    expect(screen.getByTestId("diagnostics").textContent).toMatch(/2 lines that pcv could not read.*1 entry of the unknown type odd/);
   });
 });
 

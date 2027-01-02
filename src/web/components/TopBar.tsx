@@ -43,6 +43,7 @@ function StreamStatus(): JSX.Element {
 
 function Meta({ data }: { data: SessionData }): JSX.Element {
   const h = data.header;
+  const started = startedAt(h);
   return (
     <div className="meta" data-testid="session-meta">
       <span><span className="pill">
@@ -51,7 +52,7 @@ function Meta({ data }: { data: SessionData }): JSX.Element {
         {h.thinkingLevel && <span data-tip="Thinking level set for this session">· {h.thinkingLevel}</span>}
       </span></span>
       {h.provider && <span data-tip="Model provider">{h.provider}</span>}
-      <span data-tip={new Date(startedAt(h)).toLocaleString()}>Started {fmtWhen(startedAt(h))}</span>
+      {started ? <span data-tip={new Date(started).toLocaleString()}>Started {fmtWhen(started)}</span> : <span>Start time unknown</span>}
       <span>{plural(data.turns.length, "turn")}, {plural(data.usage.length, "request")}</span>
       {h.contextTokens !== null && <span data-testid="top-context" data-tip="Tokens in the context window">{fmtTokens(h.contextTokens)} tokens{h.contextPct !== null && ` (${fmtPct(h.contextPct)})`}</span>}
       <span data-testid="top-cost" data-tip="Cost of the session in US dollars, all branches">cost <CostText usd={h.cost?.total} provenance={h.cost?.provenance.total} partial={h.cost?.partial} /></span>
