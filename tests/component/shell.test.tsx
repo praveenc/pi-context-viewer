@@ -86,6 +86,25 @@ describe("the shell", () => {
     expect(status()).toBe("Live");
   });
 
+  it("counts one session as one session", async () => {
+    render(<App />);
+    await screen.findByText("Demo session");
+    expect(screen.getByTestId("session-count").textContent).toBe("1 session");
+    act(() => setState({ sessions: [header, { ...header, id: "demo.session-2", title: "Other" }] }));
+    expect(screen.getByTestId("session-count").textContent).toBe("2 sessions");
+    fireEvent.change(screen.getByTestId("session-search"), { target: { value: "Other" } });
+    expect(screen.getByTestId("session-count").textContent).toBe("1 of 2 sessions");
+    fireEvent.change(screen.getByTestId("session-search"), { target: { value: "" } });
+  });
+
+  it("a last activity that is not a date does not stop the page", () => {
+    location.hash = "#/s/demo.session-1";
+    render(<App />);
+    send({ kind: "snapshot", data: snapshotOf({ ...header, lastActivity: "not a date" }, view, "m", 1) });
+    expect(screen.getByTestId("dashboard")).toBeTruthy();
+    expect(screen.getByTestId("stream-status").parentElement!.textContent).toBe("Live");
+  });
+
   it("opens a session from the address, and says when it does not exist", () => {
     location.hash = "#/s/no-such-session";
     render(<App />);

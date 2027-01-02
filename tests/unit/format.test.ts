@@ -30,4 +30,8 @@ describe("times", () => {
     const ago: [number, string][] = [[59, "59 s ago"], [60, "1 min ago"], [3569, "59 min ago"], [3590, "1 h ago"], [84_599, "23 h ago"], [86_390, "1 d ago"]];
     for (const [s, text] of ago) expect(fmtAgo(new Date(0).toISOString(), s * 1000)).toBe(text);
   });
+
+  it("a text that is not a date gives a dash, and not NaN", () => {
+    for (const bad of [undefined, "", "not a date"]) expect(fmtAgo(bad), String(bad)).toBe("—");
+  });
 });
