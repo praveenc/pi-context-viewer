@@ -163,6 +163,14 @@ describe("tools, turns and cost", () => {
     expect(v.turns[0]!.nestedCalls).toBe(2);
   });
 
+  it("AC-16 an empty usage is not recorded, and a usage with zeros costs 0", () => {
+    const cost = (u: object) => { const v = view([user("a"), reply("b", { usage: u })]); return [v.usage[0]!.cost?.total ?? null, v.turns[0]!.cost?.total ?? null, v.cost!.total]; };
+    expect(cost({})).toEqual([null, null, null]);
+    expect(cost({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: { total: 0 } })).toEqual([0, 0, 0]);
+    // The cost of one reply is known, so the sum is there and is marked as partial.
+    expect(view([user("a"), reply("b", { usage: {} }), reply("c")]).cost).toMatchObject({ total: 0.2, partial: true });
+  });
+
   it("AC-16 a cost that is not recorded is null, and a sum without entries is 0", () => {
     const free = usage(100, { cost: { total: 0 } });
     expect(view([user("a"), reply("b", { usage: free })]).cost).toEqual({ activePath: null, otherBranches: 0, extra: 0, total: null, provenance: { activePath: null, otherBranches: "reported", extra: "reported", total: null }, partial: true });

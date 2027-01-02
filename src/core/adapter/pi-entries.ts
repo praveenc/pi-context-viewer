@@ -201,7 +201,7 @@ function bashText(m: Obj): string {
 }
 
 function usageOf(v: unknown): Usage | undefined {
-  if (!isObj(v)) return undefined;
+  if (!isObj(v) || !Object.keys(v).length) return undefined; // an empty one says nothing, and 0 would look free
   const u: Usage = { input: count(v.input), output: count(v.output), cacheRead: count(v.cacheRead), cacheWrite: count(v.cacheWrite), hasTokens: false };
   u.hasTokens = u.input + u.output + u.cacheRead + u.cacheWrite + count(v.totalTokens) > 0;
   if (v.cacheEstimated === true) u.cacheEstimated = true;
