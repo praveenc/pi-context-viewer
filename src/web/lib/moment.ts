@@ -81,7 +81,7 @@ export function tokensByPart(byType: Record<string, number>, parts: Map<string, 
   return out;
 }
 
-export type EventKind = "failed" | "compact" | "edit" | "model";
+export type EventKind = "failed" | "repeat" | "compact" | "edit" | "model";
 
 export interface Event {
   kind: EventKind;
@@ -122,6 +122,7 @@ export function eventsOf(usage: UsagePoint[], blocks: Block[], calls: FailedCall
   usage.forEach((u, i) => {
     const before = usage[i - 1];
     if (u.epoch > (before?.epoch ?? 0)) out.push({ kind: "compact", request: u.request, text: "The window was compacted before this request" });
+    if (u.wasted) out.push({ kind: "repeat", request: u.request, text: "This request only repeated calls that failed" });
     if (before && (u.model !== before.model || u.provider !== before.provider)) out.push({ kind: "model", request: u.request, text: `${before.model} to ${u.model}` });
   });
   const edits = new Map<number, number>();

@@ -61,7 +61,7 @@ function marksOf(events: Event[], g: Geo): Mark[] {
   return out;
 }
 
-const RANK: EventKind[] = ["failed", "compact", "edit", "model"];
+const RANK: EventKind[] = ["failed", "repeat", "compact", "edit", "model"];
 const topKind = (events: Event[]): EventKind => RANK.find((k) => events.some((e) => e.kind === k))!;
 const eventText = (events: Event[], n = 6): string => {
   const lines = events.slice(0, n).map((e) => `Request ${e.request}, ${EVENT_LABEL[e.kind].toLowerCase()}: ${e.text}`);
