@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import type { SessionHeader } from "../../core/types.js";
 import { follow, loadSessions } from "../lib/api.js";
-import { fmtAgo, fmtPct, fmtTokens, fmtWhen } from "../lib/format.js";
+import { fmtAgo, fmtPct, fmtTokens, fmtWhen, plural } from "../lib/format.js";
 import { EMPTY_BROWSE, browse, isFiltered, shortPath, startedAt, type BrowseFilters, type Since, type SortKey, type StateFilter } from "../lib/sessions.js";
 import { showSession } from "../lib/nav.js";
 import { setState, useStore } from "../lib/store.js";
@@ -128,7 +128,7 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
         <span className="hint">on this host</span>
         <span className="sp" />
         <span className="hint" data-testid="session-count" aria-live="polite">
-          {b.rows.length === b.total ? `${b.total} sessions` : `${b.rows.length} of ${b.total} sessions`}
+          {b.rows.length === b.total ? plural(b.total, "session") : `${b.rows.length} of ${plural(b.total, "session")}`}
         </span>
         {mode === "dialog" && (
           <button type="button" className="btn sm" onClick={() => setState({ pickerOpen: false })} aria-label="Close">

@@ -34,7 +34,7 @@ function StreamStatus(): JSX.Element {
     <span className="live" data-state={state} data-tip={state === "live" ? "The page follows the session while pi writes it" : state === "idle" ? "The session is not writing" : undefined}>
       <i aria-hidden="true" />
       <span role="status" data-testid="stream-status" data-state={state}>{label}</span>
-      {updated !== undefined && (state === "live" || state === "idle") && <span>· {fmtAgo(new Date(updated).toISOString())}</span>}
+      {updated !== undefined && !Number.isNaN(updated) && (state === "live" || state === "idle") && <span>· {fmtAgo(new Date(updated).toISOString())}</span>}
     </span>
   );
 }

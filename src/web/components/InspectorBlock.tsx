@@ -3,6 +3,7 @@
 import type { JSX, ReactNode } from "react";
 import type { Block, Provenance, SessionView } from "../../core/types.js";
 import { fmtPct, fmtTokens, PROVENANCE } from "../lib/format.js";
+import { GAP_TYPE } from "../lib/moment.js";
 import { exitLabel } from "./common.js";
 import { BlockBody } from "./Content.js";
 
@@ -33,7 +34,7 @@ const spanText = (spans: Block["spans"]): string => (spans.length ? spans.map(([
 function share(view: SessionView, b: Block, pct: number | null, ofWindow: boolean): string {
   if (pct !== null) return pct === 0 ? "0%" : est(b.provenance.tokens, fmtPct(pct));
   if (b.state === "waiting") return "not counted while it waits";
-  return ofWindow && (view.window.sizeTokens === null || b.type === "unattributed") ? "window size unknown" : "not recorded";
+  return ofWindow && (view.window.sizeTokens === null || b.type === GAP_TYPE) ? "window size unknown" : "not recorded";
 }
 
 function Gap({ b }: { b: Block }): JSX.Element {
@@ -78,7 +79,7 @@ function Linked({ view, b, onSelect }: { view: SessionView; b: Block; onSelect: 
 }
 
 function Facts({ view, b }: { view: SessionView; b: Block }): JSX.Element {
-  const gap = b.type === "unattributed";
+  const gap = b.type === GAP_TYPE;
   const rows: [string, ReactNode][] = [
     ["Part", b.aspect],
     ["Type", b.type],
@@ -123,7 +124,7 @@ function Failure({ sessionId, view, b, onSelect }: { sessionId: string; view: Se
 }
 
 export function BlockView({ sessionId, view, b, onSelect }: { sessionId: string; view: SessionView; b: Block; onSelect: (id: string) => void }): JSX.Element {
-  const gap = b.type === "unattributed";
+  const gap = b.type === GAP_TYPE;
   return (
     <>
       {gap && <Gap b={b} />}

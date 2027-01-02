@@ -34,8 +34,9 @@ export function fmtCost(usd: number): string {
 }
 
 export function fmtAgo(iso: string | undefined, now = Date.now()): string {
-  if (!iso) return "—";
-  const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
+  const at = Date.parse(iso ?? "");
+  if (Number.isNaN(at)) return "—";
+  const s = Math.max(0, Math.round((now - at) / 1000));
   if (s < 60) return `${s} s ago`;
   if (Math.round(s / 60) < 60) return `${Math.round(s / 60)} min ago`;
   if (Math.round(s / 3600) < 24) return `${Math.round(s / 3600)} h ago`;
