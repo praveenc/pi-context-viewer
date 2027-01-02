@@ -4,6 +4,8 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
 ### Added
 
 - The list of failed calls has a Cause column: race, bad arguments, missing dependency, exit code or other. A race is a read of a file that another call of the same reply writes. The column names that call.
@@ -81,7 +83,8 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - The server listens on `127.0.0.1` only and rejects requests with an unknown host name.
 - The app reads only `.jsonl` files in the pi sessions folder, and never writes there.
 
-[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.2.0...main
+[Unreleased]: https://github.com/praveenc/pi-context-viewer/compare/v0.3.0...main
+[0.3.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.3.0
 [0.2.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.2.0
 [0.1.1]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.1
 [0.1.0]: https://github.com/praveenc/pi-context-viewer/releases/tag/v0.1.0
