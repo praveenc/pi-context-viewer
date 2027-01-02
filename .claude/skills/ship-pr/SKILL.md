@@ -2,7 +2,7 @@
 name: ship-pr
 description: Commit, push and open a pull request for pcv the way the owner wants. Use for any commit, branch, push or PR in this repo.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Ship a pull request
@@ -46,4 +46,6 @@ The commands below are plain `git` and `gh`. When a local rule file (`.claude/ru
 
 10. Wait for CI with `gh pr checks <branch> --watch`. When a check fails, find the cause and correct it before you report.
 
-The owner merges. After a rebase merge the hashes change, so start the next branch from the new `main`.
+The owner merges, with "Create a merge commit". A rebase merge or a squash merge makes new commits, so the signatures of the owner are lost. Start the next branch from the new `main`.
+
+Delete the branch only after the merge: GitHub closes an open pull request when its branch is deleted.
