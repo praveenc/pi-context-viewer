@@ -169,7 +169,7 @@ export function redactJson(value: unknown): { value: unknown; findings: Finding[
     // Everything under a sensitive key is masked, however deeply it is nested.
     if (Array.isArray(v)) return v.map((x) => walk(x, sensitiveKey));
     if (v !== null && typeof v === "object") {
-      const o: Record<string, unknown> = {};
+      const o = Object.create(null) as Record<string, unknown>; // no prototype, so a key `__proto__` is a plain key
       const entries = Object.entries(v as Record<string, unknown>);
       // The name/value form: {"name": "DB_PASSWORD", "value": "..."} or {"key": ..., "value": ...}.
       const label = entries.find(([k, x]) => /^(name|key|id)$/i.test(k) && typeof x === "string" && SENSITIVE_KEY.test(x));
