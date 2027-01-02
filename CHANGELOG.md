@@ -4,6 +4,11 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- `npm ci` no longer builds pcv. Run `npm run build` after it, as the README says.
+- An open session uses less processor time, above all with many sessions or a long one.
+
 ### Fixed
 
 - The row "Not explained by the session file" of an earlier request opens its details, with the tokens, shares and explanation of that request. A link to it shows the request too.
@@ -12,6 +17,14 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - One line with data that is nested too deep no longer stops the session list. The line counts as a problem in the session file.
 - A second session header with no id counts as an extra header, and not as an entry without an id.
 - The session list says "1 session", and not "1 sessions".
+- The page says why it cannot read a session file, and tries again every 5 seconds. Before, it stayed on "Loading the session…" with no reason.
+- A link to a block that is no longer in the session says so. Before, nothing opened.
+- A session name with more than one line shows in full, on one line.
+- The chart keeps the mark of an edit at its request when a later edit put the block back and a compaction followed.
+
+### Security
+
+- The page masks GitHub tokens, Slack tokens and API keys that start with `sk-` or `sk_`, also in plain text.
 
 ## [0.2.0] - 2027-01-01
 

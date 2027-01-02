@@ -41,7 +41,7 @@ Out of scope for version 1:
 | Window | The context window of the model that answered a request |
 | Block | One unit in the window: a prompt section, a tool declaration, a message item, a tool result |
 | Gap | Tokens that the provider reported and pcv cannot assign to a block. Shown as "Not explained by the session file" |
-| Waiting | A block that no request has carried yet |
+| Waiting | A block that the last request did not carry and the next request will carry |
 | Harness part | One of ten groups that the page colors and filters by |
 | Child session | A session file in the folder of another session |
 | Provenance | `reported`: the provider returned it. `derived`: exact arithmetic on recorded values. `estimated`: the rest |
@@ -89,7 +89,7 @@ pcv --help | --version
 |---|---|
 | `GET /healthz` | `{ok: true}` |
 | `GET /api/sessions` | The session headers |
-| `GET /api/sessions/:id/stream` | Server-sent events: `progress`, one `snapshot`, then `delta`, and `heartbeat` every 500 ms. Resumes with `Last-Event-ID` |
+| `GET /api/sessions/:id/stream` | Server-sent events: `progress`, one `snapshot`, then `delta`, and `heartbeat` every 500 ms. `failed` gives the reason when the file cannot be read; the server tries again every 5 s. Resumes with `Last-Event-ID` |
 | `GET /api/sessions/:id/blocks/:blockId` | The content of a block, redacted. `?reveal=1` gives the original and needs the header `X-PCV-Reveal: 1` on a same-origin request |
 | `GET /api/manifest` | The merged manifest, its version, and the reason when the user manifest is rejected |
 
