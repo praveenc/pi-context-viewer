@@ -65,6 +65,9 @@ export function rowsAt(blocks: Block[], u: UsagePoint): Row[] {
   return gap ? [...rows, rowNow(gap)] : rows;
 }
 
+/** Did the block enter the window at this request? A block can enter more than once. The gap is no block. */
+export const addedAt = (b: Block, request: number): boolean => b.type !== GAP_TYPE && b.spans.some(([from]) => from === request);
+
 /** The harness part of each block type. Every type with tokens in a usage point has a block, or is the gap. */
 export function partsByType(blocks: Block[]): Map<string, Aspect> {
   const out = new Map<string, Aspect>([[GAP_TYPE, "Other"]]);

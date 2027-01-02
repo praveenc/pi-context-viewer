@@ -8,6 +8,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 
 - The list of failed calls has a Cause column: race, bad arguments, missing dependency, exit code or other. A race is a read of a file that another call of the same reply writes. The column names that call.
 - The headline shows the wasted requests: the requests that only repeated calls that had failed, with their tokens and share. The chart marks each one.
+- With a request on show, "Added in request N" lists only the blocks that the request added, largest first.
 
 ### Changed
 

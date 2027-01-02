@@ -9,7 +9,7 @@ import type { Block, SessionHeader, SessionView } from "../../src/core/types.js"
 import { snapshotOf } from "../../src/server/delta.js";
 import { App } from "../../src/web/App.js";
 import { goHome } from "../../src/web/lib/api.js";
-import { eventsOf, failedCallsOf, rowsAt } from "../../src/web/lib/moment.js";
+import { addedAt, eventsOf, failedCallsOf, rowsAt } from "../../src/web/lib/moment.js";
 import { EMPTY_BROWSE, browse } from "../../src/web/lib/sessions.js";
 import { setState, type StreamEvent } from "../../src/web/lib/store.js";
 import { FAILED_ENTRIES, FAILED_REASONS } from "../helpers/failed-calls.js";
@@ -278,6 +278,30 @@ describe("the views", () => {
       const calls = failedCallsOf(v.blocks, v.usage.length);
       for (const t of v.turns) expect(calls.filter((c) => c.block.turnIndex === t.index)).toHaveLength(t.tools.failed);
     }
+  });
+
+  it("AC-25 a block is added at a request when it is in that request and not in the one before", () => {
+    for (const name of FIXTURES) {
+      const v = fixture(name);
+      for (const u of v.usage) {
+        const held = (r: number) => new Set(rowsAt(v.blocks, v.usage[r - 1]!).filter((x) => x.block.type !== "unattributed").map((x) => x.block.id));
+        const now = held(u.request);
+        const before = u.request > 1 ? held(u.request - 1) : new Set<string>();
+        const want = [...now].filter((id) => !before.has(id)).sort();
+        expect(v.blocks.filter((b) => addedAt(b, u.request)).map((b) => b.id).sort(), `${name} request ${u.request}`).toEqual(want);
+      }
+    }
+  });
+
+  it("AC-25 the table lists only the added blocks of the request on show, largest first", () => {
+    const v = view([user("go"), reply([call("c1", "bash", { command: "ls" })], { stopReason: "toolUse" }), result("c1", "x".repeat(500)), reply([call("c2", "read", { path: "a.md" })], { stopReason: "toolUse" }), result("c2", "short"), reply("done")]);
+    show(v);
+    act(() => setState({ at: 2 }));
+    fireEvent.click(screen.getByTestId("added-filter"));
+    const titles = within(region("Blocks")).getAllByTestId("table-row").map((r) => r.querySelector("[data-open]")!.getAttribute("data-open"));
+    expect(titles).toEqual(["e3:0", "e2:0"]);
+    fireEvent.click(screen.getByTestId("added-filter"));
+    expect(within(region("Blocks")).getAllByTestId("table-row").length).toBeGreaterThan(2);
   });
 
   it("AC-19 the page shows the diagnostics when a count is not 0", () => {

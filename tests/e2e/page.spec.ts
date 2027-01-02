@@ -208,6 +208,21 @@ test("AC-24 the headline shows the wasted requests, and the chart marks each one
   await expect(head.locator(".kpi").filter({ hasText: "Wasted requests" })).toContainText("None");
 });
 
+test("AC-25 the growth of a request: only its added blocks, largest first", async ({ page, pcv }) => {
+  const g = golden("f01-plain");
+  const added = g.blocks.filter((b) => b.type !== "unattributed" && b.spans.some(([from]) => from === 2));
+  expect(added.length).toBeGreaterThan(0);
+  await pcv.open(page, "f01-plain");
+  await page.getByRole("slider", { name: "Request on show" }).focus();
+  await page.keyboard.press("End");
+  const blocks = region(page, "Blocks");
+  await blocks.getByTestId("added-filter").click();
+  await expect(blocks.getByTestId("added-filter")).toHaveAttribute("aria-pressed", "true");
+  await expect(blocks.getByTestId("table-row")).toHaveCount(added.length);
+  const shown = await blocks.getByTestId("table-row").evaluateAll((rows) => rows.map((r) => r.getAttribute("data-block")));
+  expect(new Set(shown)).toEqual(new Set(added.map((b) => b.id)));
+});
+
 test("AC-20 a failed call shows its result and the next call of the agent", async ({ page, pcv }) => {
   await pcv.open(page, FAILED_ID);
   const rows = region(page, "Failed calls").getByTestId("failed-row");
