@@ -200,11 +200,4 @@ Each has one machine check, with the id in the name of the test.
 | AC-25 | When a request is on show, the table can list only the blocks that it added, largest first | End-to-end |
 | AC-26 | `pcv report` prints the findings of a fixture session and of a period as JSON, with no secret of the fixture, and exits 0 | Integration |
 | AC-27 | A report of a period counts an entry that a fork repeats once | Integration |
-
-### 8.1 Planned
-
-Each criterion moves to the table above with the pull request that adds its check.
-
-| Id | Criterion | Check |
-|---|---|---|
-| `AC-28` | The self-review skill has `disable-model-invocation: true` and calls only `pcv report` | Static |
+| AC-28 | The self-review skill has `disable-model-invocation: true` and calls only `pcv report` | Static |

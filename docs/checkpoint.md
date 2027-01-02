@@ -9,7 +9,9 @@ Read this first. Then read `docs/decisions.md`, and the parts of `docs/ledger-co
 - The ledger (`src/core/ledger`) makes the whole view again on each change. `window.ts` walks the active path once and keeps the running context.
 - The page shows the headline, the chart over requests, the turns, the blocks and the inspector. Child sessions are below their parent.
 - `fixtures/README.md` lists the fixtures. `tests/golden/golden.test.ts` compares the ledger with the golden files.
-- AC-01 to AC-20 have checks. `tests/e2e` starts the built app on the fixture sessions in Chromium.
+- Each failed call has a cause, and the ledger marks wasted requests (contract sections 6 and 10). The page shows both.
+- `pcv report` prints the findings as JSON (`src/core/report`, `src/cli/report.ts`). The skill `skills/pcv-self-review` ships in the package and uses it.
+- AC-01 to AC-28 have checks. `tests/e2e` starts the built app on the fixture sessions in Chromium.
 - Do not take a pass on trust. Run the gate:
 
 ```text
@@ -24,6 +26,8 @@ Take the next item from the known gaps with the owner.
 
 ## Known gaps
 
+- The lint extension is designed and not built (`docs/lint-extension.md`). It needs a decision that replaces a part of D-02.
+- A tool that is not of pi, with its own "not found" text, gets the cause `other`.
 - The built-in window sizes are those of pi-ai 1.12.0. For a new pi version, run `node scripts/window-sizes.mjs <pi-ai folder>`. A model that is not in the catalog has no size.
 - There is no `doctor` command (D-20).
 - The estimate ratio is one default for all models. Nothing calibrates it per model.

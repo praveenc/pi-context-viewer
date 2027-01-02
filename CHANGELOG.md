@@ -10,6 +10,7 @@ This file lists the changes that a user of pcv can see. The format is [Keep a Ch
 - The headline shows the wasted requests: the requests that only repeated calls that had failed, with their tokens and share. The chart marks each one.
 - With a request on show, "Added in request N" lists only the blocks that the request added, largest first.
 - `pcv report <session-id> --json` and `pcv report --since <duration> --json` print the findings as JSON: wasted requests, failed calls with their cause, the largest blocks and files read more than once. An agent can use them to review a run.
+- The pcv package has a pi skill, `/skill:pcv-self-review`. It runs `pcv report` on the current session and proposes changes to AGENTS.md or to skills for you to approve. It changes no file. pi loads it only when you start it.
 
 ### Changed
 

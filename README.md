@@ -34,6 +34,8 @@ node dist/cli/pcv.js report --since 7d --json            # the sessions of the l
 
 It lists the wasted requests, the failed calls with their cause, the largest blocks and the files that were read more than once. The report masks secrets as the page does, and holds no block content. `--top <n>` sets the length of each list.
 
+The package is also a pi package with one skill. Install it with `pi install <this folder>`, then type `/skill:pcv-self-review` in a session. The skill reads the report of that session and proposes changes to AGENTS.md or to skills. It changes no file itself.
+
 ## Numbers
 
 - A number with "~" is an estimate. A number without it comes from the session file, or from exact arithmetic on it.
